@@ -96,7 +96,7 @@ message. No new model is needed:
    - **Rule**: when the codebase meaning and the speaker's meaning disagree,
      the speaker wins, or the agent asks.
 4. **Ask like a person**: one sentence, the concrete options, no
-   preamble. *"By seeding, do you mean inviting the first playtest group, or
+   preamble. *"By seeding, do you mean onboarding providers in the new city, or
    adding the city to the seeds file?"*
 5. **Learn**: each answer becomes a glossary entry, scoped to a person or
    channel, so the same question isn't asked twice.
