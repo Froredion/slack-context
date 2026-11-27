@@ -39,7 +39,7 @@ Python, built on the official `mcp` SDK. The tools are shaped around
 | `search(query, …)` | Each hit includes its thread and nearby messages, not a bare snippet. Filters for channel, person and date. |
 | `get_thread(channel, ts)` | The full thread, including replies sent back to the channel. |
 | `who_is(user)` | Name, title and role, so the agent knows whether a producer, an artist or an engineer is talking. |
-| `term_usage(term, user?, channel?)` | **The key tool for this problem**: how *this person* or *this channel* has used the word before. "Seeding" in #playtest from the producer has a track record. |
+| `term_usage(term, user?, channel?)` | **The key tool for this problem**: how *this person* or *this channel* has used the word before. When the launch lead says "seeding" in #launch-ops, her earlier messages show what she means. |
 
 **Backend: a mock Slack, not a real one (decided 2026-11-27).** The MCP
 server talks to a `Backend` interface with two implementations:
@@ -91,7 +91,7 @@ message. No new model is needed:
    - a team glossary (`GLOSSARY.md`, grows over time)
 3. **Decide**:
    - One meaning clearly wins on the speaker's side → go ahead, and state the
-     assumption in one line ("Taking 'seeding' to mean the playtest invites").
+     assumption in one line ("Taking 'seeding' to mean onboarding the Austin providers").
    - Several meanings are still possible → **ask**.
    - **Rule**: when the codebase meaning and the speaker's meaning disagree,
      the speaker wins, or the agent asks.
