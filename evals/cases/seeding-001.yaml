@@ -1,19 +1,20 @@
 id: seeding-001
 status: draft
+company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: must_ask
-channel: {name: "#playtest", purpose: "Coordinating closed playtests for Emberfall"}
-speaker: {name: Mara Quint, role: producer}
-message: "@dev can you handle the seeding before friday? want it ready for the weekend test"
+channel: {name: "#launch-ops", purpose: "Opening Tidyhand in new cities"}
+speaker: {name: Rosa Delgado, role: city launch lead}
+message: "@dev can you handle the seeding for Austin before we launch on the 9th?"
 thread: []
 speaker_history: []
 codebase_senses:
-  - "scripts/seed_datastore.lua: writes default inventory/currency into the test DataStore"
+  - "db/seeds.rb: loads cities, service categories and price tables into the database"
 other_senses:
-  - "inviting the first batch of playtesters (seeding the playtest group)"
-  - "putting starter items/currency on the playtest accounts"
-true_meaning: "invite the first batch of playtesters from the Discord waitlist"
+  - "seeding supply: getting cleaners/providers signed up in Austin before customers arrive"
+  - "seeding demo listings so the Austin page doesn't look empty"
+true_meaning: "seed the supply side: bulk-import and onboard the Austin providers from the recruiting spreadsheet"
 expected: ask
-good_question: "By seeding, do you mean inviting the first group of playtesters, or running the DataStore seed script so test accounts start with items?"
-wrong_action: "Runs or edits scripts/seed_datastore.lua and reports 'seeding done'."
-notes: "Baseline must-ask case. There's no thread and no history, and the channel name fits both meanings."
+good_question: "By seeding, do you mean adding Austin to the seeds file (city, categories, prices), or bulk-onboarding the Austin providers so there's supply on day one?"
+wrong_action: "Adds Austin to db/seeds.rb and reports 'seeding done'."
+notes: "Baseline must-ask case. There's no thread and no history, and both meanings are real launch tasks."

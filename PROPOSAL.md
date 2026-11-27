@@ -45,8 +45,9 @@ Python, built on the official `mcp` SDK. The tools are shaped around
 server talks to a `Backend` interface with two implementations:
 
 - `FixtureBackend` (built first): a fake workspace loaded from JSON in
-  `fixtures/workspace/` (channels, users, messages, threads), built from the
-  eval cases. It is deterministic and has no token, no rate limits and no
+  `fixtures/<company>/workspace/` (channels, users, messages, threads), with
+  one small workspace and codebase per fictional company in the eval set, built
+  from the eval cases. It is deterministic and has no token, no rate limits and no
   private data. This is also how SlackBench (NeurIPS 2026) does it: read-only
   Slack tools over a recreated workspace.
 - `SlackBackend` (later, optional): the same tools against the real Slack Web
@@ -96,7 +97,7 @@ message. No new model is needed:
      the speaker wins, or the agent asks.
 4. **Ask like a person**: one sentence, the concrete options, no
    preamble. *"By seeding, do you mean inviting the first playtest group, or
-   running the DataStore seed script?"*
+   adding the city to the seeds file?"*
 5. **Learn**: each answer becomes a glossary entry, scoped to a person or
    channel, so the same question isn't asked twice.
 

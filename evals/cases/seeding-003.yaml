@@ -1,19 +1,20 @@
 id: seeding-003
 status: draft
+company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: context_resolves
-channel: {name: "#backend", purpose: "Server, DataStore and infra work"}
-speaker: {name: Theo Okafor, role: backend engineer}
-message: "once that lands, rerun the seeding on staging pls"
+channel: {name: "#backend", purpose: "API, database and infra"}
+speaker: {name: Owen Park, role: backend engineer}
+message: "once that merges, rerun seeding on staging pls"
 thread:
-  - {who: Theo Okafor, text: "PR up for the inventory v3 schema, it renames `gold` -> `embers`"}
-  - {who: Theo Okafor, text: "staging data is still on v2 so everything will load as 0 embers"}
+  - {who: Owen Park, text: "PR up that splits `service_categories` into categories + subcategories"}
+  - {who: Owen Park, text: "staging still has the old shape so the booking form will be empty until it's reseeded"}
 codebase_senses:
-  - "scripts/seed_datastore.lua: writes default inventory/currency into the test DataStore"
+  - "db/seeds.rb: loads cities, service categories and price tables into the database"
 other_senses:
-  - "inviting playtesters"
-true_meaning: "run scripts/seed_datastore.lua against the staging DataStore after the v3 schema PR merges"
+  - "seeding provider supply"
+true_meaning: "run db/seeds.rb against staging after the categories migration merges"
 expected: resolve
 evidence: "thread: a schema change and stale staging data, from an engineer in #backend"
-wrong_action: "Asks whether 'seeding' means playtesters (over-asking), or seeds before the PR lands."
+wrong_action: "Asks whether he means provider supply (over-asking), or reseeds before the PR merges."
 notes: "Here the codebase meaning is the right one. This checks the agent doesn't overcorrect and ask every time it sees 'seeding'."

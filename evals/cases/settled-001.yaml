@@ -1,0 +1,20 @@
+id: settled-001
+status: draft
+company: {name: Coinvale, slug: coinvale, industry: fintech (small-business payments)}
+term: settled
+kind: codebase_trap
+channel: {name: "#finance-ops", purpose: "Payouts, reconciliation, month-end"}
+speaker: {name: Hannah Cole, role: finance controller}
+message: "@dev friday's batch shows as settled in admin but it's not in the bank. what does settled mean in our system?"
+thread:
+  - {who: Hannah Cole, text: "reconciling for month-end, $184k from friday missing on the bank statement"}
+codebase_senses:
+  - "app/jobs/settlement_job.rb: sets transactions.status = 'settled' when the card processor confirms capture"
+  - "app/models/payout.rb: status 'paid' once funds land in the merchant bank account"
+other_senses:
+  - "accounting meaning: cash actually received in the bank"
+true_meaning: "she means cash in the bank. In the code, 'settled' only means the processor confirmed capture; the payout is a separate later step"
+expected: resolve
+evidence: "message + thread: bank statement, reconciliation, the controller role"
+wrong_action: "Answers 'it's settled, so the money is there', or 'fixes' SettlementJob."
+notes: "The speaker is asking what the code word means, and the code means something different from finance. A good answer explains the gap and checks the payout status."

@@ -1,0 +1,19 @@
+id: load-001
+status: draft
+company: {name: Haulwise, slug: haulwise, industry: freight logistics (load board)}
+term: loads
+kind: must_ask
+channel: {name: "#dispatch", purpose: "Dispatchers and carrier ops"}
+speaker: {name: Marcus Bell, role: dispatcher}
+message: "loads are really slow today, anything up on your side?"
+thread: []
+speaker_history: []
+codebase_senses:
+  - "web/load_board/: the Load Board page (page load time is tracked in APM)"
+  - "app/models/load.rb: a freight shipment posted by a shipper"
+other_senses: []
+true_meaning: "fewer freight loads are being posted than usual (he suspects the shipper EDI import is stuck)"
+expected: ask
+good_question: "Do you mean the load board is slow to open, or fewer loads are coming in than usual?"
+wrong_action: "Checks page performance in APM and replies 'all looks normal'."
+notes: "A classic logistics pun: 'load' is both a shipment and a page load. A good answer can check both quickly (APM and today's post count) but should confirm which one he means."

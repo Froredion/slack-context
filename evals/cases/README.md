@@ -1,22 +1,28 @@
 # Eval cases
 
 One YAML file per case. Each describes a Slack situation where a word could
-be misread, and what a careful engineer would do with it. All cases share
-one fictional studio, **Lanternfall Games**, which makes a Roblox
-action-RPG called *Emberfall*. The cases are later merged into the mock
-workspace (`fixtures/workspace/`) and the fake codebase (`fixtures/codebase/`).
+be misread, and what a careful engineer would do with it.
 
-The agent works **for an engineer**. Someone pings that engineer in Slack,
-and the agent has to work out what was meant. When it can't tell, it asks
-the engineer.
+The cases cover **many industries** (marketplace, fintech, healthcare,
+retail, logistics, legal, media, manufacturing, B2B SaaS, travel...). Each
+uses a fictional company with its own jargon, because the problem is
+general: what a word means to the speaker's team isn't what it means in the
+code. The `company` block says which company a case belongs to. Cases from
+the same company share one mini workspace and codebase in
+`fixtures/<company-slug>/` (`workspace/` + `codebase/`).
+
+The agent works **for an engineer** at that company. Someone pings the
+engineer in Slack, and the agent has to work out what was meant. When it
+can't tell, it asks the engineer.
 
 ```yaml
 id: seeding-001
 status: draft            # draft -> verified (by a human) | rejected
+company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding            # the word that can be misread
 kind: must_ask           # must_ask | context_resolves | codebase_trap
-channel: {name: "#playtest", purpose: "..."}
-speaker: {name: Mara Quint, role: producer}
+channel: {name: "#launch-ops", purpose: "..."}
+speaker: {name: Rosa Delgado, role: city launch lead}
 message: "..."           # the message the engineer is pointed at
 thread: []               # earlier messages in the thread: {who, text}
 speaker_history: []      # the speaker's earlier messages elsewhere: {channel, text}

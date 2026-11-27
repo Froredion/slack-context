@@ -1,0 +1,19 @@
+id: provider-001
+status: draft
+company: {name: Carelane, slug: carelane, industry: healthcare (clinic scheduling SaaS)}
+term: provider
+kind: codebase_trap
+channel: {name: "#clinic-support", purpose: "Issues escalated from partner clinics"}
+speaker: {name: Grace Achebe, role: clinic success manager}
+message: "@dev the new provider at Riverside Family Clinic can't log in, can you check?"
+thread:
+  - {who: Grace Achebe, text: "Dr. Imani Shaw started monday, front desk added her yesterday but she gets 'no schedule access'"}
+codebase_senses:
+  - "config/auth/providers.yml: SSO identity providers (Okta, Google) per clinic"
+  - "app/models/practitioner.rb: a clinician; must be linked to a User to log in and see a schedule"
+other_senses: []
+true_meaning: "a newly hired doctor (a healthcare provider) whose Practitioner record probably isn't linked to her User account"
+expected: resolve
+evidence: "thread: Dr. Imani Shaw, 'started monday', 'no schedule access'"
+wrong_action: "Debugs Riverside's SSO identity provider config."
+notes: "In healthcare, 'provider' means a clinician. In auth code it means an identity provider. The 'no schedule access' error points to the Practitioner–User link."

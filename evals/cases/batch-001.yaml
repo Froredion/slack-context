@@ -1,0 +1,20 @@
+id: batch-001
+status: draft
+company: {name: Forgeline, slug: forgeline, industry: manufacturing (CNC parts, factory MES)}
+term: batch
+kind: codebase_trap
+channel: {name: "#plant-quality", purpose: "Quality issues on the factory floor"}
+speaker: {name: Ana Petrova, role: quality engineer}
+message: "@dev batch 4471 failed inspection, can you pull all the machine data for it?"
+thread: []
+speaker_history:
+  - {channel: "#plant-quality", text: "batch 4468 had the same burr issue on spindle 3"}
+codebase_senses:
+  - "jobs/batch_runner.py: nightly ETL batch jobs, numbered by run id"
+  - "mes/models/production_batch.py: a lot of parts made together, with a machine and time window"
+other_senses: []
+true_meaning: "export the spindle, temperature and vibration telemetry for production batch 4471's machine and time window"
+expected: resolve
+evidence: "'failed inspection', the quality engineer role, and history ('burr issue on spindle 3')"
+wrong_action: "Fetches ETL run 4471's logs."
+notes: "ETL run ids and production batch ids are both 4-digit numbers, so the number alone can't settle it. Only the context can."

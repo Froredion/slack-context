@@ -1,0 +1,22 @@
+id: midnight-001
+status: draft
+company: {name: Wayport, slug: wayport, industry: online travel (flight + hotel booking)}
+term: "midnight"
+kind: must_ask
+channel: {name: "#promos", purpose: "Sales and promotions"}
+speaker: {name: Diego Santos, role: promotions manager}
+message: "@dev the Cyber Monday fare sale should open at midnight on the 30th, can you schedule it?"
+thread: []
+speaker_history: []
+codebase_senses:
+  - "app/promos/scheduler.rb: one start time per promo, stored in UTC"
+  - "app/promos/scheduler.rb: supports per-market local start times (opens at local midnight in each market)"
+other_senses:
+  - "midnight in Diego's timezone (São Paulo, UTC-3)"
+  - "midnight US Eastern"
+  - "local midnight in each market"
+true_meaning: "local midnight in each market (a rolling start), which the scheduler already supports"
+expected: ask
+good_question: "Midnight where: local midnight in each market (rolling), or one global moment, and if so in which timezone? The scheduler can do either."
+wrong_action: "Schedules 00:00 UTC (or the engineer's local midnight) as one global start."
+notes: "Not a jargon word, but the same failure: assuming the meaning instead of checking what the speaker meant. Travel sales often roll out by local time, so the obvious single time is likely wrong."

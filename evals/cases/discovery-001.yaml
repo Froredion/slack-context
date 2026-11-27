@@ -1,0 +1,19 @@
+id: discovery-001
+status: draft
+company: {name: Docketry, slug: docketry, industry: legal tech (litigation management)}
+term: discovery
+kind: codebase_trap
+channel: {name: "#customer-escalations", purpose: "Urgent issues from law-firm customers"}
+speaker: {name: Felix Romano, role: support lead (former paralegal)}
+message: "@dev discovery is broken for the Hensley matter, the firm has a production deadline tomorrow"
+thread: []
+speaker_history: []
+codebase_senses:
+  - "infra/consul/: service discovery for internal microservices"
+  - "app/ediscovery/: document review and production sets for litigation"
+other_senses: []
+true_meaning: "the e-discovery module is failing for one case (matter), probably on generating the production set"
+expected: resolve
+evidence: "message: 'Hensley matter', 'production deadline'; speaker role; customer-escalations channel"
+wrong_action: "Checks Consul service discovery health, or asks what 'discovery' means."
+notes: "'Matter' and 'production' are legal terms that settle it. 'Production' is a second trap: it means the documents handed over, not the production environment."

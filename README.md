@@ -7,11 +7,12 @@ AI research: make an agent read Slack the way a careful teammate does —
 
 Words like **"seeding"** mean different things to different people:
 
-| Speaker's meaning | What the agent tends to assume |
-|---|---|
-| Seeding a playtest / beta group with players | `seed()` script in the codebase |
-| Seeding a DataStore / economy with starting values | RNG seed |
-| Seeding a Slack thread / doc with initial ideas | DB seed migration |
+| Who's talking | What they mean | What the agent assumes |
+|---|---|---|
+| Marketplace launch lead: "handle the seeding" | signing up providers in a new city | `db/seeds.rb` |
+| Clinic manager: "the new provider can't log in" | a newly hired doctor | the SSO identity provider |
+| Dispatcher: "loads are slow" | fewer freight shipments | page load time |
+| Editor: "kill the piece" | take the story off the site, keep the record | delete it, or flip a kill switch |
 
 Today the agent sees a Slack message, finds a matching term in the codebase,
 and confidently acts on the *codebase* meaning. A human would notice the

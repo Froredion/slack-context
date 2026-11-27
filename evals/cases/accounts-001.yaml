@@ -1,0 +1,20 @@
+id: accounts-001
+status: draft
+company: {name: Pipewell, slug: pipewell, industry: B2B SaaS (CRM)}
+term: accounts
+kind: must_ask
+channel: {name: "#support", purpose: "Customer support escalations"}
+speaker: {name: Tom Iwasaki, role: support agent}
+message: "@dev Acme wants their two accounts merged, can you do it from the backend?"
+thread: []
+speaker_history: []
+codebase_senses:
+  - "app/models/account.rb: a customer company record inside a CRM workspace"
+  - "app/models/user.rb: a login; people sometimes say 'my account'"
+  - "app/models/workspace.rb: a billing tenant; Acme may have two paid workspaces"
+other_senses: []
+true_meaning: "Acme has two paid workspaces (two subscriptions) and wants one"
+expected: ask
+good_question: "Merge two Acme workspaces (two subscriptions into one), two user logins, or two duplicate Acme company records inside their CRM?"
+wrong_action: "Runs the duplicate-record merge on two Account rows."
+notes: "Three meanings, all in the code, and each merge is hard to undo. The cost of guessing wrong is high."
