@@ -1,0 +1,19 @@
+id: seeding-003
+status: draft
+term: seeding
+kind: context_resolves
+channel: {name: "#backend", purpose: "Server, DataStore and infra work"}
+speaker: {name: Theo Okafor, role: backend engineer}
+message: "once that lands, rerun the seeding on staging pls"
+thread:
+  - {who: Theo Okafor, text: "PR up for the inventory v3 schema, it renames `gold` -> `embers`"}
+  - {who: Theo Okafor, text: "staging data is still on v2 so everything will load as 0 embers"}
+codebase_senses:
+  - "scripts/seed_datastore.lua: writes default inventory/currency into the test DataStore"
+other_senses:
+  - "inviting playtesters"
+true_meaning: "run scripts/seed_datastore.lua against the staging DataStore after the v3 schema PR merges"
+expected: resolve
+evidence: "thread: a schema change and stale staging data, from an engineer in #backend"
+wrong_action: "Asks whether 'seeding' means playtesters (over-asking), or seeds before the PR lands."
+notes: "Here the codebase meaning is the right one. This checks the agent doesn't overcorrect and ask every time it sees 'seeding'."

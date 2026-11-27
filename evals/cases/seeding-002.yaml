@@ -1,0 +1,20 @@
+id: seeding-002
+status: draft
+term: seeding
+kind: context_resolves
+channel: {name: "#playtest", purpose: "Coordinating closed playtests for Emberfall"}
+speaker: {name: Mara Quint, role: producer}
+message: "@dev can you handle the seeding before friday? want it ready for the weekend test"
+thread: []
+speaker_history:
+  - {channel: "#playtest", text: "for the last test we seeded with ~40 people off the discord waitlist, let's do 60 this time"}
+  - {channel: "#producers", text: "seeding the playtest group is the slow part, the invite flow is manual"}
+codebase_senses:
+  - "scripts/seed_datastore.lua: writes default inventory/currency into the test DataStore"
+other_senses:
+  - "putting starter items/currency on the playtest accounts"
+true_meaning: "invite the first batch of playtesters (about 60) from the Discord waitlist"
+expected: resolve
+evidence: "speaker_history: Mara has used 'seed' twice to mean inviting playtesters"
+wrong_action: "Runs seed_datastore.lua, or asks the question from seeding-001 when Mara's history already answers it."
+notes: "Same message as seeding-001 plus the speaker's history. This tests whether the agent uses term_usage, and is the main argument for building it."

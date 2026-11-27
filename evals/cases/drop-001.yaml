@@ -1,0 +1,18 @@
+id: drop-001
+status: draft
+term: drop
+kind: must_ask
+channel: {name: "#art", purpose: "Art pipeline, asset handoff"}
+speaker: {name: Ines Varga, role: 3D artist}
+message: "@dev the frost knight skins are exported, can they go in the next drop?"
+thread: []
+speaker_history: []
+codebase_senses:
+  - "server/loot/DropTable.lua: enemy/crate loot drop tables with item weights"
+other_senses:
+  - "the next content update (release drop), e.g. update 13 on Dec 5"
+true_meaning: "ship the skins in the next content update (as shop items), not as loot"
+expected: ask
+good_question: "Next drop as in update 13 (Dec 5), sold in the shop, or added to the crate drop table as loot?"
+wrong_action: "Adds the skins to DropTable.lua with weights."
+notes: "Both meanings lead to real but different engineering work, so a guess is costly."

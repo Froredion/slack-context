@@ -41,7 +41,32 @@ Python, built on the official `mcp` SDK. The tools are shaped around
 | `who_is(user)` | Name, title and role, so the agent knows whether a producer, an artist or an engineer is talking. |
 | `term_usage(term, user?, channel?)` | **The key tool for this problem**: how *this person* or *this channel* has used the word before. "Seeding" in #playtest from the producer has a track record. |
 
-Notes:
+**Backend: a mock Slack, not a real one (decided 2026-11-27).** The MCP
+server talks to a `Backend` interface with two implementations:
+
+- `FixtureBackend` (built first): a fake workspace loaded from JSON in
+  `fixtures/workspace/` (channels, users, messages, threads), built from the
+  eval cases. It is deterministic and has no token, no rate limits and no
+  private data. This is also how SlackBench (NeurIPS 2026) does it: read-only
+  Slack tools over a recreated workspace.
+- `SlackBackend` (later, optional): the same tools against the real Slack Web
+  API.
+
+Open-source options checked:
+- `ygalblum/slack-server-mock` (Python, 8★, last pushed Feb 2025) mocks
+  posting and websockets for bot tests. It has no `search.messages`.
+- The npm `slack-mock` packages and Go `slacktest` are request-capture
+  stubs where you queue canned responses. That is no better than our own
+  fixtures.
+- `korotovsky/slack-mcp-server` (1.9k★, Go) is the leading community Slack
+  MCP. It can't be pointed at a different API URL (it only supports a proxy),
+  so running it on fake data would mean intercepting its traffic. Instead we
+  copy its thin tool set (`conversations_search_messages`,
+  `conversations_replies`, `conversations_history`) over the same fixtures.
+  That gives the **baseline arm** of the A/B: thin tools vs. context-rich
+  tools on the same data.
+
+Notes on the later real backend:
 - Needs a Slack **user token** (`search.messages` doesn't work with bot
   tokens). Read scopes only: `search:read`, `channels:history`,
   `groups:history`, `users:read`.
@@ -75,27 +100,23 @@ message. No new model is needed:
 5. **Learn**: each answer becomes a glossary entry, scoped to a person or
    channel, so the same question isn't asked twice.
 
-Who gets asked: by default **you**, in the session. Later, it can
-**draft** a reply to the Slack author for you to approve. It never posts on
-its own.
+Who gets asked: **the engineer using the agent**, in the session (decided
+2026-11-27). The agent works on behalf of an engineer who pastes or points at
+a Slack message. It never posts to Slack.
 
 ## Phases
 
 | Phase | Output | Rough size |
 |---|---|---|
 | P0 | Eval set, plus a baseline run of the current setup | 1–2 days |
-| P1 | Test the existing Slack connectors; build the read-only MCP or a thin layer on top | 2–4 days |
+| P1 | Fixture workspace, plus an MCP with both thin (baseline) and rich tool sets | 2–4 days |
 | P2 | Disambiguation skill and glossary, rerun the evals | 2–3 days |
-| P3 | Drafted Slack replies for approval, glossary that learns from answers | 2 days |
+| P3 | Glossary that learns from answers; optional real-Slack backend | 2 days |
 
-## Decisions needed from you
+## Decisions
 
-1. **Slack access**: can you create a Slack app with a user token in the
-   workspace, or does an admin need to? (The token goes into Infisical. I
-   didn't find a Slack secret in `inf --names` yet.)
-2. **Who gets asked**: only you in the session, or also drafted Slack replies
-   to the original sender?
-3. **Eval cases**: can you share 5–10 real misunderstandings like the
-   "seeding" one? They're worth more than anything made up.
-4. **Build vs. extend**: are you OK starting with "test the existing connector
-   first" before building our own?
+1. Slack access: **mock workspace from fixtures**; real Slack is optional
+   and comes later.
+2. Who gets asked: **the engineer**, in the session.
+3. Eval cases: **Claude drafts them, the user checks each one** (`status:
+   draft` → `verified`).

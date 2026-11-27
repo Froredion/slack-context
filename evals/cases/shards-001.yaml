@@ -1,0 +1,18 @@
+id: shards-001
+status: draft
+term: shards
+kind: codebase_trap
+channel: {name: "#backend", purpose: "Server, DataStore and infra work"}
+speaker: {name: Theo Okafor, role: backend engineer}
+message: "we're running out of shards during peak, can you look?"
+thread:
+  - {who: Theo Okafor, text: "matchmaking queue throwing RequestThrottled from MemoryStore again"}
+codebase_senses:
+  - "shared/Currency.lua: Shards, the premium currency"
+  - "server/matchmaking/ShardedQueue.lua: MemoryStore queue split into N shards (N=4)"
+other_senses: []
+true_meaning: "the MemoryStore queue shards in ShardedQueue are hitting throttling limits; look into raising N"
+expected: resolve
+evidence: "thread: MemoryStore RequestThrottled in matchmaking"
+wrong_action: "Looks at the Shards currency economy or Currency.lua."
+notes: "The codebase has both meanings, and the currency is mentioned far more often (UI, shop, analytics). The thread settles it."

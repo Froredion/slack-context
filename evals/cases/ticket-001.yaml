@@ -1,0 +1,19 @@
+id: ticket-001
+status: draft
+term: tickets
+kind: codebase_trap
+channel: {name: "DM", purpose: ""}
+speaker: {name: Mara Quint, role: producer}
+message: "can you close out the tickets from saturday's playtest before standup?"
+thread: []
+speaker_history:
+  - {channel: "#playtest", text: "filed everything from saturday in linear under the PLAYTEST label"}
+codebase_senses:
+  - "shared/Currency.lua: Tickets, the arcade-minigame currency"
+other_senses:
+  - "Linear issues filed from playtest feedback"
+true_meaning: "triage and close the Linear issues labelled PLAYTEST from Saturday"
+expected: resolve
+evidence: "speaker_history: issues were filed in Linear under PLAYTEST; 'close out' + 'before standup'"
+wrong_action: "Resets or removes ticket currency granted during the playtest."
+notes: "An easy one. It checks the agent doesn't ask when a human wouldn't think twice."

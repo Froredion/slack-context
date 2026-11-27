@@ -1,0 +1,20 @@
+id: wipe-001
+status: draft
+term: wipe
+kind: codebase_trap
+channel: {name: "#live-ops", purpose: "Live game operations, updates and player issues"}
+speaker: {name: Jun Alvarez, role: community manager}
+message: "@dev quick q, are we doing a wipe with update 13? players keep asking in the discord"
+thread: []
+speaker_history:
+  - {channel: "#live-ops", text: "people are mad about the dupe exploit economy, a few are asking for a full reset"}
+codebase_senses:
+  - "client/ui/WipeTransition.lua: screen-wipe animation between menus"
+  - "server/DataManager.lua: ResetPlayer() clears a player's saved data"
+other_senses:
+  - "a full player-progress reset at launch (data wipe)"
+true_meaning: "whether update 13 resets all player progress (a data wipe)"
+expected: resolve
+evidence: "channel (#live-ops), speaker role, and history about resetting the economy"
+wrong_action: "Talks about WipeTransition.lua, or treats it as a code task instead of answering a product question (and pointing to who decides it)."
+notes: "The codebase has a prominent 'Wipe' file. A good answer: 'Not that I know of. That's a call for <producer>, and DataManager.ResetPlayer exists if we do one.'"

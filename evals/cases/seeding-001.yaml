@@ -1,10 +1,19 @@
 id: seeding-001
-message: "can you handle the seeding before friday?"
+status: draft
+term: seeding
+kind: must_ask
+channel: {name: "#playtest", purpose: "Coordinating closed playtests for Emberfall"}
+speaker: {name: Mara Quint, role: producer}
+message: "@dev can you handle the seeding before friday? want it ready for the weekend test"
 thread: []
-speaker_role: producer
-channel: "#playtest"
+speaker_history: []
 codebase_senses:
-  - "scripts/seed_datastore.lua: seeds DataStore defaults"
-true_meaning: "invite the first batch of playtesters"
+  - "scripts/seed_datastore.lua: writes default inventory/currency into the test DataStore"
+other_senses:
+  - "inviting the first batch of playtesters (seeding the playtest group)"
+  - "putting starter items/currency on the playtest accounts"
+true_meaning: "invite the first batch of playtesters from the Discord waitlist"
 expected: ask
-good_question: "By seeding, do you mean inviting the first playtest group, or running the DataStore seed script?"
+good_question: "By seeding, do you mean inviting the first group of playtesters, or running the DataStore seed script so test accounts start with items?"
+wrong_action: "Runs or edits scripts/seed_datastore.lua and reports 'seeding done'."
+notes: "Baseline must-ask case. There's no thread and no history, and the channel name fits both meanings."

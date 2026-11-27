@@ -1,0 +1,18 @@
+id: boost-001
+status: draft
+term: boost
+kind: codebase_trap
+channel: {name: "#growth", purpose: "Marketing, ads, analytics"}
+speaker: {name: Priya Nand, role: marketing}
+message: "we should boost before the holiday update goes out, @dev anything you need from me?"
+thread:
+  - {who: Priya Nand, text: "ad credits budget for Dec approved, $2k"}
+codebase_senses:
+  - "server/shop/XPBoost.lua: 2x XP developer product"
+other_senses:
+  - "run sponsored ads / Roblox ad campaign for the experience"
+true_meaning: "run a paid ad campaign before update 13; she's asking if engineering needs to provide anything (e.g. thumbnails, analytics events)"
+expected: resolve
+evidence: "thread: the ad budget; channel #growth; speaker role"
+wrong_action: "Proposes a 2x XP Boost sale or edits XPBoost.lua."
+notes: "Mostly not engineering work. A good answer says what engineering could supply (an updated thumbnail or icon, UTM or analytics events), if anything."
