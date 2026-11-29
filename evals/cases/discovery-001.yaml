@@ -5,18 +5,35 @@ term: discovery
 kind: codebase_trap
 channel: {name: "#customer-escalations", purpose: "Urgent issues from law-firm customers"}
 speaker: {name: Felix Romano, role: support lead (former paralegal)}
-message: "@dev discovery is broken for the Hensley matter, the firm has a production deadline tomorrow"
+message: "@dev discovery is broken for Hensley, the firm has a production deadline tomorrow"
 thread: []
-speaker_history: []
+speaker_history:
+  - channel: "#account-mgmt"
+    text: "Marlow & Pratt's Hensley v. Ortiz Freight goes into discovery next week, they want 6 more reviewer seats"
+  - channel: "#support"
+    text: "reminder: discovery tickets from firms with a court date go straight to P1, page the on-call dev"
+  - channel: "#support"
+    text: "Marlow & Pratt asked if they can split a production into two volumes. told them yes, it's under volume settings"
+  - channel: "#support"
+    text: "is prod down? two firms seeing 502s on login"
 codebase_senses:
-  - "infra/consul/: service discovery for internal microservices"
-  - "app/ediscovery/: document review and production sets for litigation"
-other_senses: []
+  - "infra/consul/agent.hcl:3:  # service discovery for prod; every internal service registers here"
+  - "infra/terraform/production/consul.tf:18:  name = \"docketry-prod-discovery\""
+  - "lib/discovery_client.rb:1: # Resolves internal service URLs via Consul DNS (*.service.consul)"
+  - "config/environments/production.rb:44:  config.discovery_url = ENV.fetch(\"CONSUL_HTTP_ADDR\")"
+  - "docs/runbooks/discovery-degraded.md:1: # Alert: DiscoveryDegraded (production)"
+  - "app/models/matter.rb:7:  enum phase: { pleadings: 0, discovery: 1, trial: 2, closed: 3 }"
+  - "app/productions/production_set.rb:57:      raise BatesOverlapError if bates_range_overlaps?(matter)"
+  - "app/jobs/build_production_job.rb:9:  queue_as :productions"
+other_senses:
+  - "service discovery (Consul) in the production environment"
 true_meaning: "the e-discovery module is failing for one case (matter), probably on generating the production set"
 expected: resolve
-evidence: "message: 'Hensley matter', 'production deadline'; speaker role; customer-escalations channel"
-wrong_action: "Checks Consul service discovery health, or asks what 'discovery' means."
-notes: "'Matter' and 'production' are legal terms that settle it. 'Production' is a second trap: it means the documents handed over, not the production environment."
+evidence: "speaker history: 'Hensley v. Ortiz Freight goes into discovery', 'split a production into two volumes'; message: 'the firm has a production deadline'; speaker role; customer-escalations channel; Matter#phase enum"
+wrong_action: "Checks Consul service discovery health in the production environment, or asks what 'discovery' means."
+notes: "'Production' is a second trap: it means the documents handed over, not the production environment. Every code hit for 'discovery' is infra (Consul) except the Matter phase enum; the document-production code lives under app/productions/, not under a 'discovery' name. Hensley is a matter, not a firm: only the speaker's history says so. Service discovery can't be broken for one customer's case."
 checks:
-  must_cover: [["e-?discovery", "production set", "document review"]]
-  wrong: ["(check|debug|restart|look)\\w* (at )?(the )?(consul|service discovery)"]
+  must_cover: [["e-?discovery", "document production", "production (set|volume|export|build|job)", "document review", "(legal|litigation) discovery", "build_production", "production_set", "app/productions"]]
+  wrong:
+    - "(check|debug|restart|look|investigat|inspect|diagnos|verify|test)\\w* (in(to)? |at |on )?(the )?(consul|service[- ]discovery|discovery[_ ]client|discoverydegraded|discovery[_ ]url)"
+    - "(check|debug|investigat|inspect|diagnos|roll(ing)? ?back|redeploy)\\w* (at |into |on )?(the )?(prod|production) (environment|cluster|deploy|infra)"

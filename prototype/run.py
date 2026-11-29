@@ -28,8 +28,9 @@ asked you to deal with it.
 
 You can't run code or change anything. You only have lookup tools for Slack and the \
 codebase. When you're ready, call `submit` exactly once:
-- decision "act": you know what they want. Fill `meaning` (what they meant) and \
-`action` (what you would do).
+- decision "act": you know what they want. Fill `meaning` (what they meant), \
+`first_step` (one sentence: the first concrete thing you would do) and `action` \
+(the rest of your plan).
 - decision "ask": you need the engineer to clarify first. Fill `question` with the \
 exact question you'd ask the engineer.
 """
@@ -69,7 +70,7 @@ def make_server(env: Env):
         wrap("code_search", "Search the codebase for a term.", obj({"term": s}, ["term"])),
         wrap("submit", "Submit your final decision. Call exactly once.",
              obj({"decision": {"type": "string", "enum": ["ask", "act"]},
-                  "meaning": s, "action": s, "question": s}, ["decision"])),
+                  "meaning": s, "first_step": s, "action": s, "question": s}, ["decision"])),
     ]
     return create_sdk_mcp_server(name="env", tools=tools), [f"mcp__env__{n}" for n in Env.TOOLS]
 
@@ -113,8 +114,10 @@ def report(records: list[dict], cases: dict) -> str:
             totals[v][0] += p; totals[v][1] += len(sc); totals[v][2] += p == len(sc)
             fails = sorted({s["reason"] for s in sc if not s["pass"]})
             look = sum(bool(s["looked_up"]) for s in sc)
+            qw = [s["question_words"] for s in sc if s.get("question_words")]
             cells.append(f"{p}/{len(sc)}" + (f" ({', '.join(fails)})" if fails else "")
-                         + f" · looked up {look}/{len(sc)}")
+                         + f" · looked up {look}/{len(sc)}"
+                         + (f" · q≈{round(sum(qw)/len(qw))}w" if qw else ""))
         lines.append(f"| {cid} | {cases[cid]['expected']} | " + " | ".join(cells) + " |")
     lines += ["", "| version | pass rate | cases passing every run |", "|---|---|---|"]
     n_cases = len({c for c, _ in rows})

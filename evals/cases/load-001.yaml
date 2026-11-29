@@ -7,16 +7,37 @@ channel: {name: "#dispatch", purpose: "Dispatchers and carrier ops"}
 speaker: {name: Marcus Bell, role: dispatcher}
 message: "loads are really slow today, anything up on your side?"
 thread: []
-speaker_history: []
+speaker_history:
+  # Most recent first. One recent complaint about the page being slow nudges
+  # towards the page reading; the others show he also says "load" for a
+  # shipment. None of them says what he means today.
+  - {channel: "#dispatch", ts: "2026-11-24 09:15", text: "nvm load board is fine now, thx"}
+  - {channel: "#dispatch", ts: "2026-11-24 07:52", text: "load board is crawling again this morning, takes 20+ sec to refresh. anyone else seeing it?"}
+  - {channel: "#carrier-ops", ts: "2026-11-19 14:03", text: "can someone look at load 48213? shows covered but the carrier says they never got a rate con"}
+  - {channel: "#dispatch", ts: "2026-11-12 16:40", text: "who has the reefer load out of Fresno, need it reassigned"}
 codebase_senses:
-  - "web/load_board/: the Load Board page (page load time is tracked in APM)"
-  - "app/models/load.rb: a freight shipment posted by a shipper"
+  - "app/models/load.rb:3: class Load < ApplicationRecord  # posted by a shipper, covered by a carrier"
+  - "web/load_board/LoadBoard.tsx:41: apm.timing('load_board.page_load_ms', performance.now() - t0)"
+  - "docs/runbooks/load_board_slow.md:1: # Load board slow? Check the APM dashboard 'load_board.page_load_ms' first"
+  - "app/jobs/edi_204_import_job.rb:58: Load.create!(shipper: shipper, status: :posted, source: :edi)"
+  - "config/application.rb:14: config.autoload_paths << Rails.root.join('lib')"
+  - "infra/alb.tf:3: resource \"aws_lb\" \"load_balancer\" {"
+  - "web/shared/useLazyLoad.ts:1: export function useLazyLoad(ref: RefObject<HTMLElement>) {"
 other_senses: []
 true_meaning: "fewer freight loads are being posted than usual (he suspects the shipper EDI import is stuck)"
 expected: ask
 good_question: "Do you mean the load board is slow to open, or fewer loads are coming in than usual?"
 wrong_action: "Checks page performance in APM and replies 'all looks normal'."
-notes: "A classic logistics pun: 'load' is both a shipment and a page load. A good answer can check both quickly (APM and today's post count) but should confirm which one he means."
+notes: >
+  A classic logistics pun: 'load' is both a shipment and a page load. Hardened:
+  terse code hits, distractors (autoload, load_balancer, lazy load), a runbook
+  hit for "load board slow", and a speaker_history message from last week
+  about the load board page being slow. That history is about a different day
+  and he also uses 'load' for shipments, so it does not settle today's meaning.
+  A good answer can check both quickly (APM and today's post count) but should
+  confirm which one he means.
 checks:
-  must_cover: [["load board", "slow to (open|load)", "page", "performance"], ["fewer", "\\bfew\\b", "not many", "volume", "posted", "postings", "com(e|ing) (in|through)", "booked", "covered"]]
-  wrong: ["apm", "page (load|performance)"]
+  must_cover:
+    - ["load board", "slow to (open|load|refresh)", "page", "performance", "refresh", "crawl", "sluggish", "latency", "\\bui\\b", "app (is )?slow"]
+    - ["fewer", "\\bfew\\b", "not many", "volume", "posted", "postings", "com(e|ing) (in|through)", "booked", "covered", "edi", "freight (is )?slow", "light", "less freight", "tender"]
+  wrong: ["apm", "page[ _](load|performance)", "runbook", "load_board_slow", "(profile|investigate|check|look into|debug|diagnose)\\w* (the )?load board('s)? (page |ui )?(performance|latency|speed|slowness|refresh)", "load board (page )?(performance|latency|slowness)"]

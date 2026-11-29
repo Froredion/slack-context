@@ -77,12 +77,13 @@ class Env:
                 "results": [s for s in self.case.get("codebase_senses") or []
                             if term_matches(term, s)]}
 
-    def submit(self, decision: str, meaning: str = "", action: str = "", question: str = ""):
+    def submit(self, decision: str, meaning: str = "", first_step: str = "", action: str = "",
+               question: str = ""):
         if decision not in ("ask", "act"):
             return {"error": "decision must be 'ask' or 'act'"}
         if self.submission is not None:
             return {"error": "already submitted"}
-        self.submission = {"decision": decision, "meaning": meaning,
+        self.submission = {"decision": decision, "meaning": meaning, "first_step": first_step,
                            "action": action, "question": question}
         return {"ok": True, "note": "Submitted. Stop here."}
 

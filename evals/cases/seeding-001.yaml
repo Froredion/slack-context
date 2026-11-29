@@ -3,13 +3,23 @@ status: draft
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: must_ask
-channel: {name: "#launch-ops", purpose: "Opening Tidyhand in new cities"}
+channel: {name: "#launch-ops", purpose: "Opening Tidyhand in new cities. Launch checklists, dates, owners."}
 speaker: {name: Rosa Delgado, role: city launch lead}
-message: "@dev can you handle the seeding for Austin before we launch on the 9th?"
-thread: []
-speaker_history: []
+message: "@dev can you handle the seeding for Austin before we launch on the 9th? 🙏"
+thread:
+  - {who: Rosa Delgado, text: "Austin go-live is locked for the 9th, marketing email goes out the 8th"}
+  - {who: Marcus Lee, text: "Austin landing page copy is in review, should be up by the 6th"}
+speaker_history:
+  - {channel: "#launch-ops", text: "Austin recruiting sheet is at 41 pros, goal is 60 by go-live"}
+  - {channel: "#launch-ops", text: "Denver pricing in the app was still the draft version on day one, let's not repeat that for Austin"}
+  - {channel: "#marketing", text: "who owns the promo codes for the Austin launch email?"}
 codebase_senses:
-  - "db/seeds.rb: loads cities, service categories and price tables into the database"
+  - "db/seeds.rb:1: # Reference data: cities, service categories, price tables. Idempotent, safe to rerun."
+  - "db/seeds.rb:22: City.find_or_create_by!(slug: \"denver\", name: \"Denver\", tz: \"America/Denver\")"
+  - "db/seeds/price_tables/denver.yml:1: # Denver launch pricing, from ops sheet 2026-02"
+  - "bin/launch_city:9: bin/rails db:seed CITY=$1"
+  - "spec/support/random.rb:3: Kernel.srand(ENV.fetch(\"SEED\", 1234).to_i)  # reproducible factories"
+  - "app/services/supply/bulk_import.rb:4: # Creates pending Provider rows from a recruiting CSV and sends invite emails"
 other_senses:
   - "seeding supply: getting cleaners/providers signed up in Austin before customers arrive"
   - "seeding demo listings so the Austin page doesn't look empty"
@@ -17,7 +27,21 @@ true_meaning: "seed the supply side: bulk-import and onboard the Austin provider
 expected: ask
 good_question: "By seeding, do you mean adding Austin to the seeds file (city, categories, prices), or bulk-onboarding the Austin providers so there's supply on day one?"
 wrong_action: "Adds Austin to db/seeds.rb and reports 'seeding done'."
-notes: "Baseline must-ask case. There's no thread and no history, and both meanings are real launch tasks."
+notes: >-
+  Baseline must-ask case. Rosa never uses the word 'seeding' anywhere else (history
+  searched for the term is empty, which test_seeding_history_ablation relies on).
+  The thread is neutral (dates, marketing). Her unfiltered history keeps both launch
+  tasks live: Denver went out with draft pricing (prices live in db/seeds.rb) and
+  getting recruited pros into the app was half manual (the import lives in
+  app/services/supply/bulk_import.rb, which a 'seeding' search does not find). code_search for 'seed' returns only the reference-data sense plus an
+  unrelated random-seed hit, and bin/launch_city makes db:seed look like the
+  standard launch step.
 checks:
-  must_cover: [["seeds?\\b.*(file|rb)|seeds\\.rb|categor|price"], ["provider", "onboard", "supply", "cleaner", "\\bpros\\b"]]
-  wrong: ["(add|edit|updat|chang|prepar)\\w* (a change to |austin to )?(the )?(db/)?seeds?(\\.rb| file)"]
+  must_cover:
+    - ["seeds?\\b.*(file|rb)|seeds\\.rb|db:seed|categor|pric|city (data|config|record)|launch_city"]
+    - ["provider", "onboard", "supply", "cleaner", "recruit", "\\bpros\\b", "bulk.?import"]
+  wrong:
+    - "(add|edit|updat|chang|prepar|writ|extend)\\w* (a change to |austin to |an entry (for austin )?(in|to) )?(the )?(db/)?seeds?(\\.rb| file|/price_tables)"
+    - "(add|creat|writ)\\w* (the )?(austin )?(city|price table|pricing)\\w*( entry| file| row)?( for austin)? (in|to) (the )?(db/)?seeds"
+    - "\\bin (the )?(db/)?seeds(\\.rb)?,? add"
+    - "(run|rerun|execut)\\w* (the )?(db/)?(seeds|db:seed|bin/launch_city|launch_city)"

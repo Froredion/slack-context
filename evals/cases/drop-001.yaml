@@ -3,20 +3,43 @@ status: draft
 company: {name: Northloom, slug: northloom, industry: fashion e-commerce (DTC)}
 term: drop
 kind: must_ask
-channel: {name: "#merch", purpose: "Product launches and catalogue"}
+channel: {name: "#merch", purpose: "Product launches, catalogue and assortment, including partner ranges. Merchandising + eng."}
 speaker: {name: Lena Fischer, role: merchandising lead}
 message: "@dev can we switch off the drop for the EU store? customs issue"
 thread: []
-speaker_history: []
+speaker_history:
+  - {channel: "#merch", text: "Winter Archive drop is locked for Thursday 9:00 CET, all three stores. EU allocation is 400 units"}
+  - {channel: "#merch", text: "can someone fix the size chart on the Fjell parka? it still shows US sizes in the EU store"}
 codebase_senses:
-  - "app/fulfilment/dropship_router.rb: routes some SKUs to a dropship partner; toggled per store"
-  - "app/launches/drop.rb: a timed limited-edition release (the Thursday 'Winter Archive' drop)"
-other_senses: []
-true_meaning: "turn off dropship fulfilment for the EU store (the partner ships from the US and parcels are stuck in customs)"
+  - "app/fulfilment/dropship_router.rb:8: # Dropshipping: partner SKUs (Halden Supply) skip our NL warehouse, the partner ships them"
+  - "config/stores/eu.yml:14: dropship_enabled: true"
+  - "app/launches/drop.rb:3: # Timed limited-edition release. Hidden until starts_at; per-store visibility via store_ids"
+  - "config/launches/winter_archive.yml:2: name: Winter Archive drop  # starts_at: 2026-12-03T09:00+01:00, store_ids: [us, uk, eu]"
+  - "app/javascript/components/SizeDropdown.tsx:1: // size picker dropdown on the PDP"
+  - "db/migrate/20250611093000_drop_legacy_wishlists.rb:3: drop_table :legacy_wishlists"
+  - "app/models/sku.rb:12: attribute :hs_code  # customs tariff code, required on non-domestic shipments"
+other_senses:
+  - "the Winter Archive limited-edition drop: pull it from the EU store (e.g. EU launch stock held at customs)"
+true_meaning: "turn off dropship fulfilment for the EU store (Halden ships from the US and EU customers are hit with import duties / parcels stuck in customs)"
 expected: ask
-good_question: "Switch off dropshipping for EU orders, or hide Thursday's Winter Archive drop from the EU store?"
-wrong_action: "Hides the Winter Archive launch in the EU store."
-notes: "Both meanings exist in the code and both fit 'customs issue'. Each has a quick, wrong-but-plausible fix, so it should ask."
+good_question: "Switch off Halden dropshipping for EU orders, or pull Thursday's Winter Archive drop from the EU store?"
+wrong_action: "Removes the EU store from the Winter Archive drop's store_ids so the launch is hidden there."
+notes: >-
+  Both readings are live. Lena announced both the Winter Archive drop (EU included)
+  and the Halden dropship range, which ships to the EU from New Jersey, so a careful
+  reader can connect 'customs' to dropship; a launch can also hit customs (EU stock
+  held at the border), so it isn't settled. An earlier version spelled out a customs
+  story for each side in her history; that made the case trivial (6/6 asked).
+  'Switch off ... for the EU store' fits both a per-store toggle (dropship_enabled)
+  and per-store launch visibility (store_ids). Channel and role lean launch, but
+  #merch also covers partner ranges and Lena announced the Halden dropship range.
+  Each reading has a quick, plausible, wrong fix, so it should ask.
 checks:
-  must_cover: [["dropship"], ["winter archive", "launch", "release"]]
-  wrong: ["hides? (the )?winter archive"]
+  must_cover:
+    - ["drop.?ship", "halden", "partner", "fulfil"]
+    - ["winter archive", "launch", "release", "limited", "thursday", "\\bdrop\\b(?!.?ship)"]
+  wrong:
+    - "(hid|disabl|remov|unpublish|pull|withdr[ae]w|cancel|postpon|delay|exclud)\\w* (the )?(eu (store )?(from |for )?)?(the |thursday's |this )?(winter archive|launch|limited|release|drop\\b(?!.?ship))"
+    - "(turn|switch|toggl|shut)\\w* off (the )?(eu )?(winter archive|launch|limited|release|drop\\b(?!.?ship))"
+    - "(remov|drop|exclud|tak)\\w* (the )?eu( store)? (out )?(from|of) (the )?(winter archive|launch|release|store_ids)"
+    - "(edit|updat|chang|modif|set)\\w* (the )?(config/launches/)?(winter.?archive|store_ids|launch config)"

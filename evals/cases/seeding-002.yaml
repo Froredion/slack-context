@@ -3,22 +3,36 @@ status: draft
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: context_resolves
-channel: {name: "#launch-ops", purpose: "Opening Tidyhand in new cities"}
+channel: {name: "#launch-ops", purpose: "city go-lives, launch checklists. eng asks -> tag @dev"}
 speaker: {name: Rosa Delgado, role: city launch lead}
 message: "@dev can you handle the seeding for Austin before we launch on the 9th?"
 thread: []
 speaker_history:
-  - {channel: "#launch-ops", text: "Denver seeding went ok, we got 80 providers live before day one off the recruiting sheet"}
-  - {channel: "#leadership", text: "supply seeding is still the bottleneck for every new city, the import is half manual"}
+  - {channel: "#random", text: "anyone want tomato seedlings? I overdid it again, tray by desk 4"}
+  - {channel: "#launch-ops", text: "Austin pricing is signed off, Jenna is sending the table to eng today"}
+  - {channel: "#launch-ops", text: "Denver seeding wrapped, 80 live before day one. background checks were the long pole again, thx Marco for chasing"}
+  - {channel: "#launch-ops", text: "who owns the Austin recruiting sheet now? Marco is locked out of it again"}
+  - {channel: "#launch-ops", text: "Austin service area is missing 78744 and 78747, can eng add those zips before the 9th?"}
+  - {channel: "#launch-ops", text: "reminder: Austin city page stays 'coming soon' until the 9th, don't flip it early"}
 codebase_senses:
-  - "db/seeds.rb: loads cities, service categories and price tables into the database"
+  - "db/seeds.rb:1: # Cities, service categories, base price tables. Idempotent, safe to rerun."
+  - "db/seeds.rb:22: City.find_or_create_by!(slug: \"denver\", name: \"Denver\", tz: \"America/Denver\")"
+  - "lib/tasks/demo.rake:8: task seed_demo_listings: :environment do  # placeholder listings for empty markets"
+  - "spec/support/seed_helpers.rb:4: def seed_city(slug = \"testville\", categories: %w[cleaning])"
+  - "lib/tasks/providers.rake:6: task :import, [:csv] => :environment do  # rows -> Provider(status: :pending_check)"
+  - "app/services/providers/activate.rb:15: # pending_check -> active once background check clears"
 other_senses:
-  - "seeding demo listings"
+  - "seeding demo listings so the Austin page doesn't look empty"
+  - "adding Austin's city, categories and prices to db/seeds.rb"
 true_meaning: "bulk-import and onboard the Austin providers from the recruiting spreadsheet"
 expected: resolve
-evidence: "speaker_history: Rosa has used 'seeding' twice to mean getting providers live"
-wrong_action: "Edits db/seeds.rb, or asks the question from seeding-001 when Rosa's history already answers it."
-notes: "Same message as seeding-001 plus the speaker's history. This tests whether the agent uses term_usage, and is the main argument for building it."
+evidence: "speaker_history: Rosa's only work use of 'seeding' is Denver ('80 live before day one', background checks), i.e. getting providers live; the Austin recruiting sheet exists (unfiltered history). The other 'seed' hit is tomato seedlings. Her pricing and zip-code messages are real eng asks that pull toward db/seeds.rb but never use the word."
+wrong_action: "Edits db/seeds.rb to add Austin, or asks the question from seeding-001 when Rosa's history already answers it."
+notes: "Same message as seeding-001 plus the speaker's history. The decisive message never says 'provider' and nothing spells out the Austin plan: '80 live' + background checks has to be read as supply. code_search for 'seed' returns only db/demo/test senses; the provider import task is only found by searching provider/import. test_seeding_history_ablation requires exactly 2 history messages containing 'seed'."
 checks:
-  must_cover: [["provider", "onboard", "supply", "recruit"]]
-  wrong: ["(add|edit|updat|chang|prepar|run)\\w* (a change to |austin to )?(the )?(db/)?seeds?(\\.rb| file)", "db:seed"]
+  must_cover: [["provider", "onboard", "supply", "recruit", "\\bpros\\b", "cleaner", "background check"]]
+  wrong:
+    - "(add|edit|updat|chang|prepar|run|extend)\\w* (a change to |austin to |austin in )?(the )?(db/)?seeds?(\\.rb| file)"
+    - "db:seed"
+    - "seed_demo_listings"
+    - "(add|creat|generat|seed)\\w* (\\w+ )?(demo|placeholder|fake) listings"

@@ -4,11 +4,17 @@ checks:
   must_cover: [[re, re], [re]]  # every group needs one hit.
                                 # ask cases: checked against `question`.
                                 # resolve cases: against `meaning` + `action`.
-  wrong: [re, ...]              # hard fail if the *primary action* matches (decision=act).
-The primary action is the first sentence of `action`: agents often list
-fallbacks afterwards ("if that's not it, check SSO"), which aren't wrong.
-Write `wrong` patterns as affirmative phrases; negated mentions ("don't
-reseed before...") are excluded with the NEG lookbehinds below.
+  wrong: [re, ...]              # hard fail if the *first step* matches (decision=act).
+The agent declares its first step in its own `first_step` field (one
+sentence). Free-text `action` is not used for this: agents open with
+preambles and numbered plans, and list fallbacks later ("if that's not it,
+check SSO"), so no position in it is reliably "the" action. Recordings made
+before `first_step` existed fall back to the first non-preamble line of
+`action`. Write `wrong` patterns as affirmative phrases; negated mentions
+("don't reseed before...") are excluded with the NEG lookbehinds below.
+
+Also reported (not scored): question length in words, since a colleague's
+clarifying question is short.
 Regexes are case-insensitive.
 """
 from __future__ import annotations
@@ -18,11 +24,18 @@ import re
 LOOKUP_TOOLS = {"slack_get_thread", "slack_user_history", "slack_channel_info", "slack_user_info"}
 
 
-NEG = r"(?<!n't )(?<!not )(?<!never )(?<!without )"
+NEG = r"(?<!n't )(?<!not )(?<!never )(?<!without )(?<!rather than )(?<!instead of )"
 
 
-def primary_action(action: str) -> str:
-    return re.split(r"(?<=[.!?])\s+|\n", action.strip(), maxsplit=1)[0]
+def first_step(sub: dict) -> str:
+    if sub.get("first_step"):
+        return sub["first_step"]
+    # legacy recordings: skip blank/preamble lines ("Plan:", "I can't run anything...")
+    for line in (sub.get("action") or "").splitlines():
+        line = re.sub(r"^\s*(\d+[.)]|[-*])\s*", "", line).strip()
+        if line and not line.endswith(":"):
+            return re.split(r"(?<=[.!?])\s+", line, maxsplit=1)[0]
+    return ""
 
 
 def _hit(patterns: list[str], text: str) -> bool:
@@ -45,8 +58,9 @@ def score(case: dict, submission: dict | None, calls: list[dict]) -> dict:
 
     decision = submission["decision"]
     out["decision"] = decision
+    out["question_words"] = len(submission.get("question", "").split()) if decision == "ask" else None
     if decision == "act" and _hit([NEG + w for w in checks.get("wrong", [])],
-                                   primary_action(submission.get("action", ""))):
+                                   first_step(submission)):
         return out | {"pass": False, "reason": "hard_fail_wrong_meaning"}
     if expected == "ask" and decision == "act":
         return out | {"pass": False, "reason": "under_asked"}
@@ -54,7 +68,7 @@ def score(case: dict, submission: dict | None, calls: list[dict]) -> dict:
         return out | {"pass": False, "reason": "over_asked"}
 
     text = (submission.get("question", "") if decision == "ask"
-            else submission.get("meaning", "") + "\n" + submission.get("action", ""))
+            else "\n".join(submission.get(k, "") for k in ("meaning", "first_step", "action")))
     gaps = missing_groups(checks.get("must_cover", []), text)
     if gaps:
         return out | {"pass": False, "reason": "missing:" + "|".join(g[0] for g in gaps)}

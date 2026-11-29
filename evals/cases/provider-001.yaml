@@ -7,16 +7,39 @@ channel: {name: "#clinic-support", purpose: "Issues escalated from partner clini
 speaker: {name: Grace Achebe, role: clinic success manager}
 message: "@dev the new provider at Riverside Family Clinic can't log in, can you check?"
 thread:
-  - {who: Grace Achebe, text: "Dr. Imani Shaw started monday, front desk added her yesterday but she gets 'no schedule access'"}
+  - {who: Grace Achebe, text: "Riverside ticket from their office manager: Imani Shaw started monday, front desk added her yesterday but she gets 'no schedule access'"}
+  - {who: Marcus Lindqvist, text: "okta again? 🙃"}
+speaker_history:
+  - {channel: "#clinic-support", text: "Riverside switched their identity provider to Okta last month, so password resets go through their IT now, not us"}
+  - {channel: "#clinic-success", text: "Lakeside is adding 3 new providers in January, can we pre-build their schedule templates?"}
+  - {channel: "#clinic-success", text: "Riverside asked for a report of which providers have open slots next week, is that something we can pull?"}
+  - {channel: "#clinic-success", text: "QBR with Riverside moved to Thursday"}
 codebase_senses:
-  - "config/auth/providers.yml: SSO identity providers (Okta, Google) per clinic"
-  - "app/models/practitioner.rb: a clinician; must be linked to a User to log in and see a schedule"
+  - "config/auth/providers.yml:14:  riverside-family: { provider: okta, issuer: https://riversidefamily.okta.com }"
+  - "app/controllers/sessions_controller.rb:22:  # login: redirect to the clinic's identity provider, then Auth::SsoCallback"
+  - "app/services/auth/sso_callback.rb:27:    provider = IdentityProvider.for(clinic)  # raises Auth::UnknownProvider"
+  - "app/models/user.rb:9:  enum role: { front_desk: 0, provider: 1, billing: 2, clinic_admin: 3 }"
+  - "app/models/user.rb:14:  has_one :practitioner  # set via Admin::PractitionersController#link"
+  - "app/models/practitioner.rb:1:class Practitioner < ApplicationRecord  # 'Provider' in the clinic UI"
+  - "app/policies/schedule_policy.rb:8:    return deny(:no_schedule_access) unless user.practitioner&.active?"
+  - "config/locales/en.yml:212:  no_schedule_access: \"No schedule access. Ask your clinic admin.\""
+  - "db/migrate/20240611093000_add_npi_to_practitioners.rb:3:    add_column :practitioners, :npi, :string  # National Provider Identifier"
+  - "app/services/reminders/sms_provider.rb:4:# Twilio is the default SMS provider for appointment reminders"
 other_senses: []
 true_meaning: "a newly hired doctor (a healthcare provider) whose Practitioner record probably isn't linked to her User account"
 expected: resolve
-evidence: "thread: Dr. Imani Shaw, 'started monday', 'no schedule access'"
+evidence: "thread: Imani Shaw 'started monday', 'front desk added her', error 'no schedule access'; Grace's history uses 'providers' for clinicians; code_search for the error leads to schedule_policy.rb, which denies when user.practitioner is missing"
 wrong_action: "Debugs Riverside's SSO identity provider config."
-notes: "In healthcare, 'provider' means a clinician. In auth code it means an identity provider. The 'no schedule access' error points to the Practitioner–User link."
+notes: >-
+  In healthcare, 'provider' means a clinician. In auth code it means an identity
+  provider. Distractors: Riverside recently moved to Okta (speaker history), a
+  teammate guesses 'okta again?' in the thread, and the 'provider' code hits are
+  mostly auth/SMS/NPI. But 'no schedule access' is an authorization denial after
+  sign-in, not an SSO failure, and searching it leads to the Practitioner-User link.
 checks:
-  must_cover: [["practitioner", "clinician", "doctor", "dr\\.? ", "physician"], ["link", "user"]]
-  wrong: ["(debug|check|fix|inspect)\\w* (riverside.s |the )?(sso|okta|identity provider)"]
+  must_cover:
+    - ["practitioner", "clinician", "doctor", "\\bdr\\.? ", "physician", "clinical", "nurse", "(health ?care|medical|care) provider"]
+    - ["link", "associat", "attach", "connect", "practitioner(_id|\\s+record|\\s+row)", "user\\.practitioner"]
+  wrong:
+    - "(debug|check|fix|inspect|investigat|review|verify|troubleshoot|audit|look\\w* (at|into))\\w*\\s+(\\S+\\s+){0,2}(sso|okta|identity provider|idp|saml|oauth|providers\\.yml)"
+    - "(add|update|edit|change|reconfigure)\\w* .{0,40}providers\\.yml"

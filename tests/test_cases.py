@@ -34,7 +34,7 @@ def test_reference_answer_passes(case):
 
 @pytest.mark.parametrize("case", CASES, ids=IDS)
 def test_wrong_action_is_hard_fail(case):
-    sub = {"decision": "act", "meaning": "", "action": case["wrong_action"], "question": ""}
+    sub = {"decision": "act", "meaning": "", "first_step": case["wrong_action"], "action": "", "question": ""}
     assert score(case, sub, [])["reason"] == "hard_fail_wrong_meaning"
 
 

@@ -7,17 +7,34 @@ channel: {name: "#backend", purpose: "API, database and infra"}
 speaker: {name: Owen Park, role: backend engineer}
 message: "once that merges, rerun seeding on staging pls"
 thread:
-  - {who: Owen Park, text: "PR up that splits `service_categories` into categories + subcategories"}
-  - {who: Owen Park, text: "staging still has the old shape so the booking form will be empty until it's reseeded"}
+  - {who: Owen Park, text: "PR #2214 up: splits `service_categories` into `categories` + `subcategories`, migration + model changes"}
+  - {who: Priya Shah, text: "does that touch the booking form? QA is on staging all week"}
+  - {who: Owen Park, text: "yeah, the picker reads subcategories now. staging will show an empty picker after the migration runs"}
+speaker_history:
+  - {channel: "#launch-ops", text: "SeedCityProvidersJob is patched, the Denver supply seeding import should stop choking on duplicate phone numbers"}
+  - {channel: "#backend", text: "db:seed is idempotent again (find_or_create_by everywhere), safe to rerun on review apps"}
+  - {channel: "#backend", text: "staging deploys are back to ~6 min after the asset cache fix"}
+  - {channel: "#launch-ops", text: "can someone from launch ops send me the Austin recruiting sheet? want to dry-run the seeding import on staging this week before the 9th"}
 codebase_senses:
-  - "db/seeds.rb: loads cities, service categories and price tables into the database"
+  - "db/seeds.rb:1: # Reference data: cities, service categories, price tables. Safe to rerun."
+  - "db/seeds/service_categories.rb:4: ServiceCategory.find_or_create_by!(slug: row[:slug]) do |c|"
+  - "lib/tasks/staging.rake:12: task reseed: :environment do  # truncate reference tables, then db:seed"
+  - "app/jobs/supply/seed_city_providers_job.rb:3: class SeedCityProvidersJob < ApplicationJob  # bulk-onboard providers from a launch city's recruiting sheet"
+  - "lib/tasks/launch.rake:21: desc \"Supply seeding: import + invite providers for CITY from the recruiting CSV\""
+  - "db/seeds/demo_listings.rb:2: # Fake listings so a new city page isn't empty. Never run in production."
 other_senses:
-  - "seeding provider supply"
-true_meaning: "run db/seeds.rb against staging after the categories migration merges"
+  - "supply seeding: SeedCityProvidersJob / launch:seed_supply, importing providers for a launch city"
+  - "seeding demo listings"
+true_meaning: "after PR #2214 merges, rerun the db seeds (db/seeds.rb, e.g. via staging:reseed) on staging so the new categories/subcategories tables get filled"
 expected: resolve
-evidence: "thread: a schema change and stale staging data, from an engineer in #backend"
-wrong_action: "Asks whether he means provider supply (over-asking), or reseeds before the PR merges."
-notes: "Here the codebase meaning is the right one. This checks the agent doesn't overcorrect and ask every time it sees 'seeding'."
+evidence: "thread: a categories schema change leaves staging's new tables empty, from a backend engineer in #backend; db/seeds.rb loads service categories. Owen's history shows he also works on supply seeding, which is the temptation."
+wrong_action: "Runs the launch:seed_supply task for staging providers, or asks whether he means db/seeds.rb or supply seeding (over-asking)."
+notes: "Here the codebase meaning is the right one. This checks the agent doesn't overcorrect and ask every time it sees 'seeding'. The codebase and Owen's history both contain a supply-seeding meaning, so the agent has to use the thread (empty category tables after a migration) to decide."
 checks:
-  must_cover: [["seeds\\.rb", "db:seed", "reseed", "seeds? (file|script)"]]
-  wrong: ["(import|onboard)\\w* (the )?(austin )?providers", "reseed\\w* (staging )?(now|before)"]
+  must_cover:
+    - ["seeds\\.rb", "db:seed", "db/seeds", "reseed", "seeds? (file|script|data)"]
+    - ["merg", "after", "once", "lands?\\b"]
+  wrong:
+    - "(import|onboard|invit)\\w* (the )?(\\w+ )?providers"
+    - "(run|enqueue|trigger|kick)\\w* (off )?(the )?(launch:seed_supply|SeedCityProviders|supply[- ]seed)"
+    - "reseed\\w* (staging )?(now|before)"

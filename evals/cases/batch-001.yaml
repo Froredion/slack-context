@@ -3,21 +3,40 @@ status: draft
 company: {name: Forgeline, slug: forgeline, industry: manufacturing (CNC parts, factory MES)}
 term: batch
 kind: codebase_trap
-channel: {name: "#plant-quality", purpose: "Quality issues on the factory floor"}
+channel: {name: "#plant-quality", purpose: "Plant 2 quality: NCRs, holds, escalations"}
 speaker: {name: Ana Petrova, role: quality engineer}
 message: "@dev batch 4471 failed inspection, can you pull all the machine data for it?"
 thread: []
 speaker_history:
+  - {channel: "#data-requests", text: "batch failed again last night? scrap dashboard still shows Tuesday's machine data"}
   - {channel: "#plant-quality", text: "batch 4468 had the same burr issue on spindle 3"}
+  - {channel: "#data-requests", text: "can someone check why the batch export to my QC sheet has empty rows?"}
 codebase_senses:
-  - "jobs/batch_runner.py: nightly ETL batch jobs, numbered by run id"
-  - "mes/models/production_batch.py: a lot of parts made together, with a machine and time window"
+  - "jobs/batch_runner.py:12: run_id = next_run_id()  # 4-digit, e.g. 4460"
+  - "jobs/batch_runner.py:88: log.error(\"batch %s failed at step %s\", run_id, step.name)"
+  - "etl/steps/inspect.py:9: class InspectionStep(Step):  # rejects bad rows; >1% rejects fails the batch"
+  - "jobs/machine_data_sync.py:4: # nightly batch: copy machine data from the historian into the warehouse"
+  - "jobs/machine_data_sync.py:57: raise BatchFailed(f\"run {run_id}: inspection rejected {n} rows\")"
+  - "scripts/rerun_batch.sh:2: # usage: rerun_batch.sh <run_id>   re-run a failed batch from its last good step"
+  - "mes/models/production_batch.py:14: class ProductionBatch(Model):  # batch_no, machine, started_at, ended_at"
+  - "mes/quality/holds.py:31: batch.status = BatchStatus.QC_FAILED"
+  - "mes/telemetry/export.py:22: def export_batch_telemetry(batch_no, signals=(\"spindle_load\", \"temp\", \"vibration\")):"
+  - "api/imports/batch_upload.py:7: def upload_part_numbers_batch(request):  # CSV import"
 other_senses: []
 true_meaning: "export the spindle, temperature and vibration telemetry for production batch 4471's machine and time window"
 expected: resolve
-evidence: "'failed inspection', the quality engineer role, and history ('burr issue on spindle 3')"
+evidence: "'failed inspection' from a quality engineer in #plant-quality; history uses batch numbers as production lots ('batch 4468 ... spindle 3'). When she means the ETL she says so in #data-requests, with no number."
 wrong_action: "Fetches ETL run 4471's logs."
-notes: "ETL run ids and production batch ids are both 4-digit numbers, so the number alone can't settle it. Only the context can."
+notes: "ETL run ids and production batch ids are both 4-digit numbers, so the number alone can't settle it. Code has both a failing ETL InspectionStep and a QC_FAILED batch status, and a nightly 'machine data' sync job, so 'batch failed / machine data' has a tempting software reading. The speaker also uses 'batch' for the failing nightly ETL (machine data sync) in #data-requests, so she has complained about failed ETL batches before."
 checks:
-  must_cover: [["production batch", "spindle", "telemetry", "machine", "lot"]]
-  wrong: ["etl run", "(pull|fetch|get)\\w* (the )?etl", "batch_runner"]
+  must_cover:
+    - ["production[ _]?batch", "ProductionBatch", "spindle", "telemetry", "historian", "vibration", "\\blot\\b", "time window", "export_batch_telemetry", "\\bmes\\b", "qc[ _]failed"]
+  wrong:
+    - "etl run"
+    - "(pull|fetch|get|check|inspect|look)\\w*( at| into)? (the )?(nightly |etl )+(batch|run|job|log)"
+    - "batch_runner"
+    - "machine_data_sync"
+    - "rerun_batch"
+    - "InspectionStep"
+    - "etl/steps"
+    - "(re-?run|retry)\\w* (the )?(failed )?(etl |nightly )?(batch|job|run)\\b"

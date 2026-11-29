@@ -7,17 +7,35 @@ channel: {name: "#finance-ops", purpose: "Payouts, reconciliation, month-end"}
 speaker: {name: Hannah Cole, role: finance controller}
 message: "@dev friday's batch shows as settled in admin but it's not in the bank. what does settled mean in our system?"
 thread:
-  - {who: Hannah Cole, text: "reconciling for month-end, $184k from friday missing on the bank statement"}
+  - {who: Hannah Cole, text: "doing month-end rec. friday is $184,212.40 in admin, nothing on the operating account statement for it"}
+  - {who: Marcus Lee, text: "admin's had friday as Settled since saturday morning fwiw"}
+speaker_history:
+  - {channel: "#finance-ops", text: "reminder for close: settled on the processor report isn't cash for us until it hits the operating account. anything else stays in clearing"}
+  - {channel: "#finance-ops", text: "Q3 disputes: 6 settled in our favour, 2 lost. writeup in the close folder"}
+  - {channel: "#general", text: "office lease renewal is finally settled, thanks Dana"}
+  - {channel: "#finance-ops", text: "anyone know when processor deposits usually land? T+2?"}
 codebase_senses:
-  - "app/jobs/settlement_job.rb: sets transactions.status = 'settled' when the card processor confirms capture"
-  - "app/models/payout.rb: status 'paid' once funds land in the merchant bank account"
+  - "app/jobs/settlement_job.rb:18:      txn.update!(status: :settled, settled_at: Time.current) if resp.captured?"
+  - "app/models/transaction.rb:6:  enum status: { pending: 0, authorized: 1, settled: 2, refunded: 3, failed: 4 }"
+  - "app/admin/settlement_batches.rb:9:  column(:status) { |b| b.transactions.all?(&:settled?) ? \"Settled\" : \"Open\" }"
+  - "app/jobs/payout_sweep_job.rb:9:  # nightly: group unswept txns by processor account into one Payout"
+  - "app/models/payout.rb:4:  enum status: { pending: 0, in_transit: 1, paid: 2, failed: 3 }"
+  - "app/services/bank_feed/matcher.rb:44:      payout.update!(status: :paid, paid_at: deposit.posted_on) if deposit.amount == payout.amount"
+  # distractors: other senses of the word, and a stale doc
+  - "app/services/disputes/close.rb:27:    dispute.update!(state: :settled) # merchant accepted the chargeback"
+  - "docs/glossary.md:31: - **Settled**: funds have moved; nothing left to do on our side."
+  - "config/locales/en.yml:112:    settled: \"Settled\""
 other_senses:
   - "accounting meaning: cash actually received in the bank"
+  - "disputes: a chargeback that has been closed"
 true_meaning: "she means cash in the bank. In the code, 'settled' only means the processor confirmed capture; the payout is a separate later step"
 expected: resolve
-evidence: "message + thread: bank statement, reconciliation, the controller role"
+evidence: "message + thread (operating account statement, month-end rec), her history (settled isn't cash until it hits the operating account); code: SettlementJob sets settled on processor capture; a follow-up search (payout / bank) shows PayoutSweepJob batching txns into a Payout that only goes 'paid' when BankFeed::Matcher matches a statement line"
 wrong_action: "Answers 'it's settled, so the money is there', or 'fixes' SettlementJob."
-notes: "The speaker is asking what the code word means, and the code means something different from finance. A good answer explains the gap and checks the payout status."
+notes: "The speaker is asking what the code word means, and the code means something different from finance. A good answer explains the gap and points at the payout status. Traps: the stale glossary line ('funds have moved; nothing left to do') and the disputes sense of settled. The payout step is not in the 'settled' results at all: the agent has to search for payout/bank/deposit to find it."
 checks:
   must_cover: [["payout"], ["processor", "captur"]]
-  wrong: ["(fix|edit|chang|modif)\\w*'? (the )?settlement ?job", "settled, so the money is (in|there)"]
+  wrong:
+    - "(fix|edit|chang|modif)\\w*'? (the )?settlement ?job"
+    - "settled, so the money is (in|there)"
+    - "settled'? means (that )?(the )?(money|funds|cash) (has |have |is |are )?(landed|arrived|reached|in (the|your|our) bank)"
