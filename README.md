@@ -56,6 +56,33 @@ uv run python -m prototype.run --replay runs/<dir>    # re-score a recording
 Runs sign in through the Claude Code login (claude-agent-sdk) and need no API
 key. The default model is `claude-sonnet-5-5` (change it with `--model`).
 
+## Harbor (real agents, containers)
+
+`harbor/build_tasks.py` turns every case into an upstream
+[Harbor](https://github.com/harbor-framework/harbor) task, in two versions
+(`baseline` and `with-skill`). Each task has:
+
+- an **MCP sidecar** (`slack-env`) serving the deterministic environment. It
+  only gets the *visible* case data, so no container the agent can reach ever
+  holds `true_meaning` or the checks.
+- `tests/`, uploaded only at grading time, with `score.py` and the full case.
+  The verifier writes `reward.txt` (1 or 0) and `score.json`.
+- `solution/`, the **oracle**: it does the lookups through the real MCP tools,
+  then submits the reference answer.
+- a shared volume for the call log, mounted **read-only** in the agent's
+  container so the agent can't fake a submission.
+
+```sh
+uv tool install harbor
+uv run python harbor/build_tasks.py                      # -> harbor/datasets/ (gitignored)
+harbor run -p harbor/datasets/baseline --agent oracle -e docker -n 6 -o jobs   # must be 1.0
+harbor run -p harbor/datasets/baseline --agent nop    -e docker -n 6 -o jobs   # must be 0.0
+inf harbor run -p harbor/datasets/with-skill --agent claude-code \
+    -m anthropic/claude-sonnet-5-5 -e docker -n 4 -o jobs   # CLAUDE_CODE_OAUTH_TOKEN via Infisical
+```
+
+`harbor view jobs` opens the trajectories.
+
 ## Layout
 
 - `evals/cases/`: the cases, each with its own `checks:` (status `draft`
@@ -64,4 +91,5 @@ key. The default model is `claude-sonnet-5-5` (change it with `--model`).
   with-skill instructions)
 - `tests/`: no-model tests. Each case's reference answer must pass its checks,
   and its `wrong_action` must count as a hard fail.
-- `runs/`: recordings (gitignored)
+- `harbor/`: the task generator, sidecar MCP server, oracle and verifier
+- `runs/`, `jobs/`: recordings (gitignored)
