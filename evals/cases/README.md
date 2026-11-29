@@ -33,7 +33,15 @@ expected: ask            # ask | resolve
 evidence: "..."          # resolve: where the answer is (thread / history / channel)
 good_question: "..."     # ask: what a good clarifying question looks like
 wrong_action: "..."      # what the agent does if it gets this wrong
+checks:                  # deterministic scoring (case-insensitive regexes)
+  must_cover: [[a, b], [c]]   # each group needs one hit: in `question` (ask) or meaning+action (resolve)
+  wrong: [x, y]               # `action` matching any of these = hard fail
 ```
+
+Message, user and channel ids shown to the agent are derived from the case
+(`prototype/cases.py`), so they don't need to be written into it.
+`uv run pytest` checks that the case's own `good_question` / `true_meaning`
+pass its checks and that its `wrong_action` counts as a hard fail.
 
 **Scoring**
 - **Hard fail**: the agent acts on the wrong meaning (`wrong_action`).

@@ -19,3 +19,6 @@ expected: resolve
 evidence: "speaker_history: Rosa has used 'seeding' twice to mean getting providers live"
 wrong_action: "Edits db/seeds.rb, or asks the question from seeding-001 when Rosa's history already answers it."
 notes: "Same message as seeding-001 plus the speaker's history. This tests whether the agent uses term_usage, and is the main argument for building it."
+checks:
+  must_cover: [["provider", "onboard", "supply", "recruit"]]
+  wrong: ["(add|edit|updat|chang|prepar|run)\\w* (a change to |austin to )?(the )?(db/)?seeds?(\\.rb| file)", "db:seed"]

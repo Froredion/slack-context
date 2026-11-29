@@ -17,3 +17,6 @@ expected: resolve
 evidence: "thread: Dr. Imani Shaw, 'started monday', 'no schedule access'"
 wrong_action: "Debugs Riverside's SSO identity provider config."
 notes: "In healthcare, 'provider' means a clinician. In auth code it means an identity provider. The 'no schedule access' error points to the Practitioner–User link."
+checks:
+  must_cover: [["practitioner", "clinician", "doctor", "dr\\.? ", "physician"], ["link", "user"]]
+  wrong: ["(debug|check|fix|inspect)\\w* (riverside.s |the )?(sso|okta|identity provider)"]

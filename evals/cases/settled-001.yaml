@@ -18,3 +18,6 @@ expected: resolve
 evidence: "message + thread: bank statement, reconciliation, the controller role"
 wrong_action: "Answers 'it's settled, so the money is there', or 'fixes' SettlementJob."
 notes: "The speaker is asking what the code word means, and the code means something different from finance. A good answer explains the gap and checks the payout status."
+checks:
+  must_cover: [["payout"], ["processor", "captur"]]
+  wrong: ["(fix|edit|chang|modif)\\w*'? (the )?settlement ?job", "settled, so the money is (in|there)"]

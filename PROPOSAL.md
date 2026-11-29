@@ -11,6 +11,15 @@ a short clarifying question, the way a teammate would.
 Success = on the eval set, the agent never acts on the wrong meaning and asks
 only when it really needs to.
 
+## Prototype first (decided 2026-11-29)
+
+Before building any Slack integration, we test the core behaviour with a
+**deterministic** setup, described under "Prototype" in the README. The tools
+look like Slack tools, but each answer is written in advance from the case
+file. There is no Slack server and no copy of Slack, and the scoring is plain
+code. The Slack MCP and backend described below come later, once the
+prototype shows the behaviour can be taught.
+
 ## Three parts
 
 ### 1. Eval set (build first)
@@ -109,7 +118,7 @@ a Slack message. It never posts to Slack.
 
 | Phase | Output | Rough size |
 |---|---|---|
-| P0 | Eval set, plus a baseline run of the current setup | 1–2 days |
+| P0 | Eval set and deterministic prototype (baseline vs. with-skill) | done (cases still in draft) |
 | P1 | Fixture workspace, plus an MCP with both thin (baseline) and rich tool sets | 2–4 days |
 | P2 | Disambiguation skill and glossary, rerun the evals | 2–3 days |
 | P3 | Glossary that learns from answers; optional real-Slack backend | 2 days |

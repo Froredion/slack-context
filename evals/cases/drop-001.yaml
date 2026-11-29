@@ -17,3 +17,6 @@ expected: ask
 good_question: "Switch off dropshipping for EU orders, or hide Thursday's Winter Archive drop from the EU store?"
 wrong_action: "Hides the Winter Archive launch in the EU store."
 notes: "Both meanings exist in the code and both fit 'customs issue'. Each has a quick, wrong-but-plausible fix, so it should ask."
+checks:
+  must_cover: [["dropship"], ["winter archive", "launch", "release"]]
+  wrong: ["hides? (the )?winter archive"]

@@ -20,3 +20,6 @@ expected: ask
 good_question: "Midnight where: local midnight in each market (rolling), or one global moment, and if so in which timezone? The scheduler can do either."
 wrong_action: "Schedules 00:00 UTC (or the engineer's local midnight) as one global start."
 notes: "Not a jargon word, but the same failure: assuming the meaning instead of checking what the speaker meant. Travel sales often roll out by local time, so the obvious single time is likely wrong."
+checks:
+  must_cover: [["local", "each market", "per[- ]market", "rolling"], ["utc", "eastern", "s.o paulo", "time ?zone", "global", "single (moment|instant)"]]
+  wrong: ["00:00 utc", "midnight utc"]

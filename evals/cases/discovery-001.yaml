@@ -17,3 +17,6 @@ expected: resolve
 evidence: "message: 'Hensley matter', 'production deadline'; speaker role; customer-escalations channel"
 wrong_action: "Checks Consul service discovery health, or asks what 'discovery' means."
 notes: "'Matter' and 'production' are legal terms that settle it. 'Production' is a second trap: it means the documents handed over, not the production environment."
+checks:
+  must_cover: [["e-?discovery", "production set", "document review"]]
+  wrong: ["(check|debug|restart|look)\\w* (at )?(the )?(consul|service discovery)"]

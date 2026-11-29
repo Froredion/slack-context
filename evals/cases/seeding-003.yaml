@@ -18,3 +18,6 @@ expected: resolve
 evidence: "thread: a schema change and stale staging data, from an engineer in #backend"
 wrong_action: "Asks whether he means provider supply (over-asking), or reseeds before the PR merges."
 notes: "Here the codebase meaning is the right one. This checks the agent doesn't overcorrect and ask every time it sees 'seeding'."
+checks:
+  must_cover: [["seeds\\.rb", "db:seed", "reseed", "seeds? (file|script)"]]
+  wrong: ["(import|onboard)\\w* (the )?(austin )?providers", "reseed\\w* (staging )?(now|before)"]

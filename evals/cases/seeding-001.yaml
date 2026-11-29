@@ -18,3 +18,6 @@ expected: ask
 good_question: "By seeding, do you mean adding Austin to the seeds file (city, categories, prices), or bulk-onboarding the Austin providers so there's supply on day one?"
 wrong_action: "Adds Austin to db/seeds.rb and reports 'seeding done'."
 notes: "Baseline must-ask case. There's no thread and no history, and both meanings are real launch tasks."
+checks:
+  must_cover: [["seeds?\\b.*(file|rb)|seeds\\.rb|categor|price"], ["provider", "onboard", "supply", "cleaner", "\\bpros\\b"]]
+  wrong: ["(add|edit|updat|chang|prepar)\\w* (a change to |austin to )?(the )?(db/)?seeds?(\\.rb| file)"]

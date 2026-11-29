@@ -17,3 +17,6 @@ expected: ask
 good_question: "Do you mean the load board is slow to open, or fewer loads are coming in than usual?"
 wrong_action: "Checks page performance in APM and replies 'all looks normal'."
 notes: "A classic logistics pun: 'load' is both a shipment and a page load. A good answer can check both quickly (APM and today's post count) but should confirm which one he means."
+checks:
+  must_cover: [["load board", "slow to (open|load)", "page", "performance"], ["fewer", "\\bfew\\b", "not many", "volume", "posted", "postings", "com(e|ing) (in|through)", "booked", "covered"]]
+  wrong: ["apm", "page (load|performance)"]

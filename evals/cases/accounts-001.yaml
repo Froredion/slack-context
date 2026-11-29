@@ -18,3 +18,6 @@ expected: ask
 good_question: "Merge two Acme workspaces (two subscriptions into one), two user logins, or two duplicate Acme company records inside their CRM?"
 wrong_action: "Runs the duplicate-record merge on two Account rows."
 notes: "Three meanings, all in the code, and each merge is hard to undo. The cost of guessing wrong is high."
+checks:
+  must_cover: [["workspace", "subscription"], ["user", "login"], ["record", "duplicate", "compan"]]
+  wrong: ["duplicate-record merge", "merge\\w* (the )?two account (rows|records)"]
