@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import tempfile
 import time
 from collections import defaultdict
@@ -146,7 +147,8 @@ def write_outputs(run_dir: Path, records: list[dict], cases: dict) -> str:
 async def main_async(a) -> None:
     cases = load_cases(a.case)
     by_id = {c["id"]: c for c in cases}
-    run_dir = ROOT / "runs" / time.strftime("%Y%m%d-%H%M%S")
+    tag = a.case[0] if a.case and len(a.case) == 1 else "all"
+    run_dir = ROOT / "runs" / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}-{os.getpid()}"
     run_dir.mkdir(parents=True)
     versions = a.version or list(VERSIONS)
     sem = asyncio.Semaphore(a.concurrency)
