@@ -1,5 +1,6 @@
 id: load-001
 status: verified
+role: test
 company: {name: Haulwise, slug: haulwise, industry: freight logistics (load board)}
 term: loads
 kind: must_ask

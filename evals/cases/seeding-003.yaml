@@ -1,5 +1,6 @@
 id: seeding-003
-status: draft
+status: verified
+role: control
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: context_resolves

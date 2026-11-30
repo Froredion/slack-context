@@ -1,5 +1,6 @@
 id: settled-001
-status: draft
+status: verified
+role: control
 company: {name: Coinvale, slug: coinvale, industry: fintech (small-business payments)}
 term: settled
 kind: codebase_trap

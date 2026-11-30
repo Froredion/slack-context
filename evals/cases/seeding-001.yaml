@@ -1,5 +1,6 @@
 id: seeding-001
-status: draft
+status: verified
+role: test
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: must_ask

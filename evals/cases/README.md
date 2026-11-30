@@ -18,6 +18,7 @@ can't tell, it asks the engineer.
 ```yaml
 id: seeding-001
 status: draft            # draft -> verified (by a human) | rejected
+role: test               # test: should separate agents | control: should pass, catches over-asking
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding            # the word that can be misread
 kind: must_ask           # must_ask | context_resolves | codebase_trap

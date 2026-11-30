@@ -1,5 +1,6 @@
 id: provider-001
-status: draft
+status: verified
+role: control
 company: {name: Carelane, slug: carelane, industry: healthcare (clinic scheduling SaaS)}
 term: provider
 kind: codebase_trap

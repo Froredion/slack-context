@@ -1,5 +1,6 @@
 id: seeding-002
 status: verified
+role: test
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: context_resolves
