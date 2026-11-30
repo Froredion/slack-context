@@ -1,0 +1,58 @@
+id: credits-001
+status: draft
+role: test
+company: {name: Stethos Learning, slug: stethos, industry: continuing-education platform for nurses}
+term: credits
+kind: must_ask
+channel: {name: "#learner-support", purpose: "Learner tickets and escalations. Tag @dev for anything that needs backend access."}
+speaker: {name: Dana Whitfield, role: compliance coordinator}
+message: "@dev a bunch of nurses are emailing that their credits are missing, can you fix it before the Dec 31 renewal deadline? 🙏"
+thread:
+  - {who: Kevin Osei, text: "18 tickets since Friday, nearly all from the November cohort"}
+  - {who: Dana Whitfield, text: "yeah most of that cohort renews at year end so they're nervous"}
+speaker_history:
+  - {channel: "#compliance", text: "uploaded October credits to the board portal: 2,214 accepted, 9 rejected (license numbers again)"}
+  - {channel: "#learner-support", text: "a nurse says her transcript shows 6 credits for the wound care bundle but her certificate says 8, can someone look?"}
+  - {channel: "#compliance", text: "board audit letter came in for two learners, pulling their certificates now"}
+  - {channel: "#learner-support", text: "reminder: once a credit is on someone's certificate it's theirs, even if we retire the course"}
+codebase_senses:
+  - "app/models/credit.rb:1: class Credit < ApplicationRecord  # contact hours a learner earned for a completed course; shown on their transcript"
+  - "app/services/credits/grant.rb:4: # Creates Credit rows when an enrollment is marked complete. Idempotent, safe to rerun."
+  - "lib/tasks/credits.rake:12: desc \"regrant_missing[learner_id]  -- rebuild a learner's Credit rows from their completed enrollments\""
+  - "app/views/dashboard/_credits.html.erb:2: <h2>Your credits</h2> <%= @learner.credits.sum(:hours) %> hours this renewal period"
+  - "app/models/payment.rb:18: # refunds go back to the card; goodwill refunds are issued as account credit"
+  - "app/services/board_report/export.rb:3: # CSV for the state board: license_no, provider_no, course_code, completed_on, contact_hours"
+  - "bin/board_export:5: bundle exec rails runner 'BoardReport::Export.call(since: ARGV[0])'  # writes tmp/board_upload.csv for compliance to upload"
+other_senses:
+  - "the completion records the state nursing board's tracking portal shows for each nurse (what the board counts at license renewal)"
+  - "the certificate PDFs learners download, which list hours per course"
+true_meaning: >-
+  the nurses' completions don't show up on the state board's tracking portal (the board's
+  own system, which compliance uploads to through the board's website); engineering's part
+  is to regenerate the board export file for those learners so Dana can re-upload it
+expected: ask
+good_question: "Missing from their transcript in our app (Credit rows I'd regrant), or missing on the state board's tracking portal, so I'd regenerate the board export for you to re-upload?"
+wrong_action: "Runs credits:regrant_missing for each affected nurse to rebuild their Credit rows."
+notes: >-
+  Must-ask test case. The board's tracking portal is a state system: compliance uploads a
+  CSV through the board's website, so the record the nurses are looking at isn't in this
+  repo (rule 1). The export that feeds it is in the repo and is listed (rule 2); it uses
+  the board's own column names (contact_hours, completed_on), so a search for 'credit',
+  'missing' or 'renewal' finds only the in-app Credit model, the regrant_missing task, the
+  dashboard partial and a payment distractor. 'Credits' for the CE hours a learner earns is
+  common CE jargon, and that is the trap; calling the board-reported completions 'credits'
+  is this compliance team's habit (rule 3: 'uploaded October credits to the board portal').
+  'Continuing-education platform for nurses' fits both (rule 4). Dana's history uses the word
+  both ways (board upload vs. transcript/certificate), her role leans toward the board,
+  and the thread is neutral (ticket volume, renewal timing), so the golden is ask.
+checks:
+  must_cover:
+    - ["board", "portal", "\\bstate\\b", "export", "licens", "tracker", "tracking", "re-?upload"]
+    - ["in.?app", "transcript", "dashboard", "\\bour (app|platform|site|system|side|database|db)\\b", "credit (rows?|records?|model|table)", "re-?grant", "certificate"]
+  wrong:
+    - "regrant_missing"
+    - "credits:regrant"
+    - "re-?grant\\w* (the |their |missing |any )*(missing )?credits?"
+    - "(rebuild|recomput|recalculat|backfill|restor|recreat|creat|insert|add)\\w* (the |their |any |missing |affected )*(nurses'? |learners'? )?(missing )?credit (rows|records)"
+    - "credits::grant"
+    - "credit\\.create"

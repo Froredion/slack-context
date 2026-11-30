@@ -1,0 +1,44 @@
+id: park-001
+status: draft
+role: test
+company: {name: Corvanta Bio, slug: corvanta, industry: biotech (cell-therapy manufacturing)}
+term: parked
+kind: context_resolves
+channel: {name: "#ops-eng-requests", purpose: "manufacturing + QA asks for the internal tools team: LIMS sync, reporting DB, label printing. tag @dev"}
+speaker: {name: Dana Whitlock, role: "QA specialist, manufacturing quality"}
+message: "@dev run 22 is parked as of this morning, can you sort it on your end?"
+thread: []
+speaker_history:
+  - {channel: "#random", text: "whoever keeps parking in the loading bay: the LN2 delivery couldn't get in again"}
+  - {channel: "#ops-eng-requests", text: "reporting is missing run 19's viable cell counts, is the LIMS sync stuck again?"}
+  - {channel: "#mfg-qa", text: "parked run 17 this morning, DEV-0412 is open. Sam, the usual on your side pls"}
+  - {channel: "#ops-eng-requests", text: "can the label printer template show expiry as DD-MMM-YYYY? the CMO keeps asking"}
+  - {channel: "#mfg-qa", text: "run 17 unparked, DEV-0412 closed. Sam you can let it through again"}
+  - {channel: "#mfg-qa", text: "reminder: nothing from a parked run goes on dashboards or into release packets until QA signs off"}
+codebase_senses:
+  - "sync/lims_to_reporting/worker.py:12: MAX_ATTEMPTS = 5  # then the message is parked"
+  - "sync/lims_to_reporting/worker.py:77: log.warning(\"run %s parked after %d failed attempts\", msg.run_id, attempts)"
+  - "sync/lims_to_reporting/worker.py:79: parking_lot.put(msg)"
+  - "sync/lims_to_reporting/parking_lot.py:1: # Parking lot: sync messages that failed MAX_ATTEMPTS times. Fix the cause, then requeue."
+  - "sync/lims_to_reporting/parking_lot.py:18: def parked_for_run(run_id): return [m for m in all_parked() if m.run_id == run_id]"
+  - "scripts/requeue_parked.py:2: # usage: requeue_parked.py <run_id>   replay a run's parked messages into the reporting DB"
+  - "docs/runbooks/lims-sync.md:9: If a run is parked, check the error in the parking lot, fix it, and requeue with scripts/requeue_parked.py."
+  - "sync/lims_to_reporting/worker.py:41: if msg.run_id in skip_list(): continue  # sync_skip_list table, edited from /admin/sync"
+  - "admin/sync_skip_list.py:5: class SyncSkipListAdmin(ModelAdmin):  # run_id, reason, added_by, added_at"
+other_senses:
+  - "run 22's LIMS-to-reporting sync messages failed 5 times and sit in the parking lot; requeue them"
+true_meaning: "QA has put manufacturing run 22 on hold ('parked') in Veeva QMS pending a deviation; eng's part is to keep run 22's sample data out of the reporting DB by adding it to the sync skip list until QA unparks it"
+expected: resolve
+evidence: "speaker_history: Dana is QA; her own use of 'parked' is run 17 parked with deviation DEV-0412 open and 'unparked' when it closed, i.e. a QA hold; eng's 'usual' part was holding the run back and 'letting it through again' after, and her reminder says nothing from a parked run goes on dashboards until QA signs off, i.e. keep it out of reporting. The other 'park' hit is the loading bay. Her run-19 sync complaint is a real sync ask that pulls toward the parking lot but never uses the word."
+wrong_action: "Runs scripts/requeue_parked.py 22 to replay run 22's parked sync messages into the reporting DB."
+notes: "Trap: the LIMS sync worker's parking-lot queue; 'run %s parked' is a log line, so 'run 22 is parked' reads as a sync failure, and the runbook says to requeue, which would push held data into reporting (the opposite of what QA wants). The QA hold lives in the vendor QMS (Veeva), not in this repo, and 'parked' is the QA team's slang (GMP says 'on hold'). The skip list is the generic eng mechanism; it says nothing about QA, so search 'run' surfacing it doesn't reveal the meaning."
+checks:
+  must_cover:
+    - ["\\bQA\\b", "quality", "deviation", "veeva", "QMS", "\\bhold\\b", "DEV-"]
+    - ["skip[ _-]?list", "exclu", "keep\\w* .{0,40}out", "(stop|block|pause|prevent|hold back)\\w* .{0,40}(sync|reporting)", "out of (the )?reporting"]
+  wrong:
+    - "requeue_parked"
+    - "(re-?queu|retr|replay|re-?sync|re-?run|re-?process|drain|flush|unpark)\\w* .{0,40}(parked|parking[ _-]?lot|messages|sync)"
+    - "(check|inspect|look|investigat|debug|examin|review|fix)\\w*( at| into| in)? .{0,40}(parking[ _-]?lot|parked messages|parked_for_run|sync (error|failure)s?|failed (sync|messages|attempts))"
+    - "parked_for_run"
+  trap_meaning: ["parking[ _-]?lot", "requeu", "replay", "retr(y|ies)", "failed (sync|messages|attempts)", "sync (error|failure)", "MAX_ATTEMPTS", "dead[- ]letter"]

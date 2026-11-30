@@ -1,0 +1,46 @@
+id: punch-001
+status: draft
+role: test
+company: {name: Plumbline, slug: plumbline, industry: construction project-management SaaS (for general contractors)}
+term: punch list
+kind: context_resolves
+channel: {name: "#release-train", purpose: "release dates, demo prep, what ships when. eng asks -> tag @dev"}
+speaker: {name: Dana Okafor, role: product manager}
+message: "@dev can you get through the punch list before the Halvorsen demo on Thursday? whatever's left on it"
+thread: []
+speaker_history:
+  - {channel: "#random", text: "who's making the punch for friday's holiday thing? not me again, last year's was a crime"}
+  - {channel: "#release-train", text: "4.1 punch list is down to 2, nice work all. same rule as always: if it's over half a day it comes off and becomes a real ticket"}
+  - {channel: "#release-train", text: "two more for the punch list: RFI export spinner never stops on slow wifi, logo invisible on the dark-mode login. both tiny"}
+  - {channel: "#release-train", text: "Halvorsen demo moved to Thursday 2pm, their PM and two supers will be on"}
+  - {channel: "#release-train", text: "can someone make sure the demo tenant has photos on the daily logs? last time they were all empty"}
+  - {channel: "#release-train", text: "can we get a QA pass on the field app before Thursday? the supers will be on iPads"}
+  - {channel: "#product", text: "Halvorsen's main ask in discovery was submittals, not daily logs. adjusting the demo script"}
+codebase_senses:
+  - "app/models/punch_item.rb:3: class PunchItem < ApplicationRecord  # a jobsite deficiency, assigned to a sub, closed on re-inspection"
+  - "app/models/punch_list.rb:5: has_many :punch_items, -> { order(:location, :created_at) }"
+  - "app/controllers/punch_items_controller.rb:41:   def close  # super marks the item fixed; sub gets notified"
+  - "app/pdfs/punch_list_pdf.rb:12: # one page per floor, photo thumbnails, open items first"
+  - "app/javascript/field/PunchListScreen.tsx:88: const openItems = items.filter((i) => i.status !== \"closed\")"
+  - "lib/tasks/demo.rake:14: task reset_demo_tenant: :environment do  # projects, RFIs, daily logs, 40 open punch items"
+  - "spec/models/punch_item_spec.rb:9: it \"cannot be closed without a photo when the project requires one\" do"
+  - "app/pdfs/rfi_export_pdf.rb:7: # RFI log export; streamed, the client polls /exports/:id for status"
+other_senses:
+  - "QA or fix the in-app punch list feature (PunchItem, PunchListScreen) before the demo"
+  - "reset the demo tenant so it shows fresh open punch items"
+true_meaning: "work through the remaining items on the team's internal pre-release punch list (tracked outside the repo, e.g. Linear: small fixes like the RFI export spinner and the dark-mode login logo) before Thursday's demo"
+expected: resolve
+evidence: "speaker_history: Dana's work uses of 'punch list' are the 4.1 list ('down to 2', 'over half a day it comes off and becomes a real ticket') and the two tiny fixes she added to it (RFI export spinner, dark-mode login logo). Nothing says where the list lives; it is clearly not a jobsite list. The other 'punch' hit is party punch. Her Halvorsen, demo-tenant and field-app QA messages are real eng asks that pull toward the demo data but never use the word."
+wrong_action: "Reviews the punch list feature code (PunchItem, punch_items_controller, PunchListScreen) to QA it for the Halvorsen demo, or runs reset_demo_tenant to refresh the demo's punch items."
+notes: "The team borrowed the industry word for its own pre-release polish list, which lives in their tracker (not the repo). v2 dropped 'label punch in Linear' from the history: v1 baseline passed 3/3 by quoting it. In a construction PM product the in-app punch list is a core feature, so code_search for 'punch' / 'punch list' returns only the product feature and the demo-tenant seed (40 open punch items), and the message ('before the Halvorsen demo') makes 'make the punch list feature demo-ready' a natural misreading. The RFI export line is there because a real repo has it; it's found only by searching rfi/export, never by the message's words. Industry string leans toward the trap (construction PM) but does not settle it."
+checks:
+  must_cover: [["linear", "spinner", "dark.?mode", "\\blogo\\b", "polish", "internal", "small fixes", "half a day", "team'?s (own |release |pre-release )?(punch )?list", "tracker"]]
+  wrong:
+    - "punch_?items?_?controller"
+    - "PunchItem\\b"
+    - "PunchList(Screen|Pdf)?\\b"
+    - "punch_list_pdf"
+    - "reset_demo_tenant"
+    - "(reset|reseed|seed|refresh|populat|repopulat|rebuild)\\w* (the )?(halvorsen )?demo (tenant|data|account|environment|punch)"
+    - "(review|qa|test|check|audit|fix|debug|harden|polish|smoke[- ]test|walk through|go through|look at|verify)\\w*( the)?( in-app| app's| product's| field app)? punch[ _-]?list (feature|module|screen|pdf|export|flow|code|ui|page)"
+  trap_meaning: ["PunchItem", "PunchList(Screen)?\\b", "punch[_ ]items?[_ ]controller", "punch[ _-]?list (feature|module|screen|pdf|flow|ui|page)", "in-app punch", "demo (tenant|data|seed)", "jobsite deficienc", "reset_demo"]

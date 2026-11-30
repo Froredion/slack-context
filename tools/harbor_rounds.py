@@ -72,13 +72,15 @@ def scan_job(job: Path) -> tuple[dict, list[str], int]:
     return windows, statuses, hits
 
 
-def stage_tasks(dest: Path) -> int:
+def stage_tasks(dest: Path, only: set[str] | None = None) -> int:
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
     n = 0
     for vdir in sorted((ROOT / "harbor" / "datasets").iterdir()):
         for t in sorted(vdir.iterdir()):
+            if only and t.name not in only:
+                continue
             shutil.copytree(t, dest / f"{vdir.name}--{t.name}")
             n += 1
     return n
@@ -91,10 +93,11 @@ def main() -> None:
     ap.add_argument("-n", type=int, default=4, help="concurrent trials")
     ap.add_argument("--model", default="anthropic/claude-sonnet-5-5")
     ap.add_argument("--prefix", default="cc")
+    ap.add_argument("--cases", nargs="*", help="only these case ids (default: all)")
     a = ap.parse_args()
 
     tasks = Path("/tmp/slack-context-tasks")
-    n = stage_tasks(tasks)
+    n = stage_tasks(tasks, set(a.cases) if a.cases else None)
     log(f"staged {n} tasks")
     for r in range(a.start, a.start + a.rounds):
         p = probe()

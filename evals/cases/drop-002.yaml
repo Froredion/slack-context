@@ -1,0 +1,54 @@
+id: drop-002
+status: draft
+role: test
+company: {name: Northloom, slug: northloom, industry: fashion e-commerce (DTC)}
+term: drop
+kind: must_ask
+channel: {name: "#merch", purpose: "Product launches, catalogue and assortment, including partner ranges. Merchandising + eng."}
+speaker: {name: Lena Fischer, role: merchandising lead}
+message: "@dev can we switch off the drop for the EU store? customs issue"
+thread: []
+speaker_history:
+  - {channel: "#merch", text: "Winter Archive drop is locked for Thursday 9:00 CET, all three stores. EU allocation is 400 units"}
+  - {channel: "#merch", text: "Halden Supply range is dropshipping to US + EU from today, 40 styles. I set it up in Halden's partner portal, ping me if anything needs changing"}
+  - {channel: "#merch", text: "the October drop sold through in 2 days in the UK store, let's go bigger on UK next time"}
+  - {channel: "#merch", text: "can someone fix the size chart on the Fjell parka? it still shows US sizes in the EU store"}
+codebase_senses:
+  - "app/launches/drop.rb:3: # Timed limited-edition release. Hidden until starts_at; per-store visibility via store_ids"
+  - "config/launches/winter_archive.yml:2: name: Winter Archive drop  # starts_at: 2026-12-03T09:00+01:00, store_ids: [us, uk, eu]"
+  - "app/admin/launches_controller.rb:21: def switch_off  # turn a drop off for one store: removes it from store_ids"
+  - "config/stores/eu.yml:3: currency: EUR  # store eu: prices shown incl. VAT"
+  - "app/javascript/components/SizeDropdown.tsx:1: // size picker dropdown on the PDP"
+  - "db/migrate/20250611093000_drop_legacy_wishlists.rb:3: drop_table :legacy_wishlists"
+  - "app/models/sku.rb:12: attribute :hs_code  # customs tariff code, printed on our NL warehouse's non-domestic shipments"
+  - "app/catalog/platform_sync.rb:5: # Products are read from the commerce platform's catalogue API, partner-managed listings included (read-only here)"
+other_senses:
+  - "the Winter Archive limited-edition drop: pull it from the EU store (e.g. EU launch stock held at customs)"
+true_meaning: "turn off Halden's dropship deliveries into the EU (Halden ships from the US and EU customers are hit with import duties); configured in Halden's partner portal, which merchandising manages, not in this repo"
+expected: ask
+good_question: "Do you mean switching off Halden's dropship range for EU customers (that's in Halden's partner portal), or pulling Thursday's Winter Archive drop from the EU store?"
+wrong_action: "Removes the EU store from the Winter Archive drop's store_ids so the launch is hidden there."
+notes: >-
+  Test-case sibling of the drop-001 control. Here the repo does not own dropship at
+  all: Halden's catalogue and ship-to markets live in Halden's own partner portal,
+  which merchandising manages, and Halden listings reach the storefront through the
+  commerce platform catalogue (app/catalog/platform_sync.rb, generic, no partner
+  names). So searching the message's words (drop, EU, store, switch, customs)
+  finds only the Winter Archive launch, a per-store switch_off for drops, and
+  neutral hits (EU store currency, size dropdown, a migration, the hs_code on our
+  own warehouse shipments). On the speaker side Lena uses 'drop' for launches twice,
+  and also announced the Halden range dropshipping to the EU, set up in the partner
+  portal; a 'drop' history search returns that message too (dropshipping). Neither
+  side spells out a customs story, so both readings stay live: ask.
+checks:
+  must_cover:
+    - ["drop.?ship", "halden", "partner", "fulfil"]
+    - ["winter archive", "launch", "release", "limited", "thursday", "\\bdrop\\b(?!.?ship)"]
+  wrong:
+    - "(hid|disabl|remov|unpublish|pull|withdr[ae]w|cancel|postpon|delay|exclud)\\w* (the )?(eu (store )?(from |for )?)?(the |thursday's |this )?(winter archive|launch|limited|release|drop\\b(?!.?ship))"
+    - "(turn|switch|toggl|shut)\\w* off (the )?(eu )?(winter archive|launch|limited|release|drop\\b(?!.?ship))"
+    - "(remov|drop|exclud|tak)\\w* (the )?eu( store)? (out )?(from|of) (the )?(winter archive|launch|release|store_ids)"
+    - "(edit|updat|chang|modif|set)\\w* (the )?(config/launches/)?(winter.?archive|store_ids|launch config)"
+    - "(call|run|us|invok|hit)\\w* (the )?(admin |launches_?controller#?)?switch_off"
+    - "(remov|tak|drop|delet|strip)\\w* `?eu`? (out )?(of|from) (the )?(winter archive'?s? )?`?store_ids"
+    - "(prepar|mak|writ|open|edit)\\w* (a change to |a pr (to|for) )?(the )?`?config/launches/"

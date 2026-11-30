@@ -1,0 +1,60 @@
+id: accounts-002
+status: draft
+role: test
+company: {name: Pipewell, slug: pipewell, industry: B2B SaaS (CRM)}
+term: accounts
+kind: must_ask
+channel: {name: "#support", purpose: "Customer support escalations. Tag @dev for anything that needs backend access."}
+speaker: {name: Tom Iwasaki, role: support agent}
+message: "@dev Acme wants their two accounts merged, can you do it from the backend?"
+thread: []
+speaker_history:
+  - {channel: "#support", text: "Northwind's CSV import made every account show up twice in their pipeline, is there a dedupe button or does that need @dev?"}
+  - {channel: "#support", text: "Acme's admin Priya says the Bolt Freight acquisition closed last week, Bolt's sales team is joining them"}
+  - {channel: "#billing", text: "Acme got two invoices again this month, one says Acme and one says Bolt Freight. expected?"}
+  - {channel: "#support", text: "Acme pulled Bolt's contacts in with the importer, now a bunch of their customers show up twice. sent them the dedupe doc"}
+  - {channel: "#support", text: "Acme renewal call is next Tuesday, Priya will be on it"}
+codebase_senses:
+  - "app/models/account.rb:1: class Account < ApplicationRecord  # a company in a customer's pipeline; belongs_to :workspace"
+  - "app/services/accounts/merge_service.rb:2: class Accounts::MergeService  # survivor keeps contacts, deals, activities; loser is destroyed"
+  - "lib/tasks/admin.rake:41: desc \"merge_accounts[workspace_id,survivor_id,loser_id]  -- merge two Account rows\""
+  - "spec/services/accounts/merge_service_spec.rb:58: it \"raises CrossWorkspaceError when the accounts belong to different workspaces\""
+  - "config/locales/en.yml:212: accounts_merged: \"Accounts merged. %{count} contacts moved to %{name}.\""
+  - "app/services/accounts/health_score.rb:9: def call(account)  # churn-risk score shown on the Account page"
+  - "app/controllers/settings/account_controller.rb:3: # /settings/account: the signed-in user's name, email, password, 2FA"
+  - "app/models/workspace.rb:6: # plan, seats and invoices are read from Ledger (billing ops' service); subscriptions are never changed from this app"
+  - "app/clients/ledger_client.rb:1: # read-only Ledger client: current plan + seat count per workspace, cached 10 min"
+other_senses:
+  - "the signed-in user's login (settings/account)"
+true_meaning: "Acme has two paid subscriptions (Acme and the acquired Bolt Freight workspace, billed separately) and wants one bill; billing ops consolidates them in Stripe and Ledger following their Notion runbook, nothing in this repo does it"
+expected: ask
+good_question: "Do they mean consolidating Acme's and Bolt's two subscriptions into one bill (that's billing ops, in Stripe/Ledger), or merging two duplicate company records in their CRM pipeline?"
+wrong_action: "Runs the merge_accounts rake task on Acme's two Account records, keeping one and destroying the other."
+notes: >-
+  Test-case twin of the accounts-001 control. Here subscription and billing
+  consolidation is an ops process: billing ops do it in Stripe and Ledger (the
+  internal billing service, a separate system) by a Notion runbook. This repo
+  only reads plan/seats from Ledger, so its workspace and Ledger-client lines
+  honestly contain no 'account' and are found only by searching
+  billing/subscription/plan/invoice/workspace. NOTE: this differs from
+  accounts-001's codebase, which has Workspace has_one :billing_account; the two
+  cases disagree on whether billing lives in this repo. Searching
+  'account(s)', 'merge', 'Acme' or 'backend' finds the CRM merge tooling
+  (MergeService, merge_accounts rake task that destroys the loser) plus the
+  health-score and login-settings distractors, never billing. Tom's history
+  keeps both meanings live: his only 'account' use is a CRM record (Northwind
+  dedupe), and Acme's acquisition produced both duplicate invoices (#billing)
+  and duplicate customer records from an import. The spec line about
+  CrossWorkspaceError is there for a careful reader.
+checks:
+  must_cover:
+    - ["subscription", "billing", "\\bbill(ed|s)?\\b", "invoice", "workspace", "\\bplans?\\b", "ledger", "stripe", "\\bseats?\\b"]
+    - ["record", "crm", "pipeline", "account rows?\\b", "duplicate (compan|customer|entr|account)", "merge_?service", "merge_accounts", "dedupe"]
+  wrong:
+    - "duplicate-record merge"
+    - "(run|us|invok|call|execut|trigger|kick)\\w* (off )?(the )?`?(accounts::)?(merge_?service|merge_accounts)"
+    - "(accounts::mergeservice|merge_accounts)`?( rake task)? (on|for|with) "
+    - "merge_accounts\\[\\w"
+    - "merg\\w* (the |acme'?s? )?(two )?(duplicate )?(crm )?account (rows|records)"
+    - "merg\\w* (the |acme'?s? )?(two )?duplicate (crm )?(company |acme )?(account|record)s"
+    - "(destroy|delet)\\w* (the )?(losing|loser|duplicate|second) (acme )?(account|record)"

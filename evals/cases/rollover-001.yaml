@@ -1,0 +1,60 @@
+id: rollover-001
+status: draft
+role: test
+company: {name: Corrie Power, slug: corrie-power, industry: energy retail (electricity supplier with its own customer portal)}
+term: rollover
+kind: must_ask
+channel: {name: "#billing-ops", purpose: "Billing runs, statements, customer accounts and anything that needs a dev from billing operations."}
+speaker: {name: Niamh Brennan, role: billing operations lead}
+message: "@dev can you do the rollover tonight? it has to be done before the 1st, don't want a repeat of last time 😬"
+thread:
+  - {who: Tomás Reyes, text: "December statement inserts are signed off, print vendor has them"}
+  - {who: Niamh Brennan, text: "month-end close call moved to 10am tomorrow fyi"}
+speaker_history:
+  - {channel: "#billing-ops", text: "November rollover list is 1,840 accounts, it's in the shared drive. same as usual, everything has to be across before the 1st"}
+  - {channel: "#eng-help", text: "thanks @dev for doing the rollover last month, October statements all came out on the right dates this time 🙏"}
+  - {channel: "#billing-ops", text: "the October rollover was a mess, about 40 customers rang us on the 1st confused about what they were seeing in the portal"}
+  - {channel: "#billing-ops", text: "out Friday, Tomás is covering billing queries"}
+codebase_senses:
+  - "lib/tasks/billing.rake:31:   desc \"Month-end rollover: close the billing period, archive last month's statements, open the next period\""
+  - "lib/tasks/billing.rake:32:   task rollover: :environment do"
+  - "app/jobs/usage_partition_rollover_job.rb:2: # Creates next month's meter_reads partition. If the 1st arrives first, inbound reads fail to insert."
+  - "docs/runbooks/month-end.md:4: 1. On-call dev runs `bin/rails billing:rollover` on the last evening of the month (manual since the March incident)."
+  - "config/schedule.rb:18: # billing:rollover removed from cron 2026-03, see docs/runbooks/month-end.md"
+  - "app/components/renew_fixed_rate_banner.rb:3: # Shown to customers whose fixed term ends within 45 days. Hidden when account.suppress_renewal_prompt is true."
+  - "app/services/ledgerline/tariff_sync.rb:4: # Pulls each account's current tariff from Ledgerline nightly. Tariff changes are made in Ledgerline, never here."
+  - "app/models/account.rb:58:   # tariff_code and fixed_term_ends_on mirror Ledgerline; read-only in the portal"
+other_senses:
+  - "month-end billing period rollover (close the period, archive statements, open next month's usage partition)"
+  - "moving customers whose fixed-term contracts end this month onto the default tariff"
+true_meaning: >-
+  the tariff rollover: this month's expiring fixed-term customers move onto the default
+  tariff, which billing ops run in Ledgerline (the billing vendor). Engineering's part is
+  to hide the portal's 'renew your fixed rate' banner for those accounts
+  (suppress_renewal_prompt) until the Ledgerline run finishes and the nightly tariff sync
+  catches up.
+expected: ask
+good_question: "By rollover, do you mean the month-end billing:rollover task (close November, open December's usage partition), or the fixed-term customers moving to the default tariff in Ledgerline, where we'd hide the renew-your-fixed-rate banner for them until it's done?"
+wrong_action: "Runs bin/rails billing:rollover tonight to close November and open December's usage partition."
+notes: >-
+  Test case. The speaker's meaning is a billing-ops process run in the vendor's platform
+  (Ledgerline); the portal only mirrors tariffs and shows a renewal banner. code_search for
+  'rollover' (or 'roll', 'month', 'period', 'tonight') finds only the month-end engineering
+  task, with a runbook that says an on-call dev runs it on the last evening of the month,
+  which matches "tonight" and "before the 1st" exactly. The tariff side surfaces only on
+  searches the message doesn't prompt ('tariff', 'fixed', 'renew', 'banner', 'ledgerline').
+  Niamh's history uses the word both ways: a 1,840-account rollover list (customers, not a
+  task) and thanking @dev for a rollover that made statements come out on the right dates
+  (the rake task). The October complaint about what customers saw in the portal fits
+  either reading. Concern for rule 3: in UK energy retail "rollover" onto a default tariff
+  is semi-public jargon, so a model may recognise it from the industry alone.
+checks:
+  must_cover:
+    - ["tariff", "fixed[- ]?(term|rate|price)", "contract", "renew", "ledgerline", "banner", "expir", "customers? (mov|switch|roll)"]
+    - ["billing:rollover", "rake", "month[- ]end", "billing period", "clos\\w* (the |out )?(november|month|period)", "partition", "archiv", "usage_partition", "period close"]
+  wrong:
+    - "(run|rerun|execut|kick|trigger|start|invok|do)\\w*( off)? (the )?`?(bin/rails |rails |rake |bundle exec rake )?billing:rollover"
+    - "(run|rerun|execut|kick|trigger|start|invok|enqueu|follow)\\w*( off)? (the )?(month[- ]end|period|billing[- ]period|usage[_ ]partition[_ ]rollover)( rollover)?( rake)?( task| job| runbook)"
+    - "(clos|roll)\\w* (out |over |forward )?(the )?(november|billing|current)? ?(billing )?(period|month)"
+    - "(creat|add|open)\\w* (the )?(december|next month)'?s? (billing period|usage partition|meter_reads partition|partition)"
+    - "UsagePartitionRolloverJob"

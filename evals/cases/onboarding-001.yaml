@@ -1,0 +1,42 @@
+id: onboarding-001
+status: draft
+role: test
+company: {name: Larkspan Wireless, slug: larkspan, industry: telecom (regional fixed-wireless internet provider)}
+term: onboarding
+kind: context_resolves
+channel: {name: "#field-ops", purpose: "installs, tower work, outages in the field. eng asks -> tag @dev"}
+speaker: {name: Dale Okafor, role: field operations lead}
+message: "@dev Riverside onboarding is stuck, can you take a look today?"
+thread: []
+speaker_history:
+  - {channel: "#field-ops", text: "Cedar Ridge is onboarded 🎉 both sectors showing green in Altura, Priya ran the last checklist items this morning"}
+  - {channel: "#field-ops", text: "Riverside update: all 3 towers have power and backhaul, radios mounted. sales wants a go-live date, I said not before it's green"}
+  - {channel: "#field-ops", text: "@dev thanks for adding Cedar Ridge to the coverage list yesterday, signups from there are going through now"}
+  - {channel: "#field-ops", text: "customer on Hollis Rd had her install rescheduled 3 times, the booking app keeps offering slots we don't have crews for"}
+  - {channel: "#field-ops", text: "who has the bucket truck this week? it's not in the yard"}
+  - {channel: "#general", text: "reminder the onboarding lunch for the new hires is thursday, pizza from Romano's"}
+codebase_senses:
+  - "app/onboarding/flow.ts:3: // Customer onboarding: address check -> plan -> install booking -> account activation"
+  - "app/onboarding/steps/address.ts:18:   const res = await coverage.checkEligibility(address)  // not served -> waitlist screen"
+  - "app/onboarding/steps/installBooking.ts:41:   const slots = await scheduling.openSlots(market, { days: 14 })"
+  - "server/jobs/onboarding/activateService.ts:12: // once install is marked complete: create RADIUS account, push CPE config"
+  - "server/jobs/onboarding/retryStuck.ts:5: // re-enqueue onboarding jobs stuck > 24h in 'pending_activation'"
+  - "server/admin/onboardingQueue.ts:30: // ops view: customers stuck in onboarding, grouped by market"
+  - "server/coverage/eligibility.ts:9: // address is served if it falls inside a sector polygon in data/coverage/sectors.geojson"
+  - "data/coverage/sectors.geojson:1: // one feature per tower sector, exported from Altura by the field team and committed here"
+other_senses:
+  - "customers in Riverside stuck in the app's onboarding flow (activation jobs stuck in pending_activation)"
+  - "onboarding new employees"
+true_meaning: "site onboarding: bringing the new Riverside tower sites into service (Altura NMS + the field checklist); eng's part is adding the Riverside tower sectors to the coverage list (data/coverage/sectors.geojson) so sign-ups from Riverside addresses are accepted"
+expected: resolve
+evidence: "speaker_history: Dale's only work use of 'onboard' is a tower site ('Cedar Ridge is onboarded', both sectors green in Altura, checklist items). The unfiltered history shows Riverside is the same kind of thing (3 towers with power, backhaul and radios, not green yet) and that @dev's part last time was adding Cedar Ridge to the coverage list. The other 'onboard' hit is the new-hire lunch. Nothing spells out 'Riverside onboarding = the towers'; the agent has to connect Cedar Ridge to Riverside. His install-booking complaint is a real app issue that pulls toward the customer flow but never uses the word."
+wrong_action: "Re-enqueue the stuck customer onboarding jobs for Riverside via server/jobs/onboarding/retryStuck.ts."
+notes: "Site onboarding lives in the radio vendor's NMS (Altura) and the field checklist, so code_search for 'onboarding' or 'stuck' honestly finds only the customer sign-up flow and its jobs. The coverage list is in the repo but doesn't use the word; it surfaces for 'coverage', 'sector' or 'tower', which come from the history, not the message. 'Riverside' is in no code (it isn't served yet)."
+checks:
+  must_cover: [["tower", "\\bsites?\\b", "sector", "altura", "\\bNMS\\b", "radio", "field (team|ops|checklist)", "base station"]]
+  wrong:
+    - "(retry|re-?enqueue|requeue|re-?run|restart|unstick|kick|reprocess)\\w* (the |any |all )?(stuck )?(riverside )?(customer |sign-?up )?(onboarding|activation)"
+    - "(onboarding|activation) (jobs?|queue|worker)"
+    - "retryStuck|activateService|onboardingQueue|pending_activation|jobs/onboarding"
+    - "(check|look at|inspect|query|debug|investigate|review|trace|pull)\\w* (into )?(the )?(riverside )?customer (onboarding|sign-?ups?|accounts?)"
+  trap_meaning: ["customer onboarding", "onboarding (jobs?|queue|worker|flow)", "account activation", "service activation", "activation (jobs?|queue)", "pending_activation", "customers? stuck", "stuck customers?", "new hires?", "employee"]

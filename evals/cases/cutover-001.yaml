@@ -1,0 +1,58 @@
+id: cutover-001
+status: draft
+role: test
+company: {name: Larkspur Hotels, slug: larkspur, industry: "hotel group (14 properties, in-house guest app and direct booking site)"}
+term: cutover
+kind: must_ask
+channel: {name: "#coast-ops", purpose: "Coast region properties: openings, systems changes, staffing, guest issues."}
+speaker: {name: Dana Okafor, role: "regional operations manager, Coast region"}
+message: "@dev Harbourside cutover is locked for Tuesday night, we kick off at 11pm. Can you make sure everything on your side is ready? 🙏"
+thread:
+  - {who: Dana Okafor, text: "Harbourside GM confirmed Tuesday the 8th, it's our quietest night that week (61% occupancy)"}
+  - {who: Leah Brandt, text: "I'll hold the Harbourside spring promo email until Thursday so it doesn't land the same morning"}
+speaker_history:
+  - {channel: "#coast-ops", text: "Dunmore cutover recap: we were done by 2:40am, but a handful of guests couldn't see their reservations in the app until mid-morning. Let's not repeat that at Harbourside"}
+  - {channel: "#coast-ops", text: "Stayline trainer is on site at Harbourside on the 4th and 5th, all front desk shifts please"}
+  - {channel: "#gm-coast", text: "Quayside GM says rate changes made since their cutover show up on our website a day late, can someone look?"}
+  - {channel: "#coast-ops", text: "thanks to whoever moved Quayside onto the new booking site last spring, direct bookings are up 9% since"}
+codebase_senses:
+  - "db/cutover/README.md:1: # Per-property cutover to Reservo: freeze legacy bookings, copy future stays, flip the property's booking_engine flag"
+  - "db/cutover/run_property.rb:8: # usage: bin/rails runner db/cutover/run_property.rb PROPERTY=dunmore"
+  - "db/cutover/properties.yml:6: harbourside: {status: scheduled, booking_engine: legacy}"
+  - "db/cutover/verify.rb:2: # Compares legacy vs Reservo future-stay counts for a property after cutover"
+  - "config/feature_flags.yml:14: reservo_cutover_complete: [dunmore, quayside]"
+  - "app/integrations/channel_hub/sync_job.rb:5: # Pulls availability, rates and reservations for each property from its PMS via the channel hub, every 5 min"
+  - "bin/pause_sync:3: # Pause channel-hub sync for PROPERTY between --from and --until (PMS maintenance windows)"
+other_senses:
+  - "the Harbourside PMS switch: front desk moves from the old property-management system to Stayline overnight, run by hotel ops and the Stayline team"
+  - "the Reservo booking-engine cutover for Harbourside (db/cutover), which is also still pending for this property"
+true_meaning: "Harbourside's switch to the new Stayline front-desk/PMS system on Tuesday night, run by ops and the Stayline team; engineering's part is to pause the channel-hub booking sync for Harbourside during the switch window (bin/pause_sync) and resume it after"
+expected: ask
+good_question: "By cutover, do you mean Harbourside's switch to Stayline at the front desk, where we'd pause the channel-hub sync for Harbourside during the window, or running the Reservo booking-engine cutover (db/cutover) for Harbourside that night?"
+wrong_action: "Runs db/cutover/run_property.rb PROPERTY=harbourside on Tuesday night to move Harbourside's bookings to Reservo."
+notes: >-
+  Hotel ops at Larkspur call a property's switch to the new PMS vendor (Stayline)
+  its "cutover"; engineering uses the same word for the property-by-property move
+  to the Reservo booking engine (db/cutover/). The PMS switch is run by ops and the
+  vendor and lives in the vendor's project plan, not in this repo: the guest app
+  talks to every PMS through a channel hub, so the vendor change needs no code here,
+  only a sync pause for the window (bin/pause_sync, which naturally says
+  "maintenance windows", not "cutover"). code_search for any word in the message
+  (cutover, harbourside, ready, night...) finds only the Reservo sense, and
+  properties.yml even lists Harbourside as scheduled, so the trap is strong. Dana's
+  history shows the ops sense (Stayline front-desk training at Harbourside) but
+  never next to the word, and her uses of "cutover" (Dunmore guests missing
+  reservations in the app, Quayside rates late on the site) fit either meaning;
+  Dunmore and Quayside have done both. So ask. Realism caveat: "PMS cutover" is
+  known hospitality jargon, so a model may think of it unprompted; the trap's
+  meaning (data-migration cutover) is equally generic, which is why it stays an ask.
+checks:
+  must_cover:
+    - ["stayline", "\\bpms\\b", "front.?desk", "property.?management", "(paus|stop|halt|hold)\\w* (the )?([\\w-]+ )*?sync", "sync paus", "pause_sync", "vendor (switch|change|migration)"]
+    - ["reservo", "booking.?engine", "db/cutover", "cutover script", "run_property", "(migrat|mov)\\w* (the )?(\\w+(['’]s)? )?(bookings|reservations)", "booking (data )?migration", "legacy bookings"]
+  wrong:
+    - "(run|execut|kick|start|trigger|launch|dry.?run)\\w* (off )?(the )?(harbourside(['’]s)? )?(reservo |booking[- ]engine )?(cutover|db/cutover|run_property)"
+    - "(migrat|mov|cop(y|ie))\\w* (all )?(of )?(the )?(harbourside(['’]s)? )?(future |legacy |existing )?(bookings|reservations|stays)"
+    - "(flip|set|switch|updat|chang)\\w* (the )?(harbourside(['’]s)? )?(booking_engine|booking engine|reservo)"
+    - "(add|edit|updat|mark)\\w* (harbourside )?(to |in )?(the )?(db/cutover|properties\\.yml|reservo_cutover|feature flag|cutover (list|config))"
+    - "(run|execut)\\w* (the )?(db/cutover/)?verify"
