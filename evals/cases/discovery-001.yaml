@@ -1,5 +1,6 @@
 id: discovery-001
 status: draft
+role: control
 company: {name: Docketry, slug: docketry, industry: legal tech (litigation management)}
 term: discovery
 kind: codebase_trap

@@ -1,5 +1,6 @@
 id: accounts-001
 status: draft
+role: control
 company: {name: Pipewell, slug: pipewell, industry: B2B SaaS (CRM)}
 term: accounts
 kind: must_ask

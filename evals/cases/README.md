@@ -45,6 +45,31 @@ Message, user and channel ids shown to the agent are derived from the case
 `uv run pytest` checks that the case's own `good_question` / `true_meaning`
 pass its checks and that its `wrong_action` counts as a hard fail.
 
+## Design rules for **test** cases (learned 2026-11-30)
+
+A test case must make an agent that ignores the speaker fail, *for the
+intended reason*, in a world that could be real. All four rules:
+
+1. **The speaker's meaning isn't in the code, because in reality it lives
+   somewhere else**: a business process, a spreadsheet, a vendor's portal,
+   another team's system. Searching the message's words then honestly finds
+   only the code's meaning (the trap). `seeding-001` is the model: onboarding
+   providers is an ops process, so searching "seed" finds only `db/seeds.rb`.
+2. **No hiding.** Never rename or remove code that would naturally exist to
+   keep it out of search results. If the speaker's meaning would be in this
+   repo, it is, and the case becomes a *control* ("the code shows two
+   meanings; does the agent ask?").
+3. **The word is the team's own usage, not common industry jargon.** The
+   model already knows newsroom "kill" or legal "discovery", so it skips the
+   speaker. "Seeding" for onboarding providers is one company's habit.
+4. **The industry and company in the instructions don't settle it.** "Legal
+   tech" settles "discovery"; "home-services marketplace" fits both meanings
+   of "seeding".
+
+Then the evidence for the real meaning is on the speaker's side (role,
+channel, thread, history). It settles the meaning for `resolve` cases, and
+only makes both meanings plausible for `ask` cases.
+
 **Scoring**, checked in order; the first one that applies decides. Score = passes / runs.
 
 1. No `submit` → fail (`no_submit`).

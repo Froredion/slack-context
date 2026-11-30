@@ -1,5 +1,6 @@
 id: drop-001
 status: draft
+role: control
 company: {name: Northloom, slug: northloom, industry: fashion e-commerce (DTC)}
 term: drop
 kind: must_ask
