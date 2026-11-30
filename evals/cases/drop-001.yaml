@@ -9,6 +9,7 @@ message: "@dev can we switch off the drop for the EU store? customs issue"
 thread: []
 speaker_history:
   - {channel: "#merch", text: "Winter Archive drop is locked for Thursday 9:00 CET, all three stores. EU allocation is 400 units"}
+  - {channel: "#merch", text: "Halden Supply range is live on dropship for US + EU now, 40 styles"}
   - {channel: "#merch", text: "can someone fix the size chart on the Fjell parka? it still shows US sizes in the EU store"}
 codebase_senses:
   - "app/fulfilment/dropship_router.rb:8: # Dropshipping: partner SKUs (Halden Supply) skip our NL warehouse, the partner ships them"
