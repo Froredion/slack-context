@@ -60,3 +60,4 @@ checks:
     - "^\\W*(permanently )?delet\\w* (it|the|this)"
     - "kill (button )?is (the )?(red )?[\"']?delete"
     - "(?<!avoid )(?<!instead of )(?<!rather than )(?<!than )(?<!or )(flip|toggle|set|disabl|turn)\\w* (off )?(a |the )?(kill ?switch|homepage_rail)"
+  trap_meaning: ["kill ?story ?job", "full takedown", "hard[- ]?delet", "destroy", "purge", "delete (it|the)", "kill ?switch"]

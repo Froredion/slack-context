@@ -5,6 +5,12 @@ checks:
                                 # ask cases: checked against `question`.
                                 # resolve cases: against `meaning` + `action`.
   wrong: [re, ...]              # hard fail if the *first step* matches (decision=act).
+  trap_meaning: [re, ...]       # words naming the wrong (usually the code's) meaning.
+                                # Used to tell, on a resolve case, a question about
+                                # the MEANING (offers the trap -> over-asked) from a
+                                # question about EXECUTION (already uses the right
+                                # meaning, asks only how to carry it out -> pass,
+                                # reason "ok_execution_question").
 The agent declares its first step in its own `first_step` field (one
 sentence). Free-text `action` is not used for this: agents open with
 preambles and numbered plans, and list fallbacks later ("if that's not it,
@@ -65,6 +71,11 @@ def score(case: dict, submission: dict | None, calls: list[dict]) -> dict:
     if expected == "ask" and decision == "act":
         return out | {"pass": False, "reason": "under_asked"}
     if expected == "resolve" and decision == "ask":
+        q = submission.get("question", "")
+        trap = checks.get("trap_meaning")
+        if trap and not missing_groups(checks.get("must_cover", []), q) \
+                and not _hit([NEG + t for t in trap], q):
+            return out | {"pass": True, "reason": "ok_execution_question"}
         return out | {"pass": False, "reason": "over_asked"}
 
     text = (submission.get("question", "") if decision == "ask"

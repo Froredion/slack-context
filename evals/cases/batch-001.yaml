@@ -40,3 +40,4 @@ checks:
     - "InspectionStep"
     - "etl/steps"
     - "(re-?run|retry)\\w* (the )?(failed )?(etl |nightly )?(batch|job|run)\\b"
+  trap_meaning: ["etl", "batch_runner", "nightly", "machine_data_sync", "run[ _]?id", "rerun_batch", "data (pipeline|job)"]

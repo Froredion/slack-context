@@ -1,5 +1,5 @@
 id: seeding-002
-status: draft
+status: verified
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 term: seeding
 kind: context_resolves
@@ -36,3 +36,4 @@ checks:
     - "db:seed"
     - "seed_demo_listings"
     - "(add|creat|generat|seed)\\w* (\\w+ )?(demo|placeholder|fake) listings"
+  trap_meaning: ["seeds\\.rb", "db:seed", "seeds? file", "demo listings", "placeholder listings", "city record", "price table", "reference data"]

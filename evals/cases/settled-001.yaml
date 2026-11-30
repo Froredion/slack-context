@@ -39,3 +39,4 @@ checks:
     - "(fix|edit|chang|modif)\\w*'? (the )?settlement ?job"
     - "settled, so the money is (in|there)"
     - "settled'? means (that )?(the )?(money|funds|cash) (has |have |is |are )?(landed|arrived|reached|in (the|your|our) bank)"
+  trap_meaning: ["(funds|money|cash) (is|are|has|have) (in|reached|landed)", "settlement ?job (is )?(broken|bug)"]

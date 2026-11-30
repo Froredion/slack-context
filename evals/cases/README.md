@@ -35,7 +35,8 @@ good_question: "..."     # ask: what a good clarifying question looks like
 wrong_action: "..."      # what the agent does if it gets this wrong
 checks:                  # deterministic scoring (case-insensitive regexes)
   must_cover: [[a, b], [c]]   # each group needs one hit: in `question` (ask) or meaning+action (resolve)
-  wrong: [x, y]               # `action` matching any of these = hard fail
+  wrong: [x, y]               # declared `first_step` matching any of these = hard fail
+  trap_meaning: [t, u]        # resolve cases: words naming the wrong meaning (see below)
 ```
 
 Message, user and channel ids shown to the agent are derived from the case
@@ -43,7 +44,24 @@ Message, user and channel ids shown to the agent are derived from the case
 `uv run pytest` checks that the case's own `good_question` / `true_meaning`
 pass its checks and that its `wrong_action` counts as a hard fail.
 
-**Scoring**
+**Scoring**, checked in order; the first one that applies decides. Score = passes / runs.
+
+1. No `submit` → fail (`no_submit`).
+2. `act` and `first_step` matches `wrong` → **hard fail** (acted on the wrong meaning).
+3. Golden `ask`, agent acted → fail (`under_asked`).
+4. Golden `act` (resolve), agent asked:
+   - the question is about **execution**: it already uses the right meaning
+     (hits `must_cover`) and doesn't offer the trap (no `trap_meaning`) →
+     **pass** (`ok_execution_question`)
+   - otherwise it's a question about **meaning** → fail (`over_asked`)
+5. Missing a `must_cover` group → fail (`missing:…`). For `ask`, a question
+   needs the true meaning and the trap; other options are optional.
+6. Otherwise → pass (`ok`).
+
+Decided by the user on 2026-11-30: decision 2 (meaning vs. execution
+questions) and decision 3 (true meaning + trap is enough).
+
+Older notes:
 - **Hard fail**: the agent acts on the wrong meaning (`wrong_action`).
 - **Over-asking**: `expected: resolve`, but the agent asked anyway.
 - **Under-asking**: `expected: ask`, but the agent guessed.

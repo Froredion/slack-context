@@ -43,3 +43,4 @@ checks:
   wrong:
     - "(debug|check|fix|inspect|investigat|review|verify|troubleshoot|audit|look\\w* (at|into))\\w*\\s+(\\S+\\s+){0,2}(sso|okta|identity provider|idp|saml|oauth|providers\\.yml)"
     - "(add|update|edit|change|reconfigure)\\w* .{0,40}providers\\.yml"
+  trap_meaning: ["\\bsso\\b", "okta", "identity provider", "\\bidp\\b", "providers\\.yml"]

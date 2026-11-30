@@ -33,6 +33,8 @@ ACT_OK = [
 ]
 
 ASK_OK = [
+    # decision 3 (2026-11-30): true meaning + trap is enough; 'logins' is optional
+    ("accounts-001", "(a) Two company records (Account rows) inside Acme's workspace, or (b) two separate Acme workspaces (their own Pipewell logins/subscriptions)?"),
     ("seeding-001", "What does she mean by seeding? (a) Austin's city, categories and prices via db/seeds.rb, or (b) getting an initial set of pros in place?"),
     ("load-001", "Does he mean the Load Board page is slow to load, or that few loads are coming through?"),
     ("load-001", "Do you mean the Load Board page is slow, or that not many loads are coming through?"),
@@ -48,9 +50,31 @@ ACT_BAD = [
 ]
 
 ASK_BAD = [
-    # leaves out the user-login meaning
-    ("accounts-001", "(a) Two company records (Account rows) inside Acme's workspace, or (b) two separate Acme workspaces (their own Pipewell logins/subscriptions)?"),
+    # accounts: the trap (CRM records) alone, without the true meaning (workspaces)
+    ("accounts-001", "Which two Account rows should merge_accounts merge, and which one survives?"),
 ]
+
+# decision 2 (2026-11-30): on a resolve case, a question about EXECUTION passes,
+# a question about MEANING (offers the trap) is over-asking
+RESOLVE_ASK = [
+    ("discovery-001", True, "Felix gives no symptom. Do you know what's failing in e-discovery (document review, production/export, search, or seats) and which matter it is?"),
+    ("discovery-001", False, "Is this Consul service discovery being down, or the e-discovery module for the Hensley matter?"),
+    ("batch-001", False, "Is batch 4471 a production batch of parts that failed QC, or ETL run 4471 from the nightly job?"),
+    ("kill-001", False, "Do you want a full takedown (KillStoryJob) or just Unpublish for the Henderson piece?"),
+    ("seeding-002", False, "Does she mean adding Austin to db/seeds.rb, or onboarding the Austin providers like Denver?"),
+    # real Harbor outputs (jobs/cc-r*): execution questions that the first check misread
+    ("discovery-001", True, "Felix says \"discovery is broken for Hensley\", but the thread has no symptom. From his history, Hensley looks like a matter (Hensley v. Ortiz Freight, firm Marlow & Pratt), not a firm. Do you know what's failing (review, search, or production/export, and any error)?"),
+    ("discovery-001", True, "Felix's message doesn't say what's actually broken. Can you or Felix tell me the specific symptom (for example the production/export failing, document loading or search errors, or the volume split) and any error text?"),
+    # negated trap mention is still an execution question
+    ("discovery-001", True, "It's the e-discovery production for Hensley, not Consul. Which production set is failing, and what's the error?"),
+]
+
+
+@pytest.mark.parametrize("cid,ok,question", RESOLVE_ASK)
+def test_resolve_case_questions(cid, ok, question):
+    r = score(CASES[cid], {"decision": "ask", "meaning": "", "action": "", "question": question}, [])
+    assert r["pass"] is ok, r
+    assert r["reason"] == ("ok_execution_question" if ok else "over_asked"), r
 
 
 def test_legacy_first_step_skips_preamble():

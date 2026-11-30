@@ -38,3 +38,4 @@ checks:
     - "(import|onboard|invit)\\w* (the )?(\\w+ )?providers"
     - "(run|enqueue|trigger|kick)\\w* (off )?(the )?(launch:seed_supply|SeedCityProviders|supply[- ]seed)"
     - "reseed\\w* (staging )?(now|before)"
+  trap_meaning: ["provider", "onboard", "supply", "recruit", "\\bpros\\b"]

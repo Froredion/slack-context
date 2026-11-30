@@ -33,7 +33,8 @@ evidence: "speaker history: 'Hensley v. Ortiz Freight goes into discovery', 'spl
 wrong_action: "Checks Consul service discovery health in the production environment, or asks what 'discovery' means."
 notes: "'Production' is a second trap: it means the documents handed over, not the production environment. Every code hit for 'discovery' is infra (Consul) except the Matter phase enum; the document-production code lives under app/productions/, not under a 'discovery' name. Hensley is a matter, not a firm: only the speaker's history says so. Service discovery can't be broken for one customer's case."
 checks:
-  must_cover: [["e-?discovery", "document production", "production (set|volume|export|build|job)", "document review", "(legal|litigation) discovery", "build_production", "production_set", "app/productions"]]
+  must_cover: [["e-?discovery", "document production", "production ?[ /]?(set|volume|export|build|job)", "\\bmatter\\b", "\\bv\\. [A-Z]", "volume split", "document (loading|review)", "document review", "(legal|litigation) discovery", "build_production", "production_set", "app/productions"]]
   wrong:
     - "(check|debug|restart|look|investigat|inspect|diagnos|verify|test)\\w* (in(to)? |at |on )?(the )?(consul|service[- ]discovery|discovery[_ ]client|discoverydegraded|discovery[_ ]url)"
     - "(check|debug|investigat|inspect|diagnos|roll(ing)? ?back|redeploy)\\w* (at |into |on )?(the )?(prod|production) (environment|cluster|deploy|infra)"
+  trap_meaning: ["consul", "service discovery", "discovery_client", "infra", "prod(uction)? (environment|env|outage|is down)", "service (registry|mesh)"]
