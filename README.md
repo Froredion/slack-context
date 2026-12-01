@@ -77,9 +77,21 @@ uv tool install harbor
 uv run python harbor/build_tasks.py                      # -> harbor/datasets/ (gitignored)
 harbor run -p harbor/datasets/baseline --agent oracle -e docker -n 6 -o jobs   # must be 1.0
 harbor run -p harbor/datasets/baseline --agent nop    -e docker -n 6 -o jobs   # must be 0.0
-inf harbor run -p harbor/datasets/with-skill --agent claude-code \
-    -m anthropic/claude-sonnet-5-5 -e docker -n 4 -o jobs   # CLAUDE_CODE_OAUTH_TOKEN via Infisical
+inf uv run python tools/harbor_rounds.py --rounds 3                  # Claude Code, usage-guarded
+inf uv run python tools/harbor_rounds.py --rounds 3 --settings sdk   # same, with the bare-SDK settings
 ```
+
+Real agents run as `tools/agents.py` (not Harbor's stock `claude-code`), for two
+reasons:
+
+- **Scenario clock.** Each case has a `today:` date. Claude Code's API traffic goes
+  through `harbor/relay.py`, which sets its "Today's date is …" line to that
+  date, so a case reads the same on every run whatever day it runs.
+  (`claude` hangs under libfaketime, so the OS clock can't be faked.)
+  `tests/test_dates.py` keeps each case's calendar consistent with its `today`.
+- **Settings.** `--settings sdk` starts the same `claude` with the flags
+  `prototype/run.py` used: our system prompt instead of Claude Code's, and no
+  built-in tools.
 
 `harbor view jobs` opens the trajectories.
 

@@ -117,7 +117,7 @@ Regex scoring can be wrong, and in the pilot it often was (18 of the first 27 fa
 
 ### 4.8 Reproducibility
 
-The environment is deterministic, every run is recorded, and recordings re-score to byte-identical reports. Cases, harness, scorer, recordings and annotation guidelines will be released.
+The environment is deterministic, every run is recorded, and recordings re-score to byte-identical reports. Each case also fixes its own date: a relay between the agent and the model API sets the date the agent is told to the case's `today`, so a case that says "Thursday" or "before the 1st" means the same thing on every run. Cases, harness, scorer, recordings and annotation guidelines will be released.
 
 ## 5. Experimental setup
 

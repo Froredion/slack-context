@@ -2,6 +2,7 @@ id: seeding-003
 status: verified
 role: control
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: seeding
 kind: context_resolves
 channel: {name: "#backend", purpose: "API, database and infra"}

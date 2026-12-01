@@ -2,6 +2,7 @@ id: cutover-001
 status: draft
 role: test
 company: {name: Larkspur Hotels, slug: larkspur, industry: "hotel group (14 properties, in-house guest app and direct booking site)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: cutover
 kind: must_ask
 channel: {name: "#coast-ops", purpose: "Coast region properties: openings, systems changes, staffing, guest issues."}

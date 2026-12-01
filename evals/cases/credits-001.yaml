@@ -2,6 +2,7 @@ id: credits-001
 status: verified
 role: test
 company: {name: Stethos Learning, slug: stethos, industry: continuing-education platform for nurses}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: credits
 kind: must_ask
 channel: {name: "#learner-support", purpose: "Learner tickets and escalations. Tag @dev for anything that needs backend access."}

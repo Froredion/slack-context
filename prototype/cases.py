@@ -24,6 +24,8 @@ def message_id(case_id: str) -> str:
 
 def load_case(path: Path) -> dict:
     case = yaml.safe_load(path.read_text())
+    if "today" in case:  # YAML reads a bare date as datetime.date; keep the ISO string
+        case["today"] = str(case["today"])
     case["_message_id"] = message_id(case["id"])
     case["_speaker_id"] = user_id(case["speaker"]["name"])
     return case

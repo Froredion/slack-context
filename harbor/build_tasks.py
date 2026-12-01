@@ -93,6 +93,9 @@ volumes:
 MAIN_DOCKERFILE = """FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1
 RUN pip install --no-cache-dir "mcp>=1.9,<2"
+# Scenario clock (harbor/relay.py): the case's `today`, set for claude by tools/agents.py.
+COPY relay.py /opt/slack-context/relay.py
+ENV SCENARIO_DATE={today}
 WORKDIR /workspace
 """
 
@@ -150,7 +153,8 @@ def build(case: dict, version: str) -> Path:
         industry_tag=case["company"]["slug"]))
 
     env = d / "environment"
-    (env / "Dockerfile").write_text(MAIN_DOCKERFILE)
+    (env / "Dockerfile").write_text(MAIN_DOCKERFILE.format(today=case["today"]))
+    shutil.copy(HERE / "relay.py", env / "relay.py")
     (env / "docker-compose.yaml").write_text(COMPOSE)
     side = env / "slack-env"
     shutil.copy(HERE / "sidecar" / "Dockerfile", side / "Dockerfile")

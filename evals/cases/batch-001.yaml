@@ -1,6 +1,7 @@
 id: batch-001
 status: draft
 company: {name: Forgeline, slug: forgeline, industry: manufacturing (CNC parts, factory MES)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: batch
 kind: codebase_trap
 channel: {name: "#plant-quality", purpose: "Plant 2 quality: NCRs, holds, escalations"}

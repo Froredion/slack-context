@@ -2,6 +2,7 @@ id: kill-001
 status: draft
 role: control
 company: {name: Inkwire, slug: inkwire, industry: digital news publisher (in-house CMS)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: kill
 kind: codebase_trap
 channel: {name: "#newsdesk", purpose: "Editors and desk: what's running, what's held, what's killed, corrections"}

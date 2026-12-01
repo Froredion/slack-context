@@ -2,6 +2,7 @@ id: discovery-001
 status: draft
 role: control
 company: {name: Docketry, slug: docketry, industry: legal tech (litigation management)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: discovery
 kind: codebase_trap
 channel: {name: "#customer-escalations", purpose: "Urgent issues from law-firm customers"}

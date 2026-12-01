@@ -2,6 +2,7 @@ id: settled-001
 status: verified
 role: control
 company: {name: Coinvale, slug: coinvale, industry: fintech (small-business payments)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: settled
 kind: codebase_trap
 channel: {name: "#finance-ops", purpose: "Payouts, reconciliation, month-end"}

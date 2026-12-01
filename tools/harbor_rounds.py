@@ -73,6 +73,14 @@ def scan_job(job: Path) -> tuple[dict, list[str], int]:
     return windows, statuses, hits
 
 
+def no_clock(job: Path) -> list[str]:
+    """Trials that ran claude but whose relay never rewrote the date (tools/agents.py)."""
+    return sorted(t.name for t in job.iterdir()
+                  if (t / "agent" / "claude-code.txt").exists()
+                  and "rewrote date" not in ((t / "agent" / "relay.log").read_text()
+                                             if (t / "agent" / "relay.log").exists() else ""))
+
+
 def stage_tasks(dest: Path, only: set[str] | None = None) -> int:
     if dest.exists():
         shutil.rmtree(dest)
@@ -97,7 +105,7 @@ def main() -> None:
     ap.add_argument("--cases", nargs="*", help="only these case ids (default: all)")
     ap.add_argument("--settings", choices=("default", "sdk"), default="default",
                     help="default: Claude Code as shipped; sdk: prototype/run.py's settings "
-                         "(our system prompt, built-ins off), see tools/sdk_agent.py")
+                         "(our system prompt, built-ins off), see tools/agents.py")
     a = ap.parse_args()
 
     tasks = Path("/tmp/slack-context-tasks")
@@ -112,8 +120,8 @@ def main() -> None:
             return
         job = f"{a.prefix}-r{r}"
         log(f"ROUND {r} start ({n} trials, -n {a.n})")
-        agent = (["--agent", "claude-code"] if a.settings == "default"
-                 else ["--agent-import-path", "sdk_agent:SdkSettingsClaudeCode"])
+        cls = "ScenarioClockClaudeCode" if a.settings == "default" else "SdkSettingsClaudeCode"
+        agent = ["--agent", f"agents:{cls}"]  # tools/agents.py: fixed scenario clock
         env = {**os.environ, "PYTHONPATH": str(ROOT / "tools")}
         subprocess.run(["harbor", "run", "-p", str(tasks), *agent, "-m", a.model,
                         "-e", "docker", "-n", str(a.n), "-o", str(ROOT / "jobs"), "--job-name", job],
@@ -121,6 +129,9 @@ def main() -> None:
         windows, statuses, hits = scan_job(ROOT / "jobs" / job)
         scored = len(list((ROOT / "jobs" / job).glob("*/verifier/score.json")))
         log(f"ROUND {r} done: {scored}/{n} scored, windows {json.dumps(windows)}, limit hits {hits}")
+        unclocked = no_clock(ROOT / "jobs" / job)
+        if unclocked:
+            log(f"WARNING: no scenario date set in {len(unclocked)} trial(s): {', '.join(unclocked)}")
         why = verdict(windows, statuses, hits)
         if why:
             log(f"PAUSE after round {r}: {why}")

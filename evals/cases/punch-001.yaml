@@ -2,6 +2,7 @@ id: punch-001
 status: draft
 role: test
 company: {name: Plumbline, slug: plumbline, industry: construction project-management SaaS (for general contractors)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: punch list
 kind: context_resolves
 channel: {name: "#release-train", purpose: "release dates, demo prep, what ships when. eng asks -> tag @dev"}

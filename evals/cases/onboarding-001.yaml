@@ -2,6 +2,7 @@ id: onboarding-001
 status: draft
 role: test
 company: {name: Larkspan Wireless, slug: larkspan, industry: telecom (regional fixed-wireless internet provider)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: onboarding
 kind: context_resolves
 channel: {name: "#field-ops", purpose: "installs, tower work, outages in the field. eng asks -> tag @dev"}

@@ -20,6 +20,7 @@ id: seeding-001
 status: draft            # draft -> verified (by a human) | rejected
 role: test               # test: should separate agents | control: should pass, catches over-asking
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
+today: 2026-11-30        # scenario clock: the agent is told this is today; write every date against it
 term: seeding            # the word that can be misread
 kind: must_ask           # must_ask | context_resolves | codebase_trap
 channel: {name: "#launch-ops", purpose: "..."}

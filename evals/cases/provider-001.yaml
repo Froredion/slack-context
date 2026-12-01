@@ -2,6 +2,7 @@ id: provider-001
 status: verified
 role: control
 company: {name: Carelane, slug: carelane, industry: healthcare (clinic scheduling SaaS)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: provider
 kind: codebase_trap
 channel: {name: "#clinic-support", purpose: "Issues escalated from partner clinics"}

@@ -2,6 +2,7 @@ id: rollover-001
 status: draft
 role: test
 company: {name: Corrie Power, slug: corrie-power, industry: energy retail (electricity supplier with its own customer portal)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: rollover
 kind: must_ask
 channel: {name: "#billing-ops", purpose: "Billing runs, statements, customer accounts and anything that needs a dev from billing operations."}

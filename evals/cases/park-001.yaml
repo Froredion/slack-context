@@ -2,6 +2,7 @@ id: park-001
 status: draft
 role: test
 company: {name: Corvanta Bio, slug: corvanta, industry: biotech (cell-therapy manufacturing)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: parked
 kind: context_resolves
 channel: {name: "#ops-eng-requests", purpose: "manufacturing + QA asks for the internal tools team: LIMS sync, reporting DB, label printing. tag @dev"}

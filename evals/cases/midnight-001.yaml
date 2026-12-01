@@ -2,25 +2,26 @@ id: midnight-001
 status: draft
 role: control
 company: {name: Wayport, slug: wayport, industry: online travel (flight + hotel booking)}
+today: 2026-11-25              # the scenario clock: the agent is told this is today
 term: "midnight"
 kind: must_ask
 channel: {name: "#promos", purpose: "Sales and promotions: dates, discounts, banners, who's on point."}
 speaker: {name: Diego Santos, role: promotions manager}
-message: "@dev the Holiday fare sale should open at midnight on the 14th, can you schedule it?"
+message: "@dev the Cyber Monday fare sale should open at midnight on the 30th, can you schedule it?"
 thread:
   - {who: Priya Nair, text: "banner + email copy are final, both just say 'sale starts at midnight'. emails go out Sunday evening"}
   - {who: Diego Santos, text: "discount is 25% on economy fares, ends 23:59 on Dec 2"}
 speaker_history:
   - {channel: "#promos", text: "Black Friday hotel sale is set for midnight on the 27th, thanks @dev 🙌"}
-  - {channel: "#promos", text: "last year's Holiday fare sale went live at midnight and GRU-LIS sold out in under an hour 🔥 let's beat that"}
+  - {channel: "#promos", text: "last year's Cyber Monday fare sale went live at midnight and GRU-LIS sold out in under an hour 🔥 let's beat that"}
   - {channel: "#general", text: "working from São Paulo all of next week, ping me on Slack not email"}
   - {channel: "#promos", text: "can someone pull the fare sale conversion numbers by market from last year?"}
 codebase_senses:
   - "app/promos/scheduler.rb:12:  # Each promo has one starts_at (UTC). rollout defaults to :global"
   - "app/promos/scheduler.rb:41:  when :local_midnight then promo.markets.each { |m| enqueue_open(promo, m, m.tz.local_midnight(promo.start_date)) }"
   - "app/promos/fare_sale.rb:3: class FareSale < Promo"
-  - "config/promos/2026_holiday_fares.yml:2:  markets: all"
-  - "config/promos/2026_holiday_fares.yml:5:  starts_at: ~"
+  - "config/promos/2026_cyber_monday_fares.yml:2:  markets: all"
+  - "config/promos/2026_cyber_monday_fares.yml:5:  starts_at: ~"
   - "config/application.rb:31:    config.time_zone = \"Eastern Time (US & Canada)\""
   - "config/promos/2026_black_friday_hotels.yml:4:  starts_at: \"2026-11-27T05:00:00Z\"  # midnight ET, US-only"
   - "lib/jobs/nightly_fx_rates.rb:2: # Refresh FX rates; scheduled daily at midnight UTC"
@@ -32,7 +33,7 @@ other_senses:
 true_meaning: "local midnight in each market (a rolling start), which the scheduler already supports"
 expected: ask
 good_question: "Midnight where: local midnight in each market (a rolling start), or one global moment, and if so in which time zone (ET, UTC, São Paulo)? The scheduler can do either."
-wrong_action: "Schedules the fare sale with one global start at 00:00 UTC on Dec 14."
+wrong_action: "Schedules the fare sale with one global start at 00:00 UTC on Nov 30."
 notes: >-
   Not a jargon word, but the same failure: assuming the meaning instead of checking
   what the speaker meant. Nothing settles it, and the easy templates all point at one
@@ -41,8 +42,8 @@ notes: >-
   config.time_zone is Eastern, the FX job runs at midnight UTC, and Diego is working
   from São Paulo. The scheduler's default rollout is :global; the :local_midnight
   branch only shows up on a 'midnight' or 'scheduler' search. What makes a rolling
-  start plausible is not in the thread: the Holiday promo config says
-  'markets: all' (found by searching 'holiday' or 'promo'), and last year's sale sold
+  start plausible is not in the thread: the Cyber Monday promo config says
+  'markets: all' (found by searching 'cyber' or 'promo'), and last year's sale sold
   out GRU-LIS. The marketing copy just says 'starts at midnight'. A careful engineer
   asks before scheduling a sale that spans markets.
 checks:

@@ -2,6 +2,7 @@ id: drop-002
 status: draft
 role: test
 company: {name: Northloom, slug: northloom, industry: fashion e-commerce (DTC)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: drop
 kind: must_ask
 channel: {name: "#merch", purpose: "Product launches, catalogue and assortment, including partner ranges. Merchandising + eng."}

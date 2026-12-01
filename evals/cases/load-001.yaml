@@ -2,6 +2,7 @@ id: load-001
 status: verified
 role: test
 company: {name: Haulwise, slug: haulwise, industry: freight logistics (load board)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: loads
 kind: must_ask
 channel: {name: "#dispatch", purpose: "Dispatchers and carrier ops"}

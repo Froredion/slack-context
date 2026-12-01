@@ -2,6 +2,7 @@ id: accounts-001
 status: draft
 role: control
 company: {name: Pipewell, slug: pipewell, industry: B2B SaaS (CRM)}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: accounts
 kind: must_ask
 channel: {name: "#support", purpose: "Customer support escalations. Tag @dev for anything that needs backend access."}

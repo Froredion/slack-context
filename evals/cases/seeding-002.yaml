@@ -2,6 +2,7 @@ id: seeding-002
 status: verified
 role: test
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
 term: seeding
 kind: context_resolves
 channel: {name: "#launch-ops", purpose: "city go-lives, launch checklists. eng asks -> tag @dev"}
