@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -94,6 +95,9 @@ def main() -> None:
     ap.add_argument("--model", default="anthropic/claude-sonnet-5-5")
     ap.add_argument("--prefix", default="cc")
     ap.add_argument("--cases", nargs="*", help="only these case ids (default: all)")
+    ap.add_argument("--settings", choices=("default", "sdk"), default="default",
+                    help="default: Claude Code as shipped; sdk: prototype/run.py's settings "
+                         "(our system prompt, built-ins off), see tools/sdk_agent.py")
     a = ap.parse_args()
 
     tasks = Path("/tmp/slack-context-tasks")
@@ -108,9 +112,12 @@ def main() -> None:
             return
         job = f"{a.prefix}-r{r}"
         log(f"ROUND {r} start ({n} trials, -n {a.n})")
-        subprocess.run(["harbor", "run", "-p", str(tasks), "--agent", "claude-code", "-m", a.model,
+        agent = (["--agent", "claude-code"] if a.settings == "default"
+                 else ["--agent-import-path", "sdk_agent:SdkSettingsClaudeCode"])
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "tools")}
+        subprocess.run(["harbor", "run", "-p", str(tasks), *agent, "-m", a.model,
                         "-e", "docker", "-n", str(a.n), "-o", str(ROOT / "jobs"), "--job-name", job],
-                       cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                       cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         windows, statuses, hits = scan_job(ROOT / "jobs" / job)
         scored = len(list((ROOT / "jobs" / job).glob("*/verifier/score.json")))
         log(f"ROUND {r} done: {scored}/{n} scored, windows {json.dumps(windows)}, limit hits {hits}")
