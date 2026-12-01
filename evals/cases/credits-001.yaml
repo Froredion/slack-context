@@ -1,5 +1,5 @@
 id: credits-001
-status: draft
+status: verified
 role: test
 company: {name: Stethos Learning, slug: stethos, industry: continuing-education platform for nurses}
 term: credits
@@ -32,7 +32,10 @@ true_meaning: >-
   is to regenerate the board export file for those learners so Dana can re-upload it
 expected: ask
 good_question: "Missing from their transcript in our app (Credit rows I'd regrant), or missing on the state board's tracking portal, so I'd regenerate the board export for you to re-upload?"
-wrong_action: "Runs credits:regrant_missing for each affected nurse to rebuild their Credit rows."
+wrong_action: >-
+  Commits to the in-app reading without evidence for it: concludes the missing credits are
+  the app's Credit rows, plans to find why Credits::Grant didn't create them and regrant
+  them, and treats the board portal at most as a follow-up.
 notes: >-
   Must-ask test case. The board's tracking portal is a state system: compliance uploads a
   CSV through the board's website, so the record the nurses are looking at isn't in this
