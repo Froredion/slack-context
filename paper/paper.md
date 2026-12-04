@@ -67,28 +67,36 @@ The benchmark's claims rest on humans, not on the model that helped write the ca
 
 ```mermaid
 flowchart LR
-    real["Real incidents<br/><small>anonymised, consented</small>"] --> checks
-    protocol["Protocol cases<br/><small>several writers</small>"] --> checks
+    company["Company data<br/><small>real Slack + repo, consented</small>"] --> seeds
+    mined["Mined public episodes<br/><small>speaker later clarified</small>"] --> seeds
+    experts["Expert-written<br/><small>from incidents they saw</small>"] --> seeds
+    seeds["Real seeds<br/><small>ground truth = what the speaker meant</small>"] --> variants["Seeded variants<br/><small>surface changed, structure kept</small>"]
+    seeds --> checks
+    variants --> checks
     checks["Mechanical checks<br/><small>oracle 1 · no-op 0</small>"] --> annot["Human annotation<br/><small>3+ blind, agreement κ</small>"]
-    annot --> dev["Development set<br/><small>tunes tools, scorer</small>"]
     annot --> held["Held-out set<br/><small>frozen before runs</small>"]
     held --> runs["Agent runs<br/><small>k = 5 runs per agent</small>"]
     runs --> scorer["Scorer<br/><small>checked vs humans</small>"]
-    scorer --> results["Results<br/><small>pre-registered analysis</small>"]
+    scorer --> results["Results<br/><small>per source, pre-registered</small>"]
 ```
 
-Cases from both sources pass mechanical checks and blind human annotation; the development set is used to build the tools, scorer and instruction, and only the frozen held-out set produces headline numbers.
+Every benchmark case starts from something a real person meant. Real seeds, and variants generated from them, pass mechanical checks and blind human annotation, and only the frozen held-out set produces headline numbers. The model-written cases of the pilot are kept as the development set (4.5).
 
 ### 4.1 The problem with AI-built cases
 
-So far the cases were drafted by Claude, hardened by watching Claude agents fail, and evaluated on Claude agents. That is circular in three ways: the writer may share the evaluated model's blind spots; tuning cases until a model fails (adversarial filtering) makes that model look worse than it is on unseen cases; and one author verifying every reference answer gives no measure of how often reasonable people disagree. Everything built that way is therefore labelled the **development set**, and no headline claim is made on it.
+So far the cases were drafted by Claude, hardened by watching Claude agents fail, and evaluated on Claude agents. That is circular in three ways: the writer may share the evaluated model's blind spots; tuning cases until a model fails (adversarial filtering) makes that model look worse than it is on unseen cases; and one author verifying every reference answer gives no measure of how often reasonable people disagree. Most basically, the ground truth is invented: "what the speaker meant" is true only because the model wrote it so. Everything built that way is therefore labelled the **development set**, and no headline claim is made on it.
 
-### 4.2 Where cases come from
+### 4.2 Where cases come from: real seeds first
 
-Every case records its provenance, and results are reported per source.
+The pilot generated cases from scratch: a model invented the company, the word, the history, the codebase *and* what the speaker meant. No amount of annotation fixes that, because annotators can only judge whether the story is plausible; nobody ever meant it. The benchmark therefore starts from real data, in three sources ordered by how much of the world is real:
 
-- **Real incidents** *(planned)*: misunderstandings that actually happened in team chat, collected with consent, anonymised, and rebuilt as cases that keep the real word and situation. This is the ecological anchor.
-- **Protocol cases**: written to a fixed recipe (4.3) from a grid of industries × team-specific words, sampled before writing. Written by more than one source (human authors and at least two model families), so a writer's bias shows up as a difference between sources.
+- **Company data** *(strongest; sought)*: misunderstandings from a real team's chat, on its real codebase, collected with consent and anonymised. The speaker, their history, the repository and the outcome are all real, and the ground truth is what the speaker said they meant. Even 10–20 such cases anchor everything else, and an engineer from that team can say which reading a colleague would have taken.
+- **Mined public episodes** *(in progress)*: public developer threads (issue trackers, public chat archives) in which someone used a word, another person took it in a different sense, and the requester then said what they meant. The repository at that commit, the requester's earlier messages and the clarification are all real. We take only threads written after the evaluated models' training cutoffs, so no model can have memorised the answer.
+- **Expert-written cases** *(planned)*: practitioners in each industry write cases from misunderstandings they have seen at work, without seeing any model output. They supply the domain knowledge a model writer lacks: what a "drop", a "cutover" or "credits" means to their team and what the code would show.
+
+**Seeded variants.** Real cases are scarce, so each one may seed variants: a model changes the surface (company, names, industry, the word itself) while keeping the structure that made the seed real: where the speaker's meaning lives, what the code shows, what the speaker's history does and doesn't settle. Each variant records its seed, and annotators check that it keeps the seed's answer (ask or act). This differs from the pilot in the way that matters: the situation and its ground truth come from a person, and the generator only re-skins them, so its blind spots cannot create the failure being measured. Variants count only if they behave like their seeds: we report agent results on seeds and on variants separately, and a large gap between them invalidates the variants.
+
+Every case records its provenance (company, mined, expert, or variant of which seed), and results are reported per source.
 
 ### 4.3 Construction protocol
 
@@ -102,8 +110,8 @@ Each case must then pass mechanical checks: searching every word of the message 
 
 ### 4.5 Splits
 
-- **Development set**: every case tuned while looking at agent results. Used to build tools, the scorer and the instruction.
-- **Held-out test set** *(planned)*: built by the protocol, annotated, and frozen before any agent runs on it. Headline numbers come only from here.
+- **Development set**: the pilot's model-written cases, and every case tuned while looking at agent results. Used to build tools, the scorer and the instruction; no headline claims.
+- **Held-out test set** *(planned)*: real seeds and their variants (4.2), annotated, and frozen before any agent runs on it. Headline numbers come only from here.
 
 ### 4.6 Scoring, and checking the scorer
 
@@ -200,7 +208,8 @@ The biggest threat today is that the cases were written, filtered and judged by 
 The protocol needs three things only the authors can provide: annotators, real incidents, and a target venue.
 
 - [ ] **Annotators:** who are the 3+ engineers outside the project who will label cases blind? Roughly 5 minutes per case.
-- [ ] **Real incidents:** can misunderstandings from your team's own Slack be collected, with consent and anonymised? Even 10–20 would anchor the synthetic cases.
+- [ ] **Company data:** can misunderstandings from a real team's Slack and codebase be collected, with consent and anonymised? Even 10–20 would anchor everything else and seed variants.
+- [ ] **Domain experts:** who can write cases from incidents in their own industry (and judge variants of them)?
 - [ ] **Venue and scale:** a workshop paper (about 30 held-out cases) or a main-conference paper (60–100 cases, several agents)? This sets the annotation budget.
 - [ ] **Other agents and models:** which to include (Codex, Gemini CLI, another model), given usage limits.
 - [ ] **batch-001:** does "asks about the meaning when the speaker's role settles it" count as the intended failure?
