@@ -98,6 +98,8 @@ The pilot generated cases from scratch: a model invented the company, the word, 
 
 Every case records its provenance (company, mined, expert, or variant of which seed), and results are reported per source.
 
+**Do synthetic cases stand in for real ones?** Models are trained on large amounts of real workplace text, so cases they write may reproduce real misunderstandings well enough to scale a benchmark. We treat this as a hypothesis, not an assumption: the same agents run on the real seeds and on model-written cases, and we report whether pass rates and failure kinds agree. If they do, model-written cases are a measured proxy; if not, the gap is itself a result for anyone building synthetic agent benchmarks. Either way, synthetic cases are labelled as such and headline claims rest on the real ones.
+
 ### 4.3 Construction protocol
 
 Fixed before the held-out set is written. A test case must satisfy four rules: (1) the speaker's meaning really lives outside the repo (an ops process, a vendor portal), so searching the message's words honestly finds only the code's meaning; (2) no code that would naturally exist is hidden or renamed; (3) the word is the team's own usage, not jargon the model already knows; (4) the industry named in the prompt doesn't settle it.
