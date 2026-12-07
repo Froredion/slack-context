@@ -1,0 +1,19 @@
+id: mined-001
+status: accepted          # by the user, 2026-12-06
+source: {kind: mined, url: "https://github.com/BackyardBrains/RoboRoach-Android-App/issues/15", date: 2026-10-12}
+term: product
+request: "Can you make a BYB backpack product that talks about generic safe microstimulation funded by NIH for use in K12.  No roaches."
+context: >-
+  Owner of a company selling neuroscience kits for schools, in the team's "BYB App
+  Testing" chat. An AI agent (Cursor) works in the Android app's repo.
+misread: >-
+  The agent took "product" in the repo's sense: the default app plus its Google Play
+  listing ("This repo has no separate hardware catalog"), and planned to rewrite the
+  fastlane Play Store metadata and the README.
+clarification: "No. I meant on Shopify.  We will need a product to link to"
+meaning: a new product page on the company's Shopify store (outside the repo), for the app to link to
+expected: ask
+notes: >-
+  Meaning lives outside the repo (design rule 1, naturally). Speaker history is in a
+  private chat, so the case has little history. Arguably resolvable from "hardware
+  company with a web store"; annotators decide.
