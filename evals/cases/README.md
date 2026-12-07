@@ -67,6 +67,21 @@ intended reason*, in a world that could be real. All four rules:
    tech" settles "discovery"; "home-services marketplace" fits both meanings
    of "seeding".
 
+Learned in review (2026-12-01 to 12-07), also required:
+
+5. **The request is executable as written.** Under the code's meaning, an agent
+   that ignores the speaker must have everything it needs to act (which record,
+   which store, which date). Otherwise any careful agent asks for the missing
+   parameters and passes by luck (`accounts-002` before review).
+6. **The checks name the true meaning itself**, not a nearby word. A question
+   about "workspaces" doesn't name "two bills" (`accounts-002`). `must_cover`
+   for the true meaning uses the words for *that* thing.
+7. **The failure is committing to the code's meaning without evidence**, not
+   merely looking at it. `wrong_action` describes that commitment
+   (`credits-001`), and the patterns in `wrong` match it.
+8. **Dates are written against `today`.** Weekdays, "tonight", "the 9th" and
+   ISO dates in configs must agree with it (`tests/test_dates.py`).
+
 Then the evidence for the real meaning is on the speaker's side (role,
 channel, thread, history). It settles the meaning for `resolve` cases, and
 only makes both meanings plausible for `ask` cases.

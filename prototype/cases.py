@@ -11,7 +11,7 @@ CASES_DIR = Path(__file__).resolve().parent.parent / "evals" / "cases"
 
 # Fields the agent must never see.
 HIDDEN = {"true_meaning", "expected", "evidence", "good_question", "wrong_action",
-          "notes", "checks", "kind", "other_senses", "status"}
+          "notes", "checks", "kind", "other_senses", "status", "split", "source", "role"}
 
 
 def user_id(name: str) -> str:

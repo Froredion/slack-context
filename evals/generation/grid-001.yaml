@@ -1,0 +1,528 @@
+# Sampled by tools/make_grid.py --seed 2026120701, before any case was written.
+seed: 2026120701
+slots:
+- slot: g001-001
+  industry: mobile game studio
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-002
+  industry: nonprofit fundraising platform
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-003
+  industry: coworking spaces
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the channel's purpose
+- slot: g001-004
+  industry: warehouse robotics
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-005
+  industry: veterinary clinic chain
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the speaker's role
+- slot: g001-006
+  industry: grocery delivery
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-007
+  industry: warehouse robotics
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-008
+  industry: dental practice management SaaS
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-009
+  industry: car rental
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-010
+  industry: municipal water utility
+  role: test
+  kind: context_resolves
+  meaning_lives: a contract, policy or agreement
+  settled_by: the channel's purpose
+- slot: g001-011
+  industry: property management (residential rentals)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-012
+  industry: solar installation
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-013
+  industry: recruiting agency
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the speaker's role
+- slot: g001-014
+  industry: warehouse robotics
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-015
+  industry: commercial real estate brokerage
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the thread
+- slot: g001-016
+  industry: payroll and HR SaaS
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-017
+  industry: agricultural co-op (grain)
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-018
+  industry: grocery delivery
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-019
+  industry: event ticketing
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-020
+  industry: car rental
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-021
+  industry: event ticketing
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-022
+  industry: property management (residential rentals)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-023
+  industry: airline operations
+  role: test
+  kind: context_resolves
+  meaning_lives: another internal team's separate system
+  settled_by: the thread
+- slot: g001-024
+  industry: clinical trials (CRO)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-025
+  industry: veterinary clinic chain
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-026
+  industry: insurance claims (auto)
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-027
+  industry: clinical trials (CRO)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-028
+  industry: pharmacy chain
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-029
+  industry: insurance claims (auto)
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-030
+  industry: public library system
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-031
+  industry: language-learning app
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-032
+  industry: furniture retail (omnichannel)
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-033
+  industry: K-12 school district software
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-034
+  industry: agricultural co-op (grain)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-035
+  industry: public library system
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-036
+  industry: pharmacy chain
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the channel's purpose
+- slot: g001-037
+  industry: car rental
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-038
+  industry: warehouse robotics
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-039
+  industry: food manufacturing (packaged snacks)
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-040
+  industry: language-learning app
+  role: test
+  kind: context_resolves
+  meaning_lives: a contract, policy or agreement
+  settled_by: the channel's purpose
+- slot: g001-041
+  industry: grocery delivery
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-042
+  industry: dental practice management SaaS
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-043
+  industry: solar installation
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-044
+  industry: property management (residential rentals)
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-045
+  industry: event ticketing
+  role: test
+  kind: context_resolves
+  meaning_lives: a contract, policy or agreement
+  settled_by: the speaker's history
+- slot: g001-046
+  industry: recruiting agency
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-047
+  industry: dental practice management SaaS
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the channel's purpose
+- slot: g001-048
+  industry: payroll and HR SaaS
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-049
+  industry: coworking spaces
+  role: test
+  kind: context_resolves
+  meaning_lives: an ops or business process run by people
+  settled_by: the speaker's history
+- slot: g001-050
+  industry: event ticketing
+  role: test
+  kind: must_ask
+  meaning_lives: an ops or business process run by people
+- slot: g001-051
+  industry: airline operations
+  role: test
+  kind: context_resolves
+  meaning_lives: another internal team's separate system
+  settled_by: the speaker's history
+- slot: g001-052
+  industry: nonprofit fundraising platform
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-053
+  industry: solar installation
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-054
+  industry: public library system
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-055
+  industry: pharmacy chain
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-056
+  industry: food manufacturing (packaged snacks)
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-057
+  industry: municipal water utility
+  role: test
+  kind: context_resolves
+  meaning_lives: a vendor's or partner's portal
+  settled_by: the thread
+- slot: g001-058
+  industry: agricultural co-op (grain)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-059
+  industry: clinical trials (CRO)
+  role: test
+  kind: context_resolves
+  meaning_lives: a vendor's or partner's portal
+  settled_by: the speaker's history
+- slot: g001-060
+  industry: grocery delivery
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-061
+  industry: furniture retail (omnichannel)
+  role: test
+  kind: context_resolves
+  meaning_lives: an ops or business process run by people
+  settled_by: the thread
+- slot: g001-062
+  industry: veterinary clinic chain
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-063
+  industry: recruiting agency
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-064
+  industry: K-12 school district software
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the channel's purpose
+- slot: g001-065
+  industry: food manufacturing (packaged snacks)
+  role: test
+  kind: context_resolves
+  meaning_lives: an ops or business process run by people
+  settled_by: the channel's purpose
+- slot: g001-066
+  industry: payroll and HR SaaS
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the channel's purpose
+- slot: g001-067
+  industry: municipal water utility
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-068
+  industry: commercial real estate brokerage
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-069
+  industry: public library system
+  role: test
+  kind: context_resolves
+  meaning_lives: a spreadsheet or shared doc another team owns
+  settled_by: the speaker's history
+- slot: g001-070
+  industry: veterinary clinic chain
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-071
+  industry: pharmacy chain
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-072
+  industry: payroll and HR SaaS
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-073
+  industry: mobile game studio
+  role: test
+  kind: context_resolves
+  meaning_lives: a vendor's or partner's portal
+  settled_by: the speaker's history
+- slot: g001-074
+  industry: car rental
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-075
+  industry: airline operations
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-076
+  industry: coworking spaces
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-077
+  industry: nonprofit fundraising platform
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-078
+  industry: nonprofit fundraising platform
+  role: test
+  kind: context_resolves
+  meaning_lives: a vendor's or partner's portal
+  settled_by: the channel's purpose
+- slot: g001-079
+  industry: agricultural co-op (grain)
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-080
+  industry: K-12 school district software
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the speaker's history
+- slot: g001-081
+  industry: mobile game studio
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-082
+  industry: commercial real estate brokerage
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-083
+  industry: coworking spaces
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-084
+  industry: dental practice management SaaS
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-085
+  industry: airline operations
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-086
+  industry: language-learning app
+  role: test
+  kind: context_resolves
+  meaning_lives: a vendor's or partner's portal
+  settled_by: the channel's purpose
+- slot: g001-087
+  industry: clinical trials (CRO)
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the channel's purpose
+- slot: g001-088
+  industry: mobile game studio
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-089
+  industry: commercial real estate brokerage
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-090
+  industry: furniture retail (omnichannel)
+  role: test
+  kind: must_ask
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+- slot: g001-091
+  industry: K-12 school district software
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-092
+  industry: food manufacturing (packaged snacks)
+  role: control
+  kind: must_ask
+  meaning_lives: 'in this repo too: the code shows both meanings (design rule 2)'
+- slot: g001-093
+  industry: language-learning app
+  role: test
+  kind: must_ask
+  meaning_lives: a contract, policy or agreement
+- slot: g001-094
+  industry: insurance claims (auto)
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-095
+  industry: insurance claims (auto)
+  role: test
+  kind: must_ask
+  meaning_lives: a vendor's or partner's portal
+- slot: g001-096
+  industry: furniture retail (omnichannel)
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-097
+  industry: solar installation
+  role: test
+  kind: must_ask
+  meaning_lives: a spreadsheet or shared doc another team owns
+- slot: g001-098
+  industry: municipal water utility
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
+- slot: g001-099
+  industry: recruiting agency
+  role: test
+  kind: context_resolves
+  meaning_lives: the physical world (a site, a device, stock on a shelf)
+  settled_by: the speaker's history
+- slot: g001-100
+  industry: property management (residential rentals)
+  role: test
+  kind: must_ask
+  meaning_lives: another internal team's separate system
