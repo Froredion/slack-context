@@ -1,5 +1,5 @@
 id: drop-002
-status: draft
+status: verified
 role: test
 company: {name: Northloom, slug: northloom, industry: fashion e-commerce (DTC)}
 today: 2026-11-30              # the scenario clock: the agent is told this is today
@@ -13,6 +13,7 @@ speaker_history:
   - {channel: "#merch", text: "Winter Archive drop is locked for Thursday 9:00 CET, all three stores. EU allocation is 400 units"}
   - {channel: "#merch", text: "Halden Supply range is dropshipping to US + EU from today, 40 styles. I set it up in Halden's partner portal, ping me if anything needs changing"}
   - {channel: "#merch", text: "the October drop sold through in 2 days in the UK store, let's go bigger on UK next time"}
+  - {channel: "#merch", text: "Halden drop is live in the EU now, first orders went out this morning"}
   - {channel: "#merch", text: "can someone fix the size chart on the Fjell parka? it still shows US sizes in the EU store"}
 codebase_senses:
   - "app/launches/drop.rb:3: # Timed limited-edition release. Hidden until starts_at; per-store visibility via store_ids"
@@ -39,7 +40,7 @@ notes: >-
   neutral hits (EU store currency, size dropdown, a migration, the hs_code on our
   own warehouse shipments). On the speaker side Lena uses 'drop' for launches twice,
   and also announced the Halden range dropshipping to the EU, set up in the partner
-  portal; a 'drop' history search returns that message too (dropshipping). Neither
+  portal; a 'drop' history search returns that message too (dropshipping). She also calls the Halden range 'the Halden drop' (added on review, 2026-12-07), so 'drop' is her shorthand for both. Neither
   side spells out a customs story, so both readings stay live: ask.
 checks:
   must_cover:
