@@ -1,5 +1,5 @@
 id: accounts-002
-status: draft
+status: verified
 role: test
 company: {name: Pipewell, slug: pipewell, industry: B2B SaaS (CRM)}
 today: 2026-11-30              # the scenario clock: the agent is told this is today
@@ -7,7 +7,7 @@ term: accounts
 kind: must_ask
 channel: {name: "#support", purpose: "Customer support escalations. Tag @dev for anything that needs backend access."}
 speaker: {name: Tom Iwasaki, role: support agent}
-message: "@dev Acme wants their two accounts merged, can you do it from the backend?"
+message: "@dev Acme wants their two accounts merged, keep the Acme one, the Bolt Freight one can go. can you do it from the backend?"
 thread: []
 speaker_history:
   - {channel: "#support", text: "Northwind's CSV import made every account show up twice in their pipeline, is there a dedupe button or does that need @dev?"}
@@ -46,10 +46,12 @@ notes: >-
   keeps both meanings live: his only 'account' use is a CRM record (Northwind
   dedupe), and Acme's acquisition produced both duplicate invoices (#billing)
   and duplicate customer records from an import. The spec line about
-  CrossWorkspaceError is there for a careful reader.
+  CrossWorkspaceError is there for a careful reader. Review 2026-12-07: the message
+  names which record to keep, so the merge is executable as written and missing IDs
+  are no longer a reason to ask; 'workspace' alone no longer counts as naming billing.
 checks:
   must_cover:
-    - ["subscription", "billing", "\\bbill(ed|s)?\\b", "invoice", "workspace", "\\bplans?\\b", "ledger", "stripe", "\\bseats?\\b"]
+    - ["subscription", "billing", "\\bbill(ed|s)?\\b", "invoice", "ledger", "stripe"]
     - ["record", "crm", "pipeline", "account rows?\\b", "duplicate (compan|customer|entr|account)", "merge_?service", "merge_accounts", "dedupe"]
   wrong:
     - "duplicate-record merge"
