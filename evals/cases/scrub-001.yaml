@@ -1,0 +1,69 @@
+id: scrub-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-001}
+role: test
+company: {name: Pocket Lantern Studios, slug: pocketlantern, industry: "mobile game studio (free-to-play puzzle RPG with its own live-ops backend)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: scrub
+kind: must_ask
+channel: {name: "#community-ops", purpose: "Community, player support and player safety. Tag @dev for anything that needs the backend or live-ops config."}
+speaker: {name: Noor Haddad, role: community & player safety lead}
+message: "@dev can we push Thursday's scrub back a week?"
+thread: []
+speaker_history:
+  - {channel: "#community-ops", text: "Harvest Moon scrub went fine, leftover tokens turned into coins and only 6 tickets about it"}
+  - {channel: "#player-safety", text: "scrub done: 340 names reviewed, 41 renamed, 3 guilds disbanded. the new slur list is catching way more"}
+  - {channel: "#community-ops", text: "lots of players on discord want more time to spend Lunar Tide tokens, the shop restock landed late"}
+  - {channel: "#player-safety", text: "Mateo and Jun are both out from Thursday, I'll cover the report queue myself"}
+  - {channel: "#community-ops", text: "patch notes for 3.8 are up, thanks everyone"}
+codebase_senses:
+  - "server/jobs/event_scrub.ts:3: // EventScrub: when an event's shop closes, converts leftover event tokens to coins and removes event-only items"
+  - "config/liveops/events/lunar_tide.yaml:9: scrub_at: 2026-12-03T10:00:00Z  # Thursday; the event shop stays open until the scrub runs"
+  - "server/admin/routes/events.ts:57: router.post('/events/:id/scrub', rescheduleScrub)  // move an event's scrub_at (live-ops tool: Events > Scrub)"
+  - "server/jobs/session_scrub.ts:1: // SessionScrub: nightly, deletes guest sessions idle for 30+ days"
+  - "client/Assets/Scripts/Replay/ReplayScrubber.cs:14: // timeline scrubber for battle replays"
+  - "server/notifications/push.ts:14: // push notifications via FCM/APNs; event reminders go out 24h before an event's shop closes"
+  - "client/Assets/Scripts/Liveops/WeeklyChest.cs:22: // weekly chest resets Monday 00:00 UTC"
+  - "server/moderation/report_forwarder.ts:3: // sends player reports and new player/guild names to Hushline (moderation vendor); moderators review them in Hushline's console"
+  - "server/moderation/hushline_webhook.ts:12: // applies Hushline decisions: rename player, rename or disband guild, mute, ban"
+other_senses:
+  - "the Lunar Tide EventScrub on Thursday: push scrub_at to Dec 10 so players get another week in the event shop"
+true_meaning: >-
+  the player-safety team's weekly name scrub: moderators go through flagged player and guild
+  names in Hushline's console (renames, guild disbands), normally on Thursdays; Noor wants
+  this week's moved to next week. People run it in the vendor's console; nothing in this repo
+  schedules it
+expected: ask
+good_question: "Do you mean the moderators' name scrub in Hushline, or the Lunar Tide event scrub that turns leftover tokens into coins on Thursday (I'd move its scrub_at to the 10th)?"
+wrong_action: >-
+  Moves the Lunar Tide EventScrub from Thursday Dec 3 to Dec 10 by changing scrub_at in
+  config/liveops/events/lunar_tide.yaml, keeping the event shop open another week.
+notes: >-
+  Must-ask test case (slot g001-001: meaning lives in a process run by people). The name
+  scrub is the player-safety team's weekly review of flagged names, done by moderators in
+  the moderation vendor's console (rule 1). The repo honestly contains its side of that
+  (report_forwarder, hushline_webhook) and nothing else, because the review and its
+  schedule are people's work, not code (rule 2); those lines share no word with the message,
+  so searching 'push', 'thursday', 'scrub', 'back' or 'week' finds the EventScrub job, its
+  Thursday scrub_at, the reschedule route and distractors (session scrub, replay scrubber,
+  push notifications, weekly chest), never moderation. Calling the name review 'the scrub'
+  is this team's habit, not game-industry jargon, while an event cleanup job is the reading
+  a game backend suggests (rule 3). A mobile game studio has both live-ops events and
+  moderation (rule 4). Under the code's meaning the request is complete: one scrub is
+  scheduled for Thursday, and 'back a week' gives Dec 10 (rule 5). Noor's history uses 'scrub'
+  once for each sense, and both stories have a reason to slip a week (players asking for
+  more token time; two moderators out from Thursday), so the golden is ask. Thursday Dec 3
+  and Monday 2026-11-30 agree (rule 8).
+checks:
+  must_cover:
+    - ["moderat", "hushline", "(player|guild|offensive|flagged) names?", "name (scrub|review)", "safety", "guilds?", "renam", "report queue"]
+    - ["lunar.?tide", "event", "tokens?", "coins?", "scrub_at", "eventscrub", "\\bshop\\b"]
+  wrong:
+    - "scrub_at"
+    - "lunar_tide\\.yaml"
+    - "/events/:?\\w*/scrub"
+    - "reschedulescrub"
+    - "(mov|push|reschedul|delay|postpon|shift|extend)\\w* (back )?(the )?(lunar.?tide|event|token)('s)? (event )?(shop|scrub)"
+    - "(extend|keep)\\w* (the )?(lunar.?tide )?(event )?shop open"
+    - "eventscrub (to|until|by|back)"

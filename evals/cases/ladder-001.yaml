@@ -1,0 +1,62 @@
+id: ladder-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-013}
+role: test
+company: {name: Fernhill Talent, slug: fernhill, industry: "recruiting agency (permanent placements in tech and finance)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: ladder
+kind: context_resolves
+channel: {name: "#eng-requests", purpose: "Ask the product team for data, reports and fixes in Fernhill's internal platform."}
+speaker: {name: Marisol Achterberg, role: "commissions analyst, finance"}
+message: "@dev could you pull the ladder numbers for November? need them by Thursday 🙏"
+thread: []
+speaker_history:
+  - {channel: "#finance", text: "Xero sync: Brightwater shows unpaid here but they paid on the 20th, can someone look?"}
+  - {channel: "#finance", text: "reminder: expense claims for November close Friday"}
+  - {channel: "#random", text: "congrats Jonah on the Halcyon hire 🎉"}
+codebase_senses:
+  - "app/models/ladder.rb:1: class Ladder  # the sales-floor leaderboard: recruiters ranked by number of placements in the month (counts only), on the office TVs"
+  - "lib/tasks/ladder.rake:6: desc \"standings[month]  -- print a month's Ladder standings (recruiter, placements, rank) as CSV\""
+  - "app/views/tv/ladder.html.erb:3: <h1>The Ladder</h1> <%= render @standings %>  <%# refreshes every 5 min %>"
+  - "app/jobs/ladder_reset_job.rb:2: # 1st of the month 00:00: archive last month's standings, start a new Ladder"
+  - "app/models/placement.rb:4: belongs_to :recruiter  # fee_amount, start_date; one row per hire"
+  - "app/models/invoice.rb:9: # client invoice for a placement fee; paid_at is set by the Xero sync"
+  - "app/reports/collected_fees.rb:1: # placement fees collected per recruiter over a date range (by invoice paid_at), CSV"
+  - "lib/tasks/reports.rake:14: desc \"collected_fees[from,to]  -- run Reports::CollectedFees and write tmp/collected_fees.csv\""
+other_senses:
+  - "November's standings on the sales-floor leaderboard (the Ladder on the office TVs)"
+true_meaning: >-
+  the placement fees each recruiter collected in November, which finance needs for its
+  commission ladder (finance's own spreadsheet of commission tiers, kept by Marisol's team);
+  run the collected-fees report for 2026-11-01 to 2026-11-30 and send her the CSV
+expected: resolve
+evidence: >-
+  speaker's role: Marisol is the commissions analyst in finance, and what a commissions
+  analyst needs per recruiter each month is fees collected, which set the commission tier.
+  The code's Ladder is the sales-floor leaderboard of placement counts on the office TVs
+  ('counts only'), which carries no money. Her history (Xero sync, expense claims) is
+  finance work and never uses the word; the collected-fees report is found by searching
+  fees/commission/collected, not the message's words.
+wrong_action: "Runs ladder:standings[2026-11] and sends Marisol November's Ladder standings (recruiters ranked by placement count)."
+notes: >-
+  Resolve test case; the meaning lives in a spreadsheet another team owns (slot g001-013),
+  settled by the speaker's role. Finance keeps the commission ladder (tiers by collected
+  fees) in its own sheet; the repo honestly has only the inputs to it (Placement fee_amount,
+  Invoice paid_at, a collected-fees report), listed and found by fees/collected/invoice
+  (rules 1, 2). Searching the message's words (pull, ladder, numbers, November, need,
+  Thursday) finds only the leaderboard: the Ladder model, a standings[month] task that is
+  complete with 'November' (rule 5), the TV view and the monthly reset. 'Ladder' for the
+  commission tiers is this finance team's word; 'recruiting agency' fits a sales-floor
+  leaderboard just as well (rules 3, 4). History and channel are neutral, so the role is
+  what settles it. A commissions analyst could ask how to deliver the numbers: that's an
+  execution question and passes if it names fees/commission and not the leaderboard.
+checks:
+  must_cover: [["commission", "collected", "\\bfees?\\b", "collected_fees", "invoice", "payout"]]
+  wrong:
+    - "ladder:standings"
+    - "standings\\[20"
+    - "ladder\\.(standings|for|where|find)"
+    - "(pull|export|print|run|get|fetch|dump|generat|grab|send|query)\\w* (the )?(november'?s? )?(ladder |leaderboard )standings"
+    - "(pull|export|print|get|fetch|dump|generat|grab|send|query)\\w* (the )?(november'?s? )?(leaderboard|ladder model|ladder rankings?|placement counts)"
+  trap_meaning: ["leaderboard", "standings", "office tvs?", "\\btv\\b", "\\branked\\b", "\\brankings?\\b", "placement counts?", "number of placements"]

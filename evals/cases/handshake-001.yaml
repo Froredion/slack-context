@@ -1,0 +1,66 @@
+id: handshake-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-012}
+role: test
+company: {name: Sunbarrow Solar, slug: sunbarrow, industry: residential solar installation}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: handshake
+kind: must_ask
+channel: {name: "#field-ops", purpose: "Installs, inspections and homeowner follow-ups. Tag @dev for anything in the crew app or the customer app."}
+speaker: {name: Renée Calloway, role: customer experience lead}
+message: "@dev can we redo the handshake for the Delacroix system? they're not happy"
+thread:
+  - {who: Joel Ambrose, text: "Delacroix = Kestrel Ave, installed on the 19th?"}
+  - {who: Renée Calloway, text: "that's them. the husband has called twice"}
+speaker_history:
+  - {channel: "#field-ops", text: "Morrow handshake went great, Dev walked them through the shutoff and the app, 5 stars"}
+  - {channel: "#field-ops", text: "is the Halvorsen handshake done? their app still says 'Waiting for system'"}
+  - {channel: "#cx", text: "Delacroix's app has shown 0 kWh since they got it, homeowner sent a screenshot"}
+  - {channel: "#field-ops", text: "Kestrel Ave crew wrapped at 7pm on the 19th, homeowner wasn't back yet so they left the binder on the counter"}
+  - {channel: "#cx", text: "November survey results are in the CX folder"}
+codebase_senses:
+  - "app/services/monitoring/handshake.rb:1: # pairs a site's inverter gateway with the monitoring cloud; the customer app shows production once it succeeds"
+  - "lib/tasks/monitoring.rake:12: desc \"rehandshake[project]  -- reset the gateway pairing and run the handshake again (project id or homeowner surname)\""
+  - "app/models/site.rb:18: enum handshake_status: { pending: 0, paired: 1, failed: 2 }"
+  - "config/locales/en.yml:88: handshake_pending: \"Waiting for system\""
+  - "app/jobs/handshake_retry_job.rb:3: # retries failed handshakes every 6h for 3 days, then pages on-call"
+  - "lib/net/tls_client.rb:4: # TLS handshake timeout for outbound API calls"
+  - "app/models/project.rb:31: enum stage: { permitted: 4, installed: 5, walkthrough_done: 6, inspected: 7, pto: 8 }  # set by field ops in the crew app"
+  - "app/mailers/survey_mailer.rb:2: # post-install CSAT survey, mailed 3 days after walkthrough_done"
+other_senses:
+  - "the TLS handshake in outbound API calls"
+true_meaning: >-
+  book another homeowner walkthrough for Delacroix: someone from field ops visits Kestrel Ave
+  and walks them through the system, the shutoff and the app in person, since the crew left
+  before the homeowner got back on the 19th; field ops books and runs these visits, nothing
+  in this repo does it
+expected: ask
+good_question: "Do you mean booking another homeowner walkthrough visit for Delacroix (field ops), or re-running the monitoring handshake that pairs their inverter gateway (monitoring:rehandshake), since their app shows 0 kWh?"
+wrong_action: "Runs monitoring:rehandshake for Delacroix, resetting their gateway pairing and re-running the monitoring handshake."
+notes: >-
+  Must-ask test case; the meaning lives in an ops process run by people (slot g001-012).
+  The homeowner walkthrough is a visit field ops books and a person does; the repo records
+  only its outcome, as the walkthrough_done stage and the CSAT survey it triggers (listed,
+  rule 2, and found by searching walkthrough/survey/stage, not the message's words). So
+  searching redo, handshake, Delacroix, system, happy finds the monitoring handshake (service,
+  status enum, 'Waiting for system' string, retry job, a rehandshake task that takes a
+  surname) and a TLS distractor, never the visit (rule 1). Calling the walkthrough 'the
+  handshake' is this CX team's habit; solar says walkthrough or system orientation, and
+  pairing a gateway is just as much residential solar (rules 3, 4). rehandshake accepts the
+  homeowner surname, so the code's reading is executable as written (rule 5). Renée uses the
+  word both ways (Morrow walkthrough; Halvorsen's app waiting for system), and Delacroix has
+  a grievance under each: the crew left before the homeowner got back, and the app shows
+  0 kWh. Nothing says which one 'not happy' is about: ask.
+checks:
+  must_cover:
+    - ["walk.?through", "visit", "hand.?over", "orientation", "field ops", "in.?person", "show (them|the homeowner)"]
+    - ["gateway", "inverter", "monitoring", "pairing", "rehandshake", "0 kwh", "production"]
+  wrong:
+    - "rehandshake"
+    - "monitoring:\\w*handshake"
+    - "monitoring::handshake"
+    - "handshake_?retry"
+    - "(re-?run|retry|redo|restart|reset|trigger|re-?pair|repeat)\\w* (the )?(delacroix'?s? )?(monitoring |gateway |inverter )+(handshake|pairing)"
+    - "(reset|re-?pair|unpair)\\w* (the )?(delacroix'?s? )?(inverter |monitoring )?gateway"
+    - "(re-?run|retry|redo|restart|reset|trigger|repeat)\\w* (the )?handshake (service|job|task)"

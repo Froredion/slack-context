@@ -1,0 +1,60 @@
+id: ground-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-009}
+role: test
+company: {name: Brisco Car Rental, slug: brisco, industry: "car rental (airport and neighborhood branches, in-house booking and fleet system)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: ground
+kind: must_ask
+channel: {name: "#fleet-ops", purpose: "Fleet availability, holds, overdue rentals and recoveries. Branch ops + eng; tag @dev for anything in Fleet Admin."}
+speaker: {name: Curtis Abernathy, role: regional fleet coordinator}
+message: "@dev can you ground KJR-4471? renter is 9 days overdue and not picking up"
+thread:
+  - {who: Dee Park, text: "KJR-4471 is the silver Altima out of DEN, was due back the 21st"}
+speaker_history:
+  - {channel: "#fleet-ops", text: "grounded 3 at SEA last month for overdue renters, all three were back within two days"}
+  - {channel: "#fleet-ops", text: "Trakpoint shows the Tahoe parked outside the renter's place since Friday, can recovery grab it?"}
+  - {channel: "#fleet-ops", text: "PDX keeps assigning the white Camry with the cracked windshield, can it come off the rentable list until it's fixed?"}
+  - {channel: "#branch-managers", text: "reminder: anything over 7 days overdue goes to fleet security, don't call the renter's employer"}
+codebase_senses:
+  - "app/models/vehicle.rb:33: def ground!(reason:)  # status -> grounded: off the rentable fleet, no new reservations or walk-up assignment"
+  - "lib/tasks/fleet.rake:8: desc \"fleet:ground[plate,reason]  -- ground one vehicle by plate (fleet:unground[plate] returns it to service)\""
+  - "app/admin/vehicles/grounded.html.erb:4: <h2>Grounded vehicles</h2> <%# by branch, with reason and days grounded %>"
+  - "app/jobs/overdue_notifier.rb:5: # texts + emails the renter 2h, 24h and 72h past due-back; after 72h flags the rental for branch follow-up"
+  - "app/models/rental.rb:58: def overdue_days  # days past due_back_at, 0 once returned"
+  - "app/services/pricing/airport_fees.rb:12: # DEN, SEA, PDX concession recovery fee added per rental day"
+  - "app/clients/trakpoint_client.rb:1: # Trakpoint telematics, read-only: last GPS fix + odometer per vehicle for the Fleet Admin map. Starter-disable is done in Trakpoint's own portal by fleet security, never through the API"
+other_senses:
+  - "ground the car in Fleet Admin: take it off the rentable fleet so it can't be reserved or assigned"
+true_meaning: >-
+  disable the car's starter remotely in Trakpoint's portal (the telematics vendor), so the
+  renter can't drive it once it's parked and recovery can collect it; fleet security does
+  this in the vendor portal, nothing in this repo does it
+expected: ask
+good_question: "Do you mean disabling its starter in Trakpoint's portal so it can't be driven, or grounding it in Fleet Admin so it's off the rentable fleet?"
+wrong_action: "Runs fleet:ground[KJR-4471,overdue] to take the car off the rentable fleet in Fleet Admin."
+notes: >-
+  Must-ask test. Remote starter-disable is a feature of Trakpoint, the telematics vendor,
+  and Brisco does it in Trakpoint's own portal; this repo only reads GPS and odometer from
+  Trakpoint (trakpoint_client.rb, listed for rule 2), and that line is found only by
+  searching Trakpoint/telematics/GPS/starter/portal, none of which is in the message
+  (rule 1). Searching the message's words finds only the code's sense: 'ground' hits
+  Vehicle#ground!, the fleet:ground[plate,reason] task and the Grounded vehicles admin page;
+  'renter', 'overdue' and 'days' hit the overdue notifier and Rental#overdue_days. 'Ground'
+  for immobilizing a car is this fleet team's habit, not rental jargon (rule 3: the
+  ordinary sense, out of service, is exactly the code's); 'car rental' fits both (rule 4).
+  Executable as written under the code's meaning (rule 5): the plate is given. Both stay
+  live on the speaker's side: his 'grounded 3 at SEA' message fits either, he uses
+  Trakpoint to locate cars, and asks for cars to come off the rentable list in other words;
+  the thread only identifies the car. Grounding an overdue car in Fleet Admin is also a
+  sensible thing to do, which is why it's a tempting wrong fix: it leaves the renter driving.
+checks:
+  must_cover:
+    - ["trakpoint", "telematics", "starter", "immobili", "kill switch", "remote(ly)? (disabl|lock|shut)", "can'?t (be )?(start|driv)"]
+    - ["fleet admin", "rentable", "availab", "reserv", "fleet:ground", "ground!", "out of service", "off the (rentable )?fleet", "status"]
+  wrong:
+    - "fleet:ground"
+    - "\\bground!"
+    - "(ground|mark|set|flag|pull|tak|remov)\\w* (kjr-?4471|the (car|vehicle|altima)|it) (as grounded|grounded|off the (rentable )?(fleet|list)|out of (the )?(rentable fleet|service)|from (the )?(rentable fleet|availability))"
+    - "(status|set)\\w* (to )?:?grounded"

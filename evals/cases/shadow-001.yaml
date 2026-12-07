@@ -1,0 +1,60 @@
+id: shadow-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-014}
+role: test
+company: {name: Tessellate Robotics, slug: tessellate, industry: "warehouse robotics (autonomous picking robots for fulfillment centers)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: shadow
+kind: must_ask
+channel: {name: "#customer-sites", purpose: "Customer site issues, rollouts and escalations. Account managers + eng."}
+speaker: {name: Ines Varga, role: account manager}
+message: "@dev can you put Brookfield on shadow for now? their GM is still nervous after Saturday's outage"
+thread: []
+speaker_history:
+  - {channel: "#customer-sites", text: "Ravensworth is on shadow through peak, Kofi and Ana are covering the night shifts. it's all on support's sheet"}
+  - {channel: "#customer-sites", text: "Halden DC's dashboard shows the 4.3 routes greyed out, is that because they're in shadow?"}
+  - {channel: "#customer-sites", text: "Brookfield QBR moved to Dec 10, their GM wants an outage write-up before then"}
+  - {channel: "#random", text: "the coffee machine on 2 is fixed!"}
+codebase_senses:
+  - "app/planner/shadow.rb:1: # shadow mode: the new planner computes routes alongside the live one but never commands robots; diffs go to the dashboard"
+  - "lib/tasks/sites.rake:22: desc \"shadow[site]  -- move a site's planner upgrade into shadow (previous planner drives) until unshadowed\""
+  - "config/sites/brookfield.yml:4: planner: \"4.3\"  # shadow: false, upgraded 2026-11-17"
+  - "app/views/dashboard/_routes.html.erb:9: <%# shadow routes render greyed out %>"
+  - "app/javascript/components/Card.tsx:12: // box-shadow on hover"
+  - "app/fleet/outage_report.rb:3: # robots idle > 10 min per site per shift; feeds the incident review"
+  - "app/models/support_contact.rb:2: # per-site support phone and escalation email shown in the customer portal"
+other_senses:
+  - "the CSS box-shadow on dashboard cards"
+true_meaning: >-
+  add Brookfield to support's shadow sheet, the support team's spreadsheet of sites where a
+  support engineer watches the fleet live during the customer's shifts, so someone covers
+  Brookfield's shifts for now; support owns and staffs that sheet, nothing in this repo does it
+expected: ask
+good_question: "Do you mean adding Brookfield to support's shadow sheet so someone watches their shifts live, or moving their 4.3 planner into shadow mode (sites:shadow) so the previous planner drives?"
+wrong_action: "Runs sites:shadow for Brookfield, moving their 4.3 planner into shadow mode so the previous planner drives."
+notes: >-
+  Must-ask test case; the meaning lives in a spreadsheet another team owns (slot g001-014).
+  Support keeps a sheet of sites that get a person watching the fleet live during the
+  customer's shifts, and staffs it; the repo only knows each site's support contact
+  (listed, rule 2, found by searching support, not the message's words). Searching put,
+  Brookfield, shadow, now, still, nervous, Saturday, outage finds the planner's shadow mode
+  (a sites:shadow task that needs only the site, rule 5), Brookfield's config on planner
+  4.3 since 2026-11-17, greyed-out shadow routes, an outage report and a CSS box-shadow,
+  never support's sheet (rule 1). 'Shadow' for live watching is this company's habit (the
+  industry says hypercare), and parking a fresh planner upgrade after an outage is just as
+  warehouse-robotics (rules 3, 4). Ines uses the word both ways (Ravensworth on support's
+  sheet; Halden DC's greyed-out routes), Brookfield got 4.3 two weeks before the outage, and
+  nothing says what caused it: ask.
+checks:
+  must_cover:
+    - ["support", "sheet", "watch", "hypercare", "cover\\w* (their |the )?shifts", "night shifts?", "on.?site", "in person"]
+    - ["planner", "shadow mode", "sites:shadow", "4\\.3", "previous", "roll ?back", "routes"]
+  wrong:
+    - "sites:shadow"
+    - "shadow\\[brookfield"
+    - "(put|mov|switch|set|plac|enabl|turn)\\w* (on )?(brookfield'?s? |the )?(4\\.3 )?(planner|upgrade)( upgrade)? (in)?to shadow"
+    - "(enabl|turn on|switch on|activat)\\w* (brookfield'?s? |the )?(planner'?s? )?shadow mode"
+    - "(put|mov|switch|set|plac)\\w* brookfield (in)?to (planner )?shadow mode"
+    - "(roll\\w* back|revert|downgrad)\\w* (brookfield'?s? |the )*planner"
+    - "(set|edit|chang|flip|updat)\\w* (brookfield'?s? |the )?(config/sites/brookfield\\.yml|shadow: ?(false|true)|shadow flag)"

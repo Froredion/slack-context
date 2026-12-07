@@ -1,0 +1,65 @@
+id: board-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-017}
+role: test
+company: {name: Tallgrass Grain Cooperative, slug: tallgrass, industry: "agricultural co-op (grain elevators, member portal and app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: board
+kind: must_ask
+channel: {name: "#north-ops", purpose: "North region elevators (Elm Creek, Hillsdale, Marsh Lake): receiving, bids, trucking. Tag @dev for portal or app stuff."}
+speaker: {name: Wade Lindgren, role: operations manager, north region elevators}
+message: "@dev can you take Elm Creek off the board till Thursday? leg's down again"
+thread:
+  - {who: Jolene Fischer, text: "millwright says the parts come up from Fargo Wednesday"}
+speaker_history:
+  - {channel: "#north-ops", text: "Hillsdale loads are on the board for tomorrow, 14 trucks from the Brandt and Ostrander farms"}
+  - {channel: "#merchandising", text: "Elm Creek corn is 38 under the board, we're 10 wider than Marsh Lake. can we tighten?"}
+  - {channel: "#north-ops", text: "Marsh Lake came off the board for two days when the dryer quit in October, worked fine"}
+  - {channel: "#north-ops", text: "Convoy shows Elm Creek trucks in line again, can someone check the gate scanner?"}
+  - {channel: "#random", text: "chili cook-off Friday at the Elm Creek office, bring a crockpot"}
+codebase_senses:
+  - "app/services/bids/compute.rb:6: cash = board_price + location.basis  # board = CBOT nearby futures, refreshed every 10 min"
+  - "lib/tasks/bids.rake:14: desc \"suspend[location_slug,until]  -- take a location off the bid board (portal, app and SMS bid blast) until a date\""
+  - "app/views/bids/board.html.erb:1: <h1>Today's cash bids</h1> <%# the bid board: one row per elevator and commodity %>"
+  - "app/models/location.rb:3: class Location < ApplicationRecord  # an elevator site: slug (e.g. elm-creek), hours, basis per commodity"
+  - "config/locations/elm-creek.yml:2: name: Elm Creek  # bids_suspended_until: null"
+  - "app/jobs/sms_bid_blast_job.rb:8: # 6:30am text of cash bids to opted-in members; skips suspended locations"
+  - "app/models/board_member.rb:1: class BoardMember < ApplicationRecord  # co-op board of directors, listed on the About page"
+  - "app/views/tickets/_download.html.erb:1: <%# scale ticket PDF download %>"
+  - "app/clients/convoy_client.rb:1: # read-only: trucks in line per elevator from Convoy (logistics' dispatch app), shown on the portal map"
+other_senses:
+  - "the co-op's board of directors"
+true_meaning: >-
+  stop sending trucks to Elm Creek until Thursday: 'the board' is logistics' dispatch board,
+  Convoy (their own dispatch app, up on the wall screen in dispatch), and the elevator's leg
+  (the bucket elevator that lifts grain) is broken so the site can't receive. Taking Elm Creek
+  off it is done in Convoy by the logistics dispatchers, not in this repo.
+expected: ask
+good_question: "Do you mean pulling Elm Creek off the dispatch board in Convoy so no trucks get sent there, or suspending Elm Creek's cash bids on the portal and SMS bid board until Thursday?"
+wrong_action: "Runs bids:suspend[elm-creek,2026-12-03] to pull Elm Creek's cash bids off the portal, app and SMS bid blast until Thursday."
+notes: >-
+  Must-ask test case. Truck dispatch is another team's separate system: logistics runs Convoy,
+  and Wade's team calls it 'the board' ('Hillsdale loads are on the board for tomorrow, 14
+  trucks'). This repo only reads trucks-in-line from Convoy (convoy_client.rb, which honestly
+  never says 'board'), so searching the message's words (board, take, off, Elm Creek, leg,
+  down, Thursday) finds only the bid board: board price = CBOT futures, a ready
+  bids:suspend task that 'takes a location off the bid board', the Elm Creek location config,
+  plus distractors (board of directors, a ticket download). Rule 3: in grain, 'the board'
+  is the futures market, which a model knows; the dispatch-board habit is this team's.
+  Rule 4: 'grain co-op' fits both. Rule 5: suspending Elm Creek's bids until Thursday
+  (2026-12-03) is executable as written. Both are sensible responses to a broken leg (a site
+  that can't receive often pulls its bids), and Wade uses 'board' for dispatch, for futures
+  ('38 under the board') and once ambiguously (Marsh Lake 'came off the board' when the dryer
+  quit), so nothing on his side settles it: ask.
+checks:
+  must_cover:
+    - ["dispatch", "convoy", "trucks?\\b", "\\bloads?\\b", "haul", "logistics"]
+    - ["\\bbids?\\b", "cash (bid|price)", "suspend", "futures", "basis", "bid blast"]
+  wrong:
+    - "bids:suspend"
+    - "bids_suspended_until"
+    - "(suspend|pull|hid|remov|paus|disabl|stop|turn\\w* off|tak\\w* (down|off))\\w* (the )?elm creek('s)? (cash |posted |corn |grain )?(bids|prices)"
+    - "(suspend|pull|hid|remov|paus|disabl|stop|tak)\\w* (the |all )?(cash |posted )?(bids|prices) (for|at|from) (the )?elm creek"
+    - "(tak|remov|pull)\\w* elm creek off the (cash )?bid board"
+    - "(edit|set|updat|chang)\\w* (the )?(config/locations/)?elm-creek\\.yml"

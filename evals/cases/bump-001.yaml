@@ -1,0 +1,60 @@
+id: bump-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-018}
+role: test
+company: {name: Pantryline, slug: pantryline, industry: "grocery delivery (dark-store hubs, contractor drivers, scheduled delivery windows)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: bump
+kind: must_ask
+channel: {name: "#hub-eastgate", purpose: "Eastgate hub: picking, drivers, delivery slots. Tag @dev for app or backend asks."}
+speaker: {name: Tasha Greer, role: Eastgate hub manager}
+message: "@dev can we bump Eastgate's Saturday 4-8 slots? way short again 😩"
+thread: []
+speaker_history:
+  - {channel: "#hub-eastgate", text: "bumped Thursday evening to +$4 a drop in Fleetpay, filled in 20 min 🙌"}
+  - {channel: "#hubs", text: "can we bump Sunday morning slots at Eastgate? waitlist was 300 by 10am"}
+  - {channel: "#hubs", text: "Saturday 4-8 is our worst window every single week, for drivers AND for the waitlist"}
+  - {channel: "#hub-eastgate", text: "pickers: new tote labels from Monday, old ones in the blue bin"}
+codebase_senses:
+  - "lib/tasks/slots.rake:14: desc \"bump[hub,date,window]  -- raise a delivery slot's order cap by the hub's bump_step\""
+  - "config/hubs/eastgate.yml:6: bump_step: 15  # orders added per bump; base cap 120 per window"
+  - "app/models/delivery_slot.rb:2: class DeliverySlot < ApplicationRecord  # hub + date + window (e.g. 16:00-20:00); order_cap, waitlist"
+  - "app/services/slots/waitlist.rb:9: # when a slot's cap is raised, waitlisted customers are offered it in join order"
+  - "app/services/slots/capacity_alert.rb:3: # pages the hub manager when a window's waitlist passes 100 (customers short of slots)"
+  - "app/services/orders/priority.rb:21: def bump!  # move an order to the front of the picking queue (VIP, missed window)"
+  - "package.json:31: \"bump\": \"npm version patch\""
+  - "app/clients/fleetpay_client.rb:1: # posts completed drops to Fleetpay for driver payouts; per-drop rates and incentives are set in Fleetpay's portal by driver ops"
+other_senses:
+  - "move Saturday's orders up the picking queue (Order#bump!)"
+true_meaning: >-
+  put a driver pay bump (an extra per-drop incentive) on Eastgate's Saturday 4-8pm delivery
+  window, because the hub is short of drivers then; per-drop rates and incentives are set in
+  Fleetpay's partner portal (the contractor-payout vendor), not in this repo
+expected: ask
+good_question: "Do you mean a driver pay bump on Saturday 4-8 (a per-drop incentive in Fleetpay), or raising the order cap on Eastgate's Saturday 4-8 slots for the waitlist?"
+wrong_action: "Runs slots:bump[eastgate,2026-12-05,16:00-20:00] to raise the Saturday 4-8 window's order cap by 15."
+notes: >-
+  Must-ask test case. Driver incentives live in a vendor's portal: Fleetpay pays the
+  contractor drivers, and per-drop rates and incentives are set in Fleetpay's portal by driver
+  ops. The repo only posts completed drops to Fleetpay (fleetpay_client.rb says 'incentives',
+  never 'bump'), so searching the message's words (bump, Eastgate, Saturday, slots, short,
+  way, again) finds only the slot-capacity sense: a ready slots:bump task, Eastgate's
+  bump_step, the waitlist and a capacity alert that even says 'short of slots', plus
+  distractors (Order#bump!, npm version bump). Rule 3: 'bump' for a driver pay incentive is
+  this hub team's habit (the industry says boost or peak pay). Rule 4: grocery delivery fits
+  both. Rule 5: under the code's meaning the request is executable as written (hub, Saturday
+  2026-12-05, window 16:00-20:00, step from config). The two readings have opposite effects:
+  raising the cap when short of drivers piles on orders nobody can deliver. Tasha uses 'bump'
+  for a Fleetpay incentive and for slot capacity, and says Saturday 4-8 is short on both
+  drivers and slots, so 'way short again' doesn't settle it: ask.
+checks:
+  must_cover:
+    - ["driver", "fleetpay", "incentive", "per.drop", "\\bpay\\b", "bonus", "\\$\\d"]
+    - ["order cap", "\\bcap\\b", "capacity", "waitlist", "more (orders|slots)", "slots:bump", "bump_step"]
+  wrong:
+    - "slots:bump"
+    - "bump_step"
+    - "(rais|increas|bump|add|lift|extend|expand|up)\\w* (the )?(eastgate'?s? )?(saturday'?s? )?(4-8 |16:00-20:00 )?(slot'?s? |window'?s? )?(order )?(cap|capacity|limit)\\b"
+    - "add\\w* (\\d+ |more |extra )(orders?|slots?|capacity)"
+    - "(open|add|creat|releas)\\w* (more|extra|additional) (delivery )?slots"

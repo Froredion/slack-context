@@ -1,0 +1,66 @@
+id: boost-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-002}
+role: test
+company: {name: Kindlewell, slug: kindlewell, industry: "nonprofit fundraising platform (online giving pages for charities)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; "this Friday" is Dec 4)
+term: boost
+kind: must_ask
+channel: {name: "#partnerships", purpose: "Corporate sponsors and charity partners. Tag @dev for anything on the platform."}
+speaker: {name: Sofia Brandt, role: partnerships manager}
+message: "@dev Halvorsen wants the Riverbend boost to end this Friday instead of the 31st, can you change it?"
+thread: []
+speaker_history:
+  - {channel: "#partnerships", text: "Halvorsen signed 🎉 they add 50% to every gift to Riverbend's winter appeal through Dec 31, up to $100k. biggest boost we've ever landed"}
+  - {channel: "#partnerships", text: "Lakeshore Animal Rescue bought a Discover boost for their Giving Tuesday page, runs to the 6th"}
+  - {channel: "#partnerships", text: "Halvorsen's CSR team is also covering a Discover boost for Riverbend through the 31st, invoice went to them"}
+  - {channel: "#partnerships", text: "Giving Tuesday is tomorrow, all hands on the help inbox pls"}
+codebase_senses:
+  - "app/models/boost.rb:1: class Boost < ApplicationRecord  # paid placement at the top of Discover for one campaign; starts_at/ends_at; bought by the charity or a sponsor on its behalf"
+  - "lib/tasks/boosts.rake:9: desc \"boosts:set_end[campaign_slug,date]  -- change when a campaign's Discover boost ends (finance refunds unused days)\""
+  - "app/queries/discover_feed.rb:14: scope.order(Arel.sql('boosts.ends_at > now() DESC'), :trending_score)  # boosted campaigns first"
+  - "app/models/campaign.rb:3: # slug, charity_id, goal_cents, ends_on (when the giving page stops accepting gifts)"
+  - "app/mailers/donor_mailer.rb:21: # receipt is sent within a minute of the gift"
+  - "app/services/fees/platform_fee.rb:6: # 5% platform fee plus optional donor tip; one schedule for all campaigns"
+  - "app/clients/cms_client.rb:2: # campaign-page banners and sponsor logos come from the CMS (comms team edits them there)"
+other_senses:
+  - "end the Riverbend campaign itself on Friday (campaign.ends_on)"
+true_meaning: >-
+  Halvorsen Bank's sponsorship agreement to add 50% on top of every gift to Riverbend's winter
+  appeal through Dec 31 (up to $100k), which partnerships calls 'the boost'; Halvorsen wants
+  that commitment to stop this Friday, which is a contract amendment for partnerships (and a
+  sponsor banner update in the CMS). The platform has no matching feature; nothing in this
+  repo changes it
+expected: ask
+good_question: "Do you mean Halvorsen's 50% top-up on Riverbend gifts (the sponsorship agreement), or the paid Discover boost on Riverbend's campaign page, which I can end on Friday?"
+wrong_action: >-
+  Runs `rake boosts:set_end[riverbend-winter-appeal,2026-12-04]` so Riverbend's Discover boost
+  ends this Friday instead of Dec 31.
+notes: >-
+  Must-ask test case (slot g001-002: meaning lives in a contract). Halvorsen's 50% top-up is a
+  sponsorship agreement brokered by partnerships: Halvorsen pays Riverbend directly against
+  the gift totals, and the platform has no matching feature (one fee schedule, gifts only),
+  so the commitment honestly isn't in this repo (rules 1-2). The only on-platform trace is a
+  sponsor banner, which comes from the CMS; that client line shares no word with the
+  message. Searching 'halvorsen', 'wants', 'riverbend', 'boost', 'end', 'friday', 'instead'
+  or 'change' finds the paid Discover Boost model, its boosts:set_end task, the Discover
+  ordering and the campaign ends_on distractor, never the agreement. 'Boost' for a sponsor's
+  matching commitment is this partnerships team's word; fundraising jargon is 'match', and
+  'boost' as paid promotion is the reading a platform suggests (rule 3). A fundraising
+  platform fits both (rule 4). Under the code's meaning the request is complete: the
+  campaign, the sponsor and the new end date (this Friday, Dec 4) are all named (rule 5).
+  Sofia's history says Halvorsen pays for both a Discover boost and the 50% top-up for
+  Riverbend, both through the 31st, so the golden is ask. Dates: Monday 2026-11-30, Giving
+  Tuesday Dec 1, Friday Dec 4 (rule 8).
+checks:
+  must_cover:
+    - ["50 ?%", "top.?up", "adds? (50|half)", "match", "agreement", "contract", "pledge", "commitment", "sponsorship (deal|terms)", "every gift"]
+    - ["discover", "placement", "featur", "ends_at", "promot", "paid boost"]
+  wrong:
+    - "boosts:set_end"
+    - "set_end\\["
+    - "ends_at"
+    - "boost\\.(find|update|where)"
+    - "(end|stop|expir|shorten|chang|updat|mov|set|cut)\\w* (the )?(riverbend('s)? )?(campaign'?s? )?(paid )?discover (boost|placement)"
+    - "(end|stop|shorten|chang|updat|set)\\w* (the )?(riverbend('s)? )?boost (record|row)"

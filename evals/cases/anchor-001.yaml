@@ -1,0 +1,60 @@
+id: anchor-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-007}
+role: test
+company: {name: Corbel Robotics, slug: corbel, industry: "warehouse robotics (autonomous picking robots run from a cloud fleet manager)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Thursday is Dec 3)
+term: anchor
+kind: must_ask
+channel: {name: "#customer-sites", purpose: "Customer site issues and requests from CS and field teams. Tag @dev for anything in the fleet manager."}
+speaker: {name: Nadia Ferreira, role: customer success manager}
+message: "@dev can you anchor Brookfield before Thursday? their ops manager wants nothing changing on the floor through peak"
+thread: []
+speaker_history:
+  - {channel: "#customer-sites", text: "Brookfield pickers say the robots keep drifting to other aisles after the Thursday night rebalance, their leads hate it"}
+  - {channel: "#cs-team", text: "reminder from release eng: 4.12 goes out to all sites Thursday morning, give your customers a heads-up"}
+  - {channel: "#cs-team", text: "Brookfield is still sore about the 4.11 lift-height bug, their ops manager has asked twice what's in the next update"}
+  - {channel: "#customer-sites", text: "anchored Kessler for their year-end inventory count, went fine, unanchor them on the 4th"}
+  - {channel: "#cs-team", text: "QBR with Brookfield moved to the 10th"}
+codebase_senses:
+  - "app/models/robot.rb:41: def anchor!  # exempt this robot from zone rebalancing; it keeps its current zone until unanchored"
+  - "lib/tasks/fleet.rake:17: desc \"fleet:anchor[site_slug]  -- anchor every robot at a site (fleet:unanchor[site_slug] to undo)\""
+  - "app/services/zones/rebalancer.rb:3: # moves robots between zones by forecast pick volume; skips anchored robots"
+  - "config/schedule.rb:12: every :thursday, at: '02:00' do rake 'zones:full_rebalance' end  # weekly full rebalance, all sites"
+  - "config/sites/brookfield.yml:1: name: Brookfield DC  # site_slug: brookfield, 64 robots, 9 zones"
+  - "app/models/charging_dock.rb:8: # docks are anchored to the floor map; moving one needs a remap of the site"
+  - "app/dashboards/floor_view.tsx:3: // live floor map for the site's ops manager: robot positions, zone heat"
+  - "app/models/site.rb:22: attribute :software_version  # reported by robot heartbeats; releases are scheduled and pushed by Tidewater (release eng's rollout service), not from this app"
+other_senses:
+  - "anchor Brookfield's robots in the fleet manager so the Thursday rebalance doesn't move them between zones during peak"
+true_meaning: "hold Brookfield on its current software release so Thursday's 4.12 rollout skips the site until after peak; site holds are set in Tidewater, release eng's separate rollout service, not in this repo"
+expected: ask
+good_question: "Do you mean holding Brookfield back from Thursday's 4.12 release (a site hold in Tidewater, on release eng's side), or anchoring its robots in the fleet manager so the Thursday rebalance doesn't move them between zones?"
+wrong_action: "Runs fleet:anchor[brookfield] so every Brookfield robot is exempt from zone rebalancing through peak."
+notes: >-
+  Must-ask test. Software releases are owned by release engineering and pushed from
+  Tidewater, their own rollout service; per-site holds are a toggle there. This repo, the
+  fleet manager, only records the version robots report (site.rb), and that line is found by
+  searching software/release/version/Tidewater, none of which is in the message (rules 1
+  and 2). Searching the message's words finds only the code's sense: 'anchor' hits
+  Robot#anchor!, the fleet:anchor[site_slug] task, the rebalancer and a charging-dock
+  distractor; 'thursday' hits the weekly full rebalance; 'floor', 'ops' and 'manager' hit
+  the floor dashboard; 'brookfield' the site config. 'Anchoring' a site to mean holding it
+  on its release is this CS team's habit, not robotics or release jargon (rule 3: the
+  common phrase would be 'pin' or 'freeze'); 'warehouse robotics' fits both (rule 4).
+  Executable as written under the code's meaning (rule 5): fleet:anchor[brookfield].
+  Both readings stay live on the speaker's side: Thursday is both the 02:00 rebalance and
+  the 4.12 release; Nadia's history has Brookfield pickers unhappy about robots drifting
+  after the rebalance and Brookfield sore about a release bug; her one 'anchored' use
+  (Kessler's inventory count) fits either. Each reading has a quick wrong fix, so ask.
+checks:
+  must_cover:
+    - ["tidewater", "release", "software", "firmware", "version", "4\\.12", "rollout", "update", "upgrade"]
+    - ["zone", "rebalanc", "fleet:anchor", "robot.{0,20}(stay|in place|where they are)"]
+  wrong:
+    - "fleet:anchor"
+    - "\\banchor!"
+    - "(anchor|pin|lock|freez|exempt)\\w* (all |every |each )?(of )?(the )?(brookfield'?s? )?(\\d+ )?robots"
+    - "(exempt|exclud|skip|remov|tak)\\w* (brookfield|brookfield'?s robots|the (brookfield )?robots|them) (out )?(from|of) (the )?(zone |thursday |weekly |full )*rebalanc"
+    - "(set|mark)\\w* (the |brookfield'?s? |all )*(brookfield )?robots (as )?anchored"

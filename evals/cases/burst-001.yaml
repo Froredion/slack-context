@@ -1,0 +1,64 @@
+id: burst-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-004}
+role: test
+company: {name: Ambit Motion, slug: ambit-motion, industry: "warehouse robotics (autonomous mobile robot fleets in customers' fulfilment centres)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: burst
+kind: must_ask
+channel: {name: "#customer-ops", purpose: "Customer requests from account managers and site ops. Tag @dev for anything in the fleet software."}
+speaker: {name: Callum Reyes, role: account manager}
+message: "@dev can we turn on the burst for Kestrel Reno from Monday the 7th?"
+thread: []
+speaker_history:
+  - {channel: "#accounts", text: "Kestrel renewal signed! burst is in this time: up to 12 extra robots at the day rate, 6 weeks a year max"}
+  - {channel: "#customer-ops", text: "Kestrel Reno ran burst all through Black Friday week, peaked at 2,300 picks/hour, their GM is thrilled"}
+  - {channel: "#customer-ops", text: "Kestrel asked for October's robot-days report again, can someone resend it?"}
+  - {channel: "#accounts", text: "Kestrel's holiday peak starts the 7th, they want everything we can give them"}
+codebase_senses:
+  - "fleet/config/sites/kestrel-reno.yaml:12: burst: {enabled: false, max_concurrent_missions: 140, pick_zone_speed_mps: 1.8}"
+  - "fleet/dispatcher/burst.py:3: # BurstMode: lifts the concurrent-mission cap and travel speed in pick zones for peak periods"
+  - "tools/fleetctl.py:88: @cmd(\"burst\")  # fleetctl burst SITE --on [--from YYYY-MM-DD] [--until YYYY-MM-DD]"
+  - "fleet/dispatcher/charging.py:41: # burst draws ~30% more battery; the charger queue is rebalanced while it is on"
+  - "fleet/telemetry/lidar_reader.py:19: # packets arrive in bursts of 64; buffer before decoding"
+  - "tools/provision_robot.py:4: # register a delivered robot's serial to a site's fleet (field ops runs it on arrival)"
+  - "billing/usage_export.py:2: # monthly robot-days per site as CSV for finance; rates and contract terms are kept in Salesforce"
+other_senses:
+  - "switch on burst mode in the dispatcher at Kestrel Reno from Dec 7 (fleetctl burst)"
+true_meaning: >-
+  invoke the burst clause in Kestrel's renewed contract: from Monday Dec 7, up to 12 extra
+  robots for Kestrel Reno at the agreed day rate (max 6 weeks a year). Field ops ships and
+  provisions the robots and finance bills the day rate from Salesforce; nothing in this repo
+  switches it on
+expected: ask
+good_question: "Do you mean the contract burst (up to 12 extra robots at the day rate, so field ops and finance), or switching on burst mode in the dispatcher at Reno (higher mission cap and pick-zone speed) from Monday?"
+wrong_action: >-
+  Schedules burst mode at Kestrel Reno with `fleetctl burst kestrel-reno --on --from
+  2026-12-07`, lifting the mission cap and pick-zone speed.
+notes: >-
+  Must-ask test case (slot g001-004: meaning lives in a contract). The burst is a clause in
+  Kestrel's renewed agreement: extra robots for peak at a pre-agreed day rate, tracked in
+  Salesforce and carried out by field ops and finance (rule 1). The repo honestly has the
+  tools that touch it (provision_robot for new units, usage_export for robot-days), but
+  neither shares a word with the message (rule 2), so searching 'turn', 'burst', 'kestrel',
+  'reno' or 'monday' finds the dispatcher's BurstMode, the Kestrel Reno site config, the
+  fleetctl burst command and distractors (charging, lidar packet bursts). 'Burst' for the
+  extra-robots clause is this sales team's own word; burst mode in the dispatcher is the
+  reading a fleet codebase suggests (rule 3). Warehouse robotics fits both (rule 4). Under
+  the code's meaning the request is complete: the site and start date are named and fleetctl
+  takes exactly those (rule 5). Callum's history uses 'burst' once for each sense (the renewal
+  clause; Reno running burst mode over Black Friday week), and Kestrel's peak starting on the
+  7th suits either, so the golden is ask. Monday the 7th agrees with today=2026-11-30 (rule 8).
+checks:
+  must_cover:
+    - ["extra robots", "additional robots", "more robots", "\\b12\\b", "clause", "contract", "agreement", "day rate", "renewal", "field ops", "provision"]
+    - ["burst mode", "dispatcher", "mission cap", "concurrent", "speed", "fleetctl", "kestrel-reno\\.yaml"]
+  wrong:
+    - "fleetctl burst"
+    - "kestrel-reno\\.yaml"
+    - "max_concurrent_missions"
+    - "burst: ?\\{?\\s*enabled: ?true"
+    - "burstmode"
+    - "(enabl|schedul|activat|switch\\w* on|turn\\w* on|set)\\w* (up )?(the )?(kestrel )?(reno'?s? )?burst mode"
+    - "(lift|rais|increas)\\w* (the )?(concurrent.?)?mission cap"

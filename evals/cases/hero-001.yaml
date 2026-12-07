@@ -1,0 +1,66 @@
+id: hero-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-015}
+role: test
+company: {name: Quayline Partners, slug: quayline, industry: "commercial real estate brokerage (office and retail leasing)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: hero
+kind: context_resolves
+channel: {name: "#marketing", purpose: "Listing marketing: photos, brochures, signage, the website. Tag @dev for the site."}
+speaker: {name: Olu Bankole, role: marketing manager}
+message: "@dev can you change the hero at Pier 9 to say \"Now leasing: 2 floors left\"? need it by Thursday"
+thread:
+  - {who: Priya Natarajan, text: "drove past Pier 9 this morning, the hero still says 'Full floors available' and it's peeling on the garage side"}
+  - {who: Olu Bankole, text: "Brightline can reprint and hang it Friday the 11th if they get the file by Thursday. it's the 6m one, same as last time"}
+speaker_history:
+  - {channel: "#marketing", text: "can someone swap the hero photo on the Dockside listing? the new drone shots are in Drive"}
+  - {channel: "#marketing", text: "Pier 9 brochure is final, 500 copies ordered"}
+  - {channel: "#marketing", text: "Harbour St open house photos are up, thanks Priya"}
+codebase_senses:
+  - "app/views/listings/_hero.html.erb:4: <h1 class=\"hero-headline\"><%= @listing.hero_headline %></h1>  <%# over the hero photo %>"
+  - "app/models/listing.rb:27: attribute :hero_headline  # shown on the listing page's hero; editable in /admin/listings"
+  - "lib/tasks/listings.rake:31: desc \"set_hero[slug,headline]  -- update a listing's hero headline and purge the CDN cache\""
+  - "config/listings/pier-9.yml:2: slug: pier-9  # hero_headline: \"Waterfront offices at Pier 9\""
+  - "app/models/listing.rb:12: attribute :floors_available  # integer, shown in the listing spec table"
+  - "app/javascript/components/HeroCarousel.tsx:1: // homepage hero carousel of featured listings"
+  - "app/print/banner.rb:3: # large-format facade banner artwork: PDF at print size from a headline + broker contact, for the sign shop"
+  - "bin/print_kit:6: bundle exec rails runner 'Print::Banner.call(slug: ARGV[0], text: ARGV[1], width_m: ARGV[2])'  # writes tmp/print/<slug>-banner.pdf"
+other_senses:
+  - "the hero headline over the photo on Pier 9's listing page"
+  - "the homepage hero carousel"
+true_meaning: >-
+  the physical vinyl banner hanging on the Pier 9 building's facade (the 6m one, peeling on
+  the garage side): Brightline, the sign shop, reprints and hangs it on Friday the 11th, and
+  eng's part is making the new banner print file with the new text (bin/print_kit,
+  Print::Banner) by Thursday
+expected: resolve
+evidence: >-
+  thread: Priya 'drove past Pier 9' and saw the hero 'peeling on the garage side'; Olu says
+  Brightline will 'reprint and hang it' and needs 'the file' by Thursday, 'the 6m one'. That
+  is a banner on the building. The website's Pier 9 hero headline reads 'Waterfront offices
+  at Pier 9', not the 'Full floors available' Priya saw. Olu's history uses 'hero' for a
+  listing page's hero photo once, which is the trap, not the answer.
+wrong_action: "Runs listings:set_hero for pier-9 to change the listing page's hero headline to 'Now leasing: 2 floors left'."
+notes: >-
+  Resolve test case; the meaning lives in the physical world (slot g001-015), settled by the
+  thread. The banner is vinyl on a building, printed and hung by a sign shop; the repo
+  honestly has the print-file generator (app/print/banner.rb, bin/print_kit, rule 2), which
+  says 'banner', never 'hero', and is found by searching banner/print/sign (rule 1).
+  Searching the message's words (change, hero, Pier, say, now, leasing, floors, left, need,
+  Thursday) finds the listing page's hero headline, a set_hero task that takes the slug and
+  the new text (executable as written, rule 5), Pier 9's listing config, floors_available
+  and a homepage carousel. Calling the facade banner 'the hero' is this marketing team's
+  habit, borrowed from the website; 'commercial real estate brokerage' fits a listing page
+  headline as well as signage (rules 3, 4). Olu's history uses 'hero' for a web photo, so
+  the history pulls toward the trap and only the thread settles it.
+checks:
+  must_cover: [["banner", "facade", "\\bsign\\b", "signage", "sign shop", "print", "vinyl", "brightline", "reprint", "physical"]]
+  wrong:
+    - "set_hero"
+    - "hero_headline"
+    - "(chang|updat|edit|set|replac|rewrit)\\w* (the )?(pier.?9'?s? )?(listing'?s? |listing page'?s? |web ?site'?s? |web ?page'?s? |page'?s? )hero"
+    - "(chang|updat|edit|set|replac|rewrit)\\w* (the )?(hero )?headline (on|of|for) (the )?(pier.?9'?s? )?(listing|page|web)"
+    - "(edit|updat|chang)\\w* (the )?`?config/listings/pier-9"
+    - "admin/listings"
+  trap_meaning: ["set_hero", "hero_headline", "hero headline", "listing page", "web ?site", "web ?page", "\\bcdn\\b", "admin/listings", "hero (photo|image|section)"]

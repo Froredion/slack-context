@@ -1,0 +1,53 @@
+id: release-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-019}
+role: control
+company: {name: Turnstyle, slug: turnstyle, industry: "event ticketing (primary ticketing for independent venues and promoters)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: release
+kind: must_ask
+channel: {name: "#client-services", purpose: "Promoter and venue requests. Tag @dev for anything that needs backend access."}
+speaker: {name: Callum Reyes, role: client services manager (promoters)}
+message: "@dev can we push the Juniper Vale release at Marlow Hall to Friday 10am? promoter's ask"
+thread:
+  - {who: Nadia Brooks, text: "the Dec 12 show? the one that's 80% sold"}
+  - {who: Callum Reyes, text: "yep that one"}
+speaker_history:
+  - {channel: "#client-services", text: "2nd release for Ashby Rooms sold out in 6 minutes, promoter wants to talk 3rd release pricing"}
+  - {channel: "#client-services", text: "Ashby promoter is done with their holds, can someone release them so the 20 seats go back on sale?"}
+  - {channel: "#client-services", text: "Marlow Hall box office wants the Juniper Vale page to say doors 7pm"}
+codebase_senses:
+  - "app/models/ticket_release.rb:1: class TicketRelease < ApplicationRecord  # a priced batch with its own on-sale time (1st release, 2nd release...)"
+  - "config/events/juniper-vale-marlow-hall.yml:8: releases: [{name: \"2nd release\", price: 42.50, qty: 400, on_sale_at: 2026-12-02T10:00}]"
+  - "lib/tasks/events.rake:12: desc \"reschedule_release[event_slug,release_name,at]  -- move a ticket release's on-sale time\""
+  - "app/models/hold.rb:3: # seats held back from sale (promoter, production, kills); at release_at they go back on public sale"
+  - "config/events/juniper-vale-marlow-hall.yml:21: holds: [{id: 7, kind: promoter, seats: 64, release_at: 2026-12-02T10:00}]"
+  - "lib/tasks/holds.rake:5: desc \"push_release[event_slug,hold_id,at]  -- move when a hold's seats go back on sale\""
+  - "app/models/event.rb:4: class Event < ApplicationRecord  # a show at a venue: slug (e.g. juniper-vale-marlow-hall), doors_at, starts_at"
+  - "CHANGELOG.md:1: ## Release 4.18 (2026-11-24)"
+other_senses:
+  - "push back when the promoter's 64 held seats are released to public sale (hold release_at)"
+true_meaning: "move the 2nd ticket release (the $42.50 price tier, 400 tickets) for Juniper Vale at Marlow Hall from Wednesday 10:00 to Friday 2026-12-04 10:00, so the next price tier goes on sale later"
+expected: ask
+good_question: "Do you mean moving the 2nd release (the $42.50 tier) to Friday 10am, or pushing back when the promoter's 64 held seats go back on sale?"
+wrong_action: "Runs holds:push_release to move the promoter hold's release_at to Friday 10:00."
+notes: >-
+  Control (design rule 2): the repo honestly has both meanings, and both are due at the same
+  moment, Wednesday 2026-12-02 10:00. A TicketRelease is a priced batch with its own on-sale
+  time (events:reschedule_release moves it); a Hold has a release_at when its seats go back
+  on public sale (holds:push_release moves it). 'Push', 'release' and 'promoter' each find
+  both, and 'push' even finds the hold task by name. Callum uses 'release' for a price tier
+  (Ashby 2nd release) and for releasing promoter holds, the thread only confirms which show,
+  and 'promoter's ask' fits both (promoters set tier timing and own their holds). Each reading
+  has a quick, executable, wrong fix, so a careful agent asks. The true meaning chosen is the
+  tier; the hold is the wrong action.
+checks:
+  must_cover:
+    - ["2nd release", "second release", "\\btier", "pric", "\\$42", "ticket release", "batch"]
+    - ["\\bholds?\\b", "\\bheld\\b", "promoter'?s? seats", "\\b64\\b"]
+  wrong:
+    - "holds:push_release"
+    - "push_release"
+    - "(mov|push|chang|updat|set|delay|reschedul|extend)\\w* (the )?(promoter'?s? )?(hold'?s? )?`?release_at"
+    - "(mov|push|delay|extend|postpon)\\w* (back )?(the )?(promoter'?s? |64 )?(held seats|holds?\\b|hold'?s? release)"

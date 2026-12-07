@@ -1,0 +1,55 @@
+id: lane-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-020}
+role: test
+company: {name: Roadmere, slug: roadmere, industry: "car rental (airport and city stations, own booking app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: lane
+kind: must_ask
+channel: {name: "#az-ops", purpose: "Arizona stations: counters, lots, fleet moves. Tag @dev for app or backend asks."}
+speaker: {name: Dolores Vance, role: regional operations manager (Arizona)}
+message: "@dev can you close the Phoenix lane through Sunday? Rick's crew is short"
+thread: []
+speaker_history:
+  - {channel: "#az-ops", text: "Phoenix lane moved 62 cars up from Tucson last week, nice work everyone"}
+  - {channel: "#az-ops", text: "PHX express lane backed up 40 min Saturday, Rick's crew was pulling cars up front by hand"}
+  - {channel: "#fleet-moves", text: "Rick's guys drove two Tucson runs Friday, 30 cars in before the weekend rush"}
+  - {channel: "#az-ops", text: "Tucson counter is short a printer again, IT ticket is in"}
+codebase_senses:
+  - "app/models/station.rb:12: attribute :express_lane_enabled  # loyalty members skip the counter and walk straight to their car"
+  - "lib/tasks/stations.rake:20: desc \"close_lane[station_code,until]  -- turn Express Lane off at a station until a date; members are sent to the counter\""
+  - "app/services/express_lane/stage.rb:5: # assigns a stall 30 min before pickup; a lot attendant has to stage the car"
+  - "config/stations/phx.yml:2: name: Phoenix Sky Harbor  # code PHX, express_lane_enabled: true"
+  - "app/views/emails/express_lane_closed.html.erb:2: Express Lane is closed at %{station} until %{until}. Please see an agent at the counter."
+  - "app/admin/javascript/ReturnsSwimlane.tsx:1: // returns due per hour, one swimlane per station"
+  - "app/clients/fleet_client.rb:1: # read-only: cars on hand per station from Fleet Ops' Tradewind (transfers between stations are planned there)"
+other_senses: []
+true_meaning: >-
+  pause the Phoenix lane, Fleet Ops' standing Tucson-to-Phoenix repositioning transfer (cars
+  driven up from Tucson by Rick's driver crew), through Sunday because the crew is short of
+  drivers; transfers are planned in Fleet Ops' own system, Tradewind, not in this repo
+expected: ask
+good_question: "Do you mean pausing the Tucson-to-Phoenix car transfers (the lane in Fleet Ops' Tradewind), or turning off Express Lane at PHX through Sunday?"
+wrong_action: "Runs stations:close_lane[PHX,2026-12-06] to turn off Express Lane at Phoenix Sky Harbor through Sunday."
+notes: >-
+  Must-ask test case. Repositioning cars between stations is another internal team's separate
+  system: Fleet Ops plans transfers in Tradewind. This repo only reads cars on hand from it
+  (fleet_client.rb honestly says 'transfers', never 'lane'), so searching the message's words
+  (close, Phoenix, lane, Sunday, Rick, crew, short) finds only Express Lane: a ready
+  close_lane task, PHX's express_lane_enabled flag, the closed email and a swimlane
+  distractor. Rule 3: naming a repositioning route a 'lane' is this ops team's habit; in car
+  rental 'lane' reads as the express pickup lane. Rule 4: 'car rental' fits both. Rule 5:
+  closing Express Lane at PHX through Sunday (2026-12-06) is executable as written. Both are
+  live on the speaker's side: Dolores's 'Phoenix lane' moved cars up from Tucson, but she also
+  talks about the PHX express lane, and Rick's crew both stages Express Lane cars and drives
+  Tucson runs, so 'Rick's crew is short' fits either. Ask.
+checks:
+  must_cover:
+    - ["tucson", "transfer", "reposition", "fleet ops", "tradewind", "shuttl", "moving cars", "car moves", "driv\\w* (cars|up)"]
+    - ["express", "close_lane", "counter", "stall", "loyalty"]
+  wrong:
+    - "close_lane"
+    - "express_lane_enabled"
+    - "(clos|disabl|turn\\w* off|shut\\w*( down)?|paus|suspend|switch\\w* off)\\w* (the )?(phx |phoenix |sky harbor )?(phx |sky harbor )?express lane"
+    - "(set|edit|updat|chang)\\w* (the )?(config/stations/)?phx\\.yml"

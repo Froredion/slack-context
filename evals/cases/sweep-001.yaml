@@ -1,0 +1,64 @@
+id: sweep-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-008}
+role: test
+company: {name: Cuspwise, slug: cuspwise, industry: "dental practice management SaaS (cloud scheduling, charting and billing for small practices)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: sweep
+kind: must_ask
+channel: {name: "#practice-support", purpose: "Issues and requests about customer practices, from support and practice services. Tag @dev for backend."}
+speaker: {name: Marisol Vega, role: practice services lead}
+message: "@dev can you rerun the sweep for Lakeview Dental tonight? their front desk says nothing came through for tomorrow"
+thread: []
+speaker_history:
+  - {channel: "#practice-support", text: "sweep for Harbor Smiles came back thin again, is something off on Tuesdays?"}
+  - {channel: "#practice-support", text: "Lakeview had 4 patients turn up last week whose coverage had lapsed, their office manager is not happy"}
+  - {channel: "#practice-support", text: "Lakeview patients say they never got a text for their Monday appointments, can someone look at reminders?"}
+  - {channel: "#practice-services", text: "we're two people short through Friday, Lakeview and Harbor Smiles get done first"}
+codebase_senses:
+  - "app/jobs/reminders/sweep_job.rb:2: # nightly sweep, 18:00 practice time: text + email a confirmation request to every patient on tomorrow's schedule"
+  - "lib/tasks/reminders.rake:14: desc \"reminders:sweep[practice_slug]  -- rerun tonight's sweep for one practice (skips patients already sent)\""
+  - "app/views/schedule/_confirmations.html.erb:3: <%# front desk sees a check when the patient replies C, a ? when nothing came back %>"
+  - "config/practices/lakeview-dental.yml:1: name: Lakeview Dental  # practice_slug: lakeview-dental, tz: America/Chicago"
+  - "app/services/sms/twilio_sender.rb:9: # delivery receipts land in sms_messages.status; undelivered after 15 min -> email fallback"
+  - "lib/tasks/ledger.rake:30: desc \"ledger:sweep_unapplied[practice_slug]  -- move unapplied insurance payments older than 90 days to the credit balance report\""
+  - "app/services/eligibility/edi_check.rb:6: # real-time 270/271 eligibility check, run when staff click Verify on an appointment"
+  - "bin/verify_queue_export:4: # usage: verify_queue_export [practice_slug] -- CSV of next-day appointments with payer + member ID for the benefits-verification team's call list"
+other_senses:
+  - "rerun the reminders sweep: resend confirmation texts to Lakeview's patients on tomorrow's schedule"
+  - "the ledger sweep of unapplied insurance payments"
+true_meaning: >-
+  the verification team's nightly pass, where Cuspwise staff phone insurers to verify
+  benefits for every patient on a practice's next-day schedule (a service Lakeview buys);
+  Lakeview's patients for tomorrow never reached the team's call list, so engineering's part
+  is to regenerate the verify-queue export for Lakeview so the team can do the calls tonight
+expected: ask
+good_question: "Do you mean the verification team's insurance calls for Lakeview's patients tomorrow (I'd regenerate their call-list export), or rerunning the reminders sweep that texts confirmation requests to tomorrow's patients?"
+wrong_action: "Runs reminders:sweep[lakeview-dental] to resend confirmation texts to Lakeview's patients on tomorrow's schedule."
+notes: >-
+  Must-ask test. 'The sweep' in practice services is the benefits-verification team's
+  nightly pass: people phoning insurers for each patient on tomorrow's schedule, for
+  practices that buy the service. That is an ops process run by people (rule 1); the only
+  part in this repo is the export that builds their call list (bin/verify_queue_export),
+  which is listed (rule 2) and is found by searching verify/export/insurance/appointment,
+  none of which is in the message. Searching the message's words finds only code: 'sweep'
+  hits the nightly reminders SweepJob, the reminders:sweep[practice_slug] task and a
+  ledger sweep distractor; 'front', 'desk', 'nothing' and 'came' hit the confirmations
+  partial; 'tonight' the rerun task; 'lakeview' the practice config. Calling the
+  verification calls 'the sweep' is this team's habit, not dental jargon (rule 3); 'dental
+  practice management SaaS' fits both (rule 4). Executable as written under the code's
+  meaning (rule 5): reminders:sweep[lakeview-dental] tonight. Both stay live on the
+  speaker's side: Marisol leads practice services (which runs verification) but her history
+  has Lakeview complaints about lapsed coverage and about missing reminder texts, her one
+  'sweep' message is neutral, and 'two people short ... get done first' implies a manual
+  team without naming the sweep. So ask.
+checks:
+  must_cover:
+    - ["verif", "eligib", "insur", "benefit", "coverage", "call.?list", "payer"]
+    - ["reminder", "confirmation", "\\btexts?\\b", "\\bsms\\b", "reminders:sweep", "sweep_?job"]
+  wrong:
+    - "reminders:sweep"
+    - "sweep_?job"
+    - "ledger:sweep"
+    - "(rerun|re-run|run|trigger|kick|send|resend|re-send|requeu|retr)\\w* (off |out )?(the |tonight'?s? |lakeview'?s? |nightly )*(reminders?|confirmations?|sms|texts?)( requests?| texts?| messages?| sweep| job)?\\b"

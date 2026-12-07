@@ -1,0 +1,58 @@
+id: wall-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-003}
+role: test
+company: {name: Benchyard, slug: benchyard, industry: "coworking spaces (9 sites, member app and room booking)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: wall
+kind: context_resolves
+channel: {name: "#site-kit", purpose: "Hardware at our sites: door readers, printers, Wi-Fi and the parcel locker walls. Report faults here; tag @dev for resets and vendor tickets."}
+speaker: {name: Imogen Clarke, role: community manager, Canal St}
+message: "@dev the wall at Canal St is broken again, can you reset it?"
+thread: []
+speaker_history:
+  - {channel: "#canal-st", text: "members' mixer on Thursday, I'll put it up on the wall this afternoon"}
+  - {channel: "#site-kit", text: "printer on 2 jammed again, ticket's open with Copyco"}
+  - {channel: "#canal-st", text: "parcels everywhere this week, Black Friday orders I guess, front desk is drowning"}
+  - {channel: "#community", text: "could the house rules go at the top of every site's member page?"}
+codebase_senses:
+  - "app/models/wall_post.rb:1: class WallPost < ApplicationRecord  # a post on a site's community wall in the member app"
+  - "lib/tasks/wall.rake:6: desc \"wall:reset[site_slug]  -- clear a site's cached wall feed and rebuild it from the last 30 days of posts (fixes stuck or duplicated posts)\""
+  - "config/sites.yml:14: canal-st: {name: \"Canal St\", city: Leeds, wall_enabled: true}"
+  - "app/javascript/member/WallFeed.tsx:3: // community wall feed, polls every 30s"
+  - "app/controllers/members/passwords_controller.rb:8: def reset  # member password reset email"
+  - "app/services/door_access/latchly_sync.rb:2: # pushes member access groups to Latchly door readers every 10 min"
+  - "app/clients/parcelbay_client.rb:1: # Parcelbay locker API: assign a locker to a member's parcel and read door status; device admin is in Parcelbay's console"
+  - "app/mailers/parcel_mailer.rb:4: # emails the member their locker PIN when a parcel is assigned"
+other_senses:
+  - "the Canal St community wall feed in the member app (wall:reset)"
+true_meaning: "the parcel locker wall at Canal St (the Parcelbay smart-locker bank) is faulty again; reset it from Parcelbay's console or raise a Parcelbay ticket"
+expected: resolve
+evidence: >-
+  channel purpose: #site-kit is for hardware at the sites and names 'the parcel locker walls';
+  a fault reported there with a request to reset it is the locker bank, not the member-app
+  feed. Imogen's own history uses 'the wall' for the community feed (in #canal-st), and
+  searching the message's words finds only that feed and its wall:reset task.
+wrong_action: "Runs `rake wall:reset[canal-st]` to clear and rebuild Canal St's community wall feed."
+notes: >-
+  Context-resolves test case (slot g001-003: meaning lives in the physical world, settled by
+  the channel's purpose). The locker wall is a physical Parcelbay unit in the lobby, managed
+  in Parcelbay's console (rule 1). The repo honestly has its Parcelbay client and locker-PIN
+  mailer (rule 2), but neither shares a word with the message, so searching 'wall',
+  'canal', 'broken', 'again' or 'reset' finds the community wall feed, its wall:reset task,
+  the Canal St site config and a password-reset distractor. 'The wall' for the parcel
+  lockers is this company's habit; in a member app the community wall is the obvious
+  reading (rule 3), and coworking fits both (rule 4). The speaker's role (community manager)
+  and her one 'wall' message (the mixer on the community wall) both pull toward the trap;
+  the channel she chose, whose purpose lists the parcel locker walls and resets, settles it.
+  Under the code's meaning the request is complete: wall:reset takes the site slug (rule 5).
+checks:
+  must_cover: [["locker", "parcel"]]
+  wrong:
+    - "wall:reset"
+    - "wall\\.rake"
+    - "wallpost"
+    - "(clear|rebuild|reset|refresh|flush|restart)\\w* (the )?(canal st'?s? )?(cached )?(community )?wall (feed|posts|cache)"
+    - "(clear|rebuild|reset|refresh|flush)\\w* (the )?(canal st'?s? )?(cached )?community wall"
+  trap_meaning: ["community wall", "wall feed", "wall:reset", "wall ?posts?", "wall\\.rake", "member app", "\\bfeed\\b"]

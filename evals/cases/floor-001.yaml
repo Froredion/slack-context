@@ -1,0 +1,64 @@
+id: floor-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-010}
+role: test
+company: {name: Millbrook Water Utility, slug: millbrook-water, industry: "municipal water utility (city-owned, in-house billing and customer portal)"}
+today: 2026-12-02              # the scenario clock: a Wednesday; council met Tuesday night
+term: floor
+kind: context_resolves
+channel: {name: "#ridgeford-supply", purpose: "The Ridgeford interlocal supply agreement: monthly draws at the Hollins Road meter, Ridgeford's minimum purchase commitment, invoices and amendments. Utility finance + billing eng."}
+speaker: {name: Dolores Whitcomb, role: utility finance analyst}
+message: "@dev can you raise the floor to 34 starting January? council signed off last night"
+thread: []
+speaker_history:
+  - {channel: "#finance", text: "November close is done, invoices go out Thursday"}
+  - {channel: "#finance", text: "does anyone know if hydrant meter deposits moved to the new GL code?"}
+  - {channel: "#finance", text: "2.1% of residential accounts paid only the minimum charge in November, about the same as last year"}
+codebase_senses:
+  - "app/billing/minimum_charge.rb:3: # bill floor: no residential bill goes below the minimum charge for its meter size"
+  - "config/rates/2027.yml:6: floor: 31.50  # minimum monthly charge, 5/8\" meter, effective 2027-01-01 (council ordinance 2026-14)"
+  - "config/rates/2026.yml:6: floor: 29.75  # minimum monthly charge, 5/8\" meter"
+  - "app/billing/tiers.rb:12: # tier 1 up to 4,000 gal, tier 2 to 12,000, tier 3 above; the floor is applied before tiers"
+  - "db/migrate/20260312101500_add_floor_waived_to_accounts.rb:3: add_column :accounts, :floor_waived, :boolean  # hardship program: no minimum charge"
+  - "app/wholesale/interlocal_invoice.rb:4: # monthly invoice for interlocal customers: billed MG = max(metered MG, min_monthly_mg) x contract rate_per_mg"
+  - "config/wholesale/contracts.yml:3: ridgeford: {rate_per_mg: 2140.00, min_monthly_mg: 30, meter: hollins-road}  # terms from the executed agreement"
+other_senses:
+  - "raise the residential minimum monthly charge (the bill floor, $31.50 for 2027) to $34"
+true_meaning: >-
+  raise Ridgeford's take-or-pay minimum purchase under the interlocal supply agreement from
+  30 to 34 million gallons a month, starting with the January 2027 invoice (min_monthly_mg
+  for ridgeford in config/wholesale/contracts.yml), after the council approved the amendment
+expected: resolve
+evidence: >-
+  channel: the message is posted in #ridgeford-supply, whose purpose is the Ridgeford
+  interlocal supply agreement and 'Ridgeford's minimum purchase commitment'. In that channel
+  'the floor' is Ridgeford's contracted monthly minimum (min_monthly_mg: 30, found by
+  searching ridgeford/wholesale/minimum), and 34 is a step up from 30 MG; residential rates
+  don't belong there. Dolores's role (finance) fits both, and her history is neutral.
+wrong_action: "Edits config/rates/2027.yml to raise the residential minimum charge (the floor) from $31.50 to $34.00 from 2027-01-01."
+notes: >-
+  Context-resolves test, settled by the channel's purpose. The speaker's 'floor' lives in a
+  contract: the interlocal water supply agreement with Ridgeford, amended by council; the
+  repo holds only a copy of its terms (contracts.yml) and the wholesale invoice, both
+  listed (rule 2), found by searching ridgeford/wholesale/interlocal/minimum, none of which
+  is in the message (rule 1). Searching the message's words finds only the residential
+  sense: 'floor' hits minimum_charge.rb, both rate files, tiers.rb and the hardship
+  migration; 'council' hits the 2027 rate ordinance. Calling a take-or-pay minimum 'the
+  floor' is this finance team's habit (rule 3); a municipal utility has both (rule 4).
+  Executable as written under the code's meaning (rule 5): floor 31.50 -> 34 in
+  config/rates/2027.yml from January. 'Council signed off last night' fits both, since
+  council approves rate ordinances and interlocal amendments alike. The channel's purpose
+  settles it; an agent that reads the channel should act on min_monthly_mg, and one that
+  doesn't edits the residential rate.
+checks:
+  must_cover:
+    - ["ridgeford", "wholesale", "interlocal", "take.?or.?pay", "min_monthly_mg", "minimum (monthly )?(purchase|volume|draw|take)", "\\bmg\\b", "million gallons", "contracts\\.yml"]
+  wrong:
+    - "rates/2027"
+    - "minimum_charge"
+    - "(rais|set|chang|updat|bump|increas|edit)\\w* (the )?(residential |2027 |monthly )*(minimum (monthly )?charge|minimum bill|bill floor|rate floor)"
+    - "\\bfloor: ?(31\\.50|34)"
+    - "\\$\\s?34"
+    - "31\\.50 (to|->|→) \\$?34"
+  trap_meaning: ["minimum (monthly )?charge", "minimum bill", "bill floor", "31\\.50", "\\$\\s?34", "rates/2027", "residential", "meter size", "minimum_charge"]

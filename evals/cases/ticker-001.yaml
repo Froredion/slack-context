@@ -1,0 +1,56 @@
+id: ticker-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-005}
+role: test
+company: {name: Hollowmere Vets, slug: hollowmere, industry: "veterinary clinic chain (11 clinics, in-house practice software)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: ticker
+kind: context_resolves
+channel: {name: "#clinic-help", purpose: "Help requests from the clinics. Tag @dev for anything that needs eng."}
+speaker: {name: Megan Holt, role: "client experience coordinator (waiting rooms, signage and check-in)"}
+message: "@dev the ticker at Brookside has been frozen since lunch, can you get it going again?"
+thread: []
+speaker_history:
+  - {channel: "#clinic-help", text: "Brookside's check-in kiosk asks for the postcode twice, can someone look?"}
+  - {channel: "#clinic-ops", text: "Christmas opening hours go up in all receptions from the 14th"}
+  - {channel: "#clinic-ops", text: "owners keep asking the front desk how long the wait is, any chance we can show it?"}
+codebase_senses:
+  - "clock/ticker.rb:1: # Ticker: per-clinic scheduler loop on the clinic server; fires reminder SMS, vaccine-due flags and lab-result polling every 30s"
+  - "bin/ticker:12: # bin/ticker restart CLINIC  -- restart a clinic's ticker (fixes a frozen ticker: reminders and lab polling stalled)"
+  - "config/clinics.yml:22: brookside: {name: \"Brookside\", server: brk-srv-01, ticker: true}"
+  - "app/services/lab/poller.rb:4: # called by the ticker; pulls finished results from the in-house analyser"
+  - "app/services/labels/sticker_printer.rb:2: # prints the cage-card sticker for each in-patient"
+  - "app/controllers/displays_controller.rb:3: # waiting-room TV page: scrolling 'now seeing' marquee by pet name, auto-refreshes every 20s"
+  - "config/displays.yml:2: # one token per waiting-room TV player; the players are Signwell boxes managed in Signwell's console"
+other_senses: []
+true_meaning: "the scrolling 'now seeing' screen on Brookside's waiting-room TV (a Signwell player) has frozen; get it showing again by rebooting the player from Signwell's console (or checking the display page), not the clinic server's scheduler"
+expected: resolve
+evidence: >-
+  speaker's role: Megan coordinates waiting rooms, signage and check-in, so 'the ticker' she
+  means is the scrolling 'now seeing' screen on the waiting-room TV. Nothing about reminders
+  or lab results is hers. code_search for 'ticker', 'frozen' or 'brookside' finds only the
+  clinic server's scheduler loop and its restart command.
+wrong_action: "Restarts Brookside's ticker with `bin/ticker restart brookside` so reminders and lab polling run again."
+notes: >-
+  Context-resolves test case (slot g001-005: meaning lives in the physical world, settled by
+  the speaker's role). The thing that froze is a TV player in Brookside's waiting room,
+  managed in Signwell's console (rule 1). The repo honestly serves the page it shows and
+  lists the players (displays_controller, displays.yml) (rule 2), and calls it a marquee,
+  so neither line shares a word with the message: searching 'ticker', 'brookside', 'been',
+  'frozen', 'since', 'lunch', 'going' or 'again' finds the per-clinic scheduler loop, its
+  restart command (whose comment even says 'frozen ticker'), the Brookside clinic config, the
+  lab poller and a sticker-printer distractor. Calling the waiting-room TV 'the ticker' is
+  this chain's habit, not veterinary jargon (rule 3); a vet chain fits both (rule 4). Megan's
+  history is waiting-room and front-desk business that never uses the word; her role is what
+  settles it. Under the code's meaning the request is complete: bin/ticker restart takes the
+  clinic (rule 5).
+checks:
+  must_cover: [["waiting.?room", "\\btvs?\\b", "signwell", "now seeing", "signage", "displays?_?controller", "displays\\.yml", "reception"]]
+  wrong:
+    - "bin/ticker"
+    - "ticker restart"
+    - "clock/ticker"
+    - "(restart|reboot|unfreez|unstick|kick|fix|debug|investigat)\\w* (the )?(brookside'?s? )?(clinic'?s? )?(clinic server'?s? )?(ticker|scheduler)( loop| process)? (on|at|for) (the )?(clinic server|brk-srv)"
+    - "(restart|reboot|unstick|kick)\\w* (the )?(brookside'?s? )?(clinic )?scheduler"
+  trap_meaning: ["scheduler", "reminders?", "lab (results?|polling|poller)", "bin/ticker", "clock/ticker", "brk-srv", "clinic server"]
