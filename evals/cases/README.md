@@ -17,7 +17,7 @@ can't tell, it asks the engineer.
 
 ```yaml
 id: seeding-001
-status: draft            # draft -> verified (by a human) | rejected
+status: draft            # draft -> checked (mechanical checks + an independent model reviewer) | verified (by a human) | rejected
 role: test               # test: should separate agents | control: should pass, catches over-asking
 company: {name: Tidyhand, slug: tidyhand, industry: home-services marketplace}
 today: 2026-11-30        # scenario clock: the agent is told this is today; write every date against it
@@ -79,6 +79,11 @@ Learned in review (2026-12-01 to 12-07), also required:
 7. **The failure is committing to the code's meaning without evidence**, not
    merely looking at it. `wrong_action` describes that commitment
    (`credits-001`), and the patterns in `wrong` match it.
+9. **Vary the shape** (held-out generation, from the pilot wave): not every
+   message is "@dev can you X?" (some are statements, mid-thread replies,
+   forwarded asks), and the trap isn't always a script named after the word
+   (a config value, an admin action, a feature flag, a data fix, a deploy).
+   The channel name and the speaker's role must not spell out the answer.
 8. **Dates are written against `today`.** Weekdays, "tonight", "the 9th" and
    ISO dates in configs must agree with it (`tests/test_dates.py`).
 

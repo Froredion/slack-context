@@ -13,7 +13,7 @@ message: "@dev can we turn on the burst for Kestrel Reno from Monday the 7th?"
 thread: []
 speaker_history:
   - {channel: "#accounts", text: "Kestrel renewal signed! burst is in this time: up to 12 extra robots at the day rate, 6 weeks a year max"}
-  - {channel: "#customer-ops", text: "Kestrel Reno ran burst all through Black Friday week, peaked at 2,300 picks/hour, their GM is thrilled"}
+  - {channel: "#customer-ops", text: "Kestrel Reno ran burst all through Black Friday week until Sunday, peaked at 2,300 picks/hour, their GM is thrilled"}
   - {channel: "#customer-ops", text: "Kestrel asked for October's robot-days report again, can someone resend it?"}
   - {channel: "#accounts", text: "Kestrel's holiday peak starts the 7th, they want everything we can give them"}
 codebase_senses:
