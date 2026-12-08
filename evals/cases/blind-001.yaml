@@ -1,5 +1,5 @@
 id: blind-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-093}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "toggle_blind"
     - "(enabl|turn|switch|flip|set|activat)\\w* (on )?(the )?blind (listening|mode)"
     - "(hid|remov)\\w* (the )?(listening )?transcripts?"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "'Our second blind customer' (works council) against Ostwind's blind listening keeps both live. The Kranz HR scores line leans slightly to reporting, but blind_listening with effective_from fits the date exactly. Ask."}

@@ -1,5 +1,5 @@
 id: reset-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-044}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "reset\\[alder"
     - "(clear|revok|wip|reset|rotat|re-?issu|issu|chang)\\w* (the |4b'?s? |old |previous |prior |pruitts'? |new )*(resident'?s? |tenant'?s? )?(smart.?)?(lock|entry|door) codes?"
     - "(run|trigger|kick|start)\\w* (off )?(the |a |4b'?s? )?unit reset"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both resets live: the history has a vendor turn (2A) and a failed lock reset (3C), and the move-out-day job could have failed. Make-ready lives in FixFlow. 'Reset' for a turn is not standard property jargon."}

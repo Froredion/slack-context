@@ -1,5 +1,5 @@
 id: spares-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-087}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(allocat|releas|assign|add|send|ship|order)\\w* (4|four) (more )?(spare |extra )?(drug |study |irt |ip )?kits"
     - "(allocat|releas|assign)\\w* ((4|four) )?(more )?spares? (kits? )?(to|for) site 309"
   trap_meaning: ["\\bkits?\\b", "\\birt\\b", "allocate_spares", "dispens", "drug", "kit numbers"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "The channel purpose (ePRO handsets, MDM enrolment) settles 'spares' as handsets; the channel name doesn't. allocate_spares is executable, and trap_meaning covers kits and IRT."}

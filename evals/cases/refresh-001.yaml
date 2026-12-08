@@ -1,5 +1,5 @@
 id: refresh-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-077}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(re-?attempt|retr[yi]\\w*|re-?run|re-?charg\\w*|re-?process)\\w* (the |their |harbor animal rescue'?s? |all |~?60 )*(failed |declined )?(monthly |recurring )*(charges|gifts|payments|donations|monthlies)"
     - "(charg)\\w* (the |their |those )?(failed )?(monthly )?donors again"
     - "recurring_?retry"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History uses 'refresh' for a card-updater run (cards updated) and a re-charge (second try); both answer 60 failed gifts; card updater lives in Payverse. No change."}

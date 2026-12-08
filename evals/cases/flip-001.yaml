@@ -1,5 +1,5 @@
 id: flip-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-026}
 role: control
@@ -52,3 +52,4 @@ checks:
     - "(flip|chang|switch|mov|set)\\w* (brennan'?s? |the )?(claim'?s? )?liability"
     - "to not.at.fault"
     - "open\\w* subrogation"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Control: Flip menu honestly offers both, thread brings news for each (supplement, other carrier's statement), history uses both senses; checks name both. No change."}

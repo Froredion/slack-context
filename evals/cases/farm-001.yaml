@@ -1,5 +1,5 @@
 id: farm-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-099}
 role: test
@@ -19,8 +19,8 @@ speaker_history:
   - {channel: "#assessments", text: "can grads sit the test from home if they can't travel? asking for Halden"}
   - {channel: "#random", text: "my dad's farm has 40 sheep and he still can't work his phone"}
 codebase_senses:
-  - "app/services/farm/allocator.rb:3: # the farm: pool of browser sandboxes, one per booked candidate, loaded with the client's test"
-  - "app/admin/assessment_days_controller.rb:33: def ready_farm  # allocates a sandbox per booked candidate for an assessment day (by client + date)"
+  - "app/services/farm/allocator.rb:3: # the farm: pool of browser sandboxes, one per candidate sitting remotely, loaded with the client's test"
+  - "app/admin/assessment_days_controller.rb:33: def ready_farm  # allocates a sandbox per remote candidate for an assessment day (by client + date)"
   - "app/services/farm/allocator.rb:21: # reuses any sandbox still open from a previous day, so an old test version can survive (see #412)"
   - "config/assessments/vantor.yml:2: test_version: python-v3  # was java-v2 until October"
   - "app/jobs/farm_teardown_job.rb:2: # destroys sandboxes 24h after the assessment day"
@@ -65,3 +65,4 @@ checks:
     - "(allocat|provision|creat|spin\\w* up|rebuild|recreat|refresh)\\w* (\\w+ )?(fresh |new |browser |online )*sandbox"
     - "(tear\\w* down|destroy|clos|reset)\\w* (the |any |all |old |stale |open )*(browser )?sandboxes"
   trap_meaning: ["ready_farm", "sandbox", "browser", "allocator", "online (farm|platform|test environment)", "teardown"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "As written, the platform gave a sandbox to every booked candidate, so the room's PCs would run sandboxes too and ready_farm would be the correct fix. I reworded the allocator and ready_farm comments to 'remote candidates' so the office PCs are a separate thing and the history resolves it."}

@@ -1,5 +1,5 @@
 id: lift-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-022}
 role: test
@@ -9,7 +9,7 @@ term: lift
 kind: must_ask
 channel: {name: "#resident-accounts", purpose: "Rent, ledgers and resident account questions from property managers and accounting. Tag @dev for the resident portal."}
 speaker: {name: Marisol Ybarra, role: senior property manager (Wexford Court, Linden Row)}
-message: "@dev great, can we lift them today? don't want this dragging into next week"
+message: "great, can we lift them today? don't want this dragging into next week"
 thread:
   - {who: Marisol Ybarra, text: "Garza in 4C at Wexford paid everything this morning, cashier's check, Tomás has it in the safe"}
   - {who: Keisha Dunn, text: "posted to their ledger, 4C balance is 0.00"}
@@ -61,3 +61,4 @@ checks:
     - "paymentblock"
     - "(lift|end|remov|clear|delet|disabl)\\w* (the |her |their |4c'?s? |garza'?s? |wexford 4c'?s? )*(certified.funds(.only)? |nsf |payment |online )*(payment )?block"
     - "(re-?enabl|unblock|turn\\w* on|allow|restor)\\w* (their |the |4c'?s? )?(online |portal )(rent )?payments"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live (filing in at Pruitt & Shaw vs. the auto certified-funds block). Dropped '@dev' from the message: property managers dismiss filings in the firm's portal themselves, so pinging dev for it was implausible and leaned toward the block; it now reads as a reply to the thread."}

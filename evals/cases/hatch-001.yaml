@@ -1,5 +1,5 @@
 id: hatch-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-070}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "(disabl|pause|stop|remov|exclud)\\w* (the )?hatch (feature|self.?booking|flag|for northgate|at northgate)"
     - "(disabl|pause|stop|turn\\w* off)\\w* (online |self.?)booking (for|at) northgate"
     - "(remov|tak|drop)\\w* northgate (out )?(of|from) (the )?hatch"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Tamsin's history uses Hatch for self-booking and the hatch for the pickup window, and 'down two nurses' fits both; message lowercase 'the hatch' leans window but not enough to settle. No change."}

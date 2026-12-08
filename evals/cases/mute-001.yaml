@@ -1,5 +1,5 @@
 id: mute-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-100}
 role: test
@@ -57,3 +57,4 @@ checks:
     - "muted_until"
     - "(run|us|call|invok|trigger)\\w* (the )?(admin |units )?mute (action|endpoint)"
     - "(mut|paus|stop|suppress|silenc|turn\\w* off|disabl)\\w* (the |all |12c'?s? |their |any )*(automated |app |rent |package )*(texts|emails|notifications|reminders|alerts|messages)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Gemma has muted a unit's texts (7A) and muted a unit for the pest vendor (3F), and a newborn fits both. The admin mute is executable; checks name Fixwell/visits and texts."}

@@ -1,5 +1,5 @@
 id: release-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-019}
 role: control
@@ -51,3 +51,4 @@ checks:
     - "push_release"
     - "(mov|push|chang|updat|set|delay|reschedul|extend)\\w* (the )?(promoter'?s? )?(hold'?s? )?`?release_at"
     - "(mov|push|delay|extend|postpon)\\w* (back )?(the )?(promoter'?s? |64 )?(held seats|holds?\\b|hold'?s? release)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Control: tier release and promoter-hold release both fall at Wed 10:00 for this event and both have reschedule tasks. The noun 'release' leans to the price tier, but asking stays reasonable given the hold task is named push_release."}

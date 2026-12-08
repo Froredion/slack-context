@@ -1,5 +1,5 @@
 id: hold-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-064}
 role: test
@@ -65,3 +65,4 @@ checks:
     - "(plac|put|add|creat|set)\\w* (a |an )?(custody |records? |student )?hold on (mateo|his (student )?record|204417)(?!.{0,60}\\b(bus|stop|driver|rider|route)\\b)"
     - "(plac|put|add|creat)\\w* (a |an )?(custody|records?|portal) (hold|flag|block)"
   trap_meaning: ["custody hold", "studenthold", "student_hold", "holds:place", "report cards?", "records? (hold|release)", "portal access", "student (information )?(system|record)"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Channel purpose (route sheet rider rules, guardian-at-stop holds) settles a bus hold over the SIS custody hold; borderline explicit but the agent must read the purpose, and role/history lean the other way. No change."}

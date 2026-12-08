@@ -1,5 +1,5 @@
 id: buddy-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-055}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "(set|configur|assign|updat|chang)\\w* (the |elm st'?s? |elm-st'?s? )*buddy.?store"
     - "(rout|redirect|send|mov)\\w* (all )?(elm st'?s? )?(e-?scripts|prescriptions|refills|pickups)\\w* (to|through) oak"
     - "(edit|updat|chang)\\w* (the )?`?config/stores/elm-st"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Forwarded ask. The history uses buddy for a floater pairing and for script routing, and Raj on leave fits a closed pharmacy and a covered one. Staffing lives in district ops' sheet."}

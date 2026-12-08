@@ -1,5 +1,5 @@
 id: pod-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-041}
 role: test
@@ -16,7 +16,7 @@ thread:
 speaker_history:
   - {channel: "#hub-ops", text: "pod 2 at Fenwick read 9°C at open, moved the dairy into pod 1 and logged it"}
   - {channel: "#hub-ops", text: "Canal Street pod 3 ETAs were 40+ min all Friday evening, riders say the new one-way on Lock Road is killing them"}
-  - {channel: "#hub-ops", text: "Canal Street pod 3 door seal is going, pickers have to lean on it to get it shut"}
+  - {channel: "#hub-ops", text: "Canal Street pod 3 door seal is going, pickers were leaning on it to get it shut all Friday"}
   - {channel: "#random", text: "whoever left a crate of oat milk in the break room, it's yours to take home"}
 codebase_senses:
   - "app/models/pod.rb:1: class Pod < ApplicationRecord  # a delivery pod: a cluster of postcodes served from one hub, numbered per hub"
@@ -63,3 +63,4 @@ checks:
     - "(paus|suspend|disabl|stop|clos|tak)\\w* (out )?(the |canal street'?s? )*delivery pod"
     - "(paus|suspend|disabl|stop|clos|tak)\\w* (the |canal street'?s? )*pod 3('s)? (out )?(in|via|from|through) the admin"
     - "(stop|block|halt|paus)\\w* (taking |accepting )?(orders|deliveries) (for|from|to|in) (the )?(lock road|wharf side|pod 3)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both pod senses live and the fridge cabinet sits in Stockroom, outside the repo. The thread's 'same as Friday?' pointed only at the dated Friday ETA problem, so the door-seal history line now also says Friday."}

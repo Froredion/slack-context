@@ -1,5 +1,5 @@
 id: greenlist-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-062}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "online_bookable"
     - "(run|us|call|invok|trigger|hit)\\w* (the )?(admin )?(vets_?controller#?)?`?green_list"
     - "(add|put)\\w* (dr\\.? )?(amara )?bello (to|on) the green list (in|via|through|using) (the )?(admin|vetdesk|scheduler)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both senses live: Harriet's history uses 'green list' for online booking (Okafor) and for the credentialing row (Ruiz), and a new hire needs both; credentialing sheet is outside the repo. No change."}

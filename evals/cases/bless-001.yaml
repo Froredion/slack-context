@@ -1,5 +1,5 @@
 id: bless-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-065}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(bless|push|deploy|promot|roll|ship)\\w* (out )?(the )?(latest |newest |current )?(green )?build"
     - "(updat|upgrad|deploy|push)\\w* (to )?(the )?line.?3'?s? tablets"
   trap_meaning: ["\\bbuild", "bin/bless", "deploy", "firmware", "auto.?update", "software update"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Channel purpose (changeovers, swabs, QA walk-through before restart) plus line 3 already having a blessed_build settle QA sign-off over a build bless; Ray's tablet history keeps the trap tempting. No change."}

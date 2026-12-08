@@ -1,5 +1,5 @@
 id: boost-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-002}
 role: test
@@ -64,3 +64,4 @@ checks:
     - "boost\\.(find|update|where)"
     - "(end|stop|expir|shorten|chang|updat|mov|set|cut)\\w* (the )?(riverbend('s)? )?(campaign'?s? )?(paid )?discover (boost|placement)"
     - "(end|stop|shorten|chang|updat|set)\\w* (the )?(riverbend('s)? )?boost (record|row)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History shows Halvorsen funds both a Discover boost and the 50% top-up for Riverbend, both through the 31st, so ask is right; the request is executable under the paid-placement meaning and checks match the set_end commitment."}

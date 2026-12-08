@@ -1,5 +1,5 @@
 id: orphans-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-066}
 role: test
@@ -64,3 +64,4 @@ checks:
     - "(assign|give|set|add)\\w* (them |the 14 |the orphans |brightline'?s? (14 )?(employees|orphans) )?(a |their |the )?(location'?s? )?default manager"
     - "(assign|give|set|add)\\w* (a )?managers? (to|for) (the |brightline'?s? )?(14 )?(orphans|employees)"
   trap_meaning: ["\\bmanagers?\\b", "org.?chart", "adopt_orphans", "approv"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "#switchers purpose (mapping sheets, import runs, first-payroll readiness) settles unmatched migration rows over manager-less employees; org-chart history pulls the other way. No change."}

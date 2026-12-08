@@ -1,5 +1,5 @@
 id: deferred-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-079}
 role: control
@@ -51,3 +51,4 @@ checks:
     - "s-20418"
     - "(mov|push|chang|delay|set|updat|shift)\\w* (the |vogel'?s? |his )*(soybean |bean )?(deferred )?(payment'?s? )?(pay_on|pay date|payment date|payout date)"
     - "(mov|push|chang|delay|shift)\\w* (the |vogel'?s? |his )*(soybean |bean )?deferred payment"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Good control: Vogel has a deferred payment (beans, pay_on Dec 15) and a DP corn contract (price_by Dec 31); thread says Lyle doesn't know which. No change."}

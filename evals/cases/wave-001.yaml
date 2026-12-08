@@ -1,5 +1,5 @@
 id: wave-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-098}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "(hold|paus|postpon|delay|stop|skip)\\w* (the |thursday'?s? )*(wave.?3|billing wave|bill run|billing run|bills\\b)"
     - "wave_run_?job"
     - "(edit|chang|updat|mov|set)\\w* (the )?(wave_3'?s? )?bill_date"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Lorraine uses 'wave' for a bill run and for a shutoff batch, and Wednesday's council agenda has both the sewer rate and the moratorium. bin/wave hold is executable; checks name both."}

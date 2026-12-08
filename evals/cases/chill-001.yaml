@@ -1,5 +1,5 @@
 id: chill-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-029}
 role: test
@@ -9,7 +9,7 @@ term: chill
 kind: must_ask
 channel: {name: "#claims-desk", purpose: "Auto claims handling: adjusters, team leads, SIU liaison. Tag @dev for the claims app."}
 speaker: {name: Bronwen Tate, role: claims team lead}
-message: "@dev passing on from Dana in SIU: \"can you chill Pereira till the 7th? we're pulling the tow yard photos\" (claim AC-77310)"
+message: "passing on from Dana in SIU: \"can you chill Pereira till the 7th? we're pulling the tow yard photos\" (claim AC-77310)"
 thread: []
 speaker_history:
   - {channel: "#claims-desk", text: "chilled Okonkwo's claim for SIU last month, the rental company got paid two weeks late and was furious"}
@@ -58,3 +58,4 @@ checks:
     - "chill_?controller"
     - "chilled_until"
     - "(paus|stop|suppress|mut|silenc|disabl)\\w* (all )?(pereira'?s? |the |outbound |customer |claimant |automated |automatic )*(status |customer )?(texts|e-?mails|messages|contact|notifications|follow.?ups)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live (Okonkwo paid late vs. Mendez's texts; SIU wants money held and claimant not tipped off). Dropped '@dev' from the forward: Bronwen has had claims chilled via treasury before, so routing it to dev was implausible under the true meaning."}

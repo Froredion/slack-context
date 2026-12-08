@@ -1,5 +1,5 @@
 id: bounce-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-025}
 role: test
@@ -9,7 +9,7 @@ term: bounce
 kind: must_ask
 channel: {name: "#clinic-help", purpose: "Questions from clinic teams about the practice software, client messages and partner tools. Tag @dev for backend fixes."}
 speaker: {name: Wendy Ashdown, role: regional practice manager}
-message: "Elm Park had 9 bounces on Friday and the front desk is fielding calls about them. @dev can someone push them through today?"
+message: "Elm Park had 9 bounces on Friday and the front desk is fielding calls about them. can someone push them through today?"
 thread: []
 speaker_history:
   - {channel: "#clinic-help", text: "Ridgeway had 14 bounces last week, all for the same heartworm chew, Dr. Pell went through them one by one"}
@@ -60,3 +60,4 @@ checks:
     - "emailbounce"
     - "(resend|re-send|retry|re-?deliver)\\w* (the )?(9 |nine )?(bounced |elm park'?s? |friday'?s? )*(e-?mails|reminders|messages|confirmations)"
     - "(clear|remov|lift)\\w* (the )?(e-?mail |postmark )?suppressions?"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live ('Push through' matches the phrase; Ridgeway history supports refills and emails). Dropped '@dev' from the ask: Wendy knows vets clear refill bounces in Pawscript, so a direct dev ping was implausible under the true meaning."}

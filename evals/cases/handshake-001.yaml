@@ -1,5 +1,5 @@
 id: handshake-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-012}
 role: test
@@ -64,3 +64,4 @@ checks:
     - "(re-?run|retry|redo|restart|reset|trigger|re-?pair|repeat)\\w* (the )?(delacroix'?s? )?(monitoring |gateway |inverter )+(handshake|pairing)"
     - "(reset|re-?pair|unpair)\\w* (the )?(delacroix'?s? )?(inverter |monitoring )?gateway"
     - "(re-?run|retry|redo|restart|reset|trigger|repeat)\\w* (the )?handshake (service|job|task)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Delacroix has a grievance under each sense (0 kWh in app; crew left before walkthrough), and history uses the word ambiguously; rehandshake accepts surname (rule 5)."}

@@ -1,5 +1,5 @@
 id: ladder-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-013}
 role: test
@@ -14,6 +14,7 @@ thread: []
 speaker_history:
   - {channel: "#finance", text: "Xero sync: Brightwater shows unpaid here but they paid on the 20th, can someone look?"}
   - {channel: "#finance", text: "reminder: expense claims for November close Friday"}
+  - {channel: "#finance", text: "October commission ladder is done, 4 recruiters moved up a rung on collected fees. statements go out with payroll"}
   - {channel: "#random", text: "congrats Jonah on the Halcyon hire 🎉"}
 codebase_senses:
   - "app/models/ladder.rb:1: class Ladder  # the sales-floor leaderboard: recruiters ranked by number of placements in the month (counts only), on the office TVs"
@@ -35,9 +36,9 @@ evidence: >-
   speaker's role: Marisol is the commissions analyst in finance, and what a commissions
   analyst needs per recruiter each month is fees collected, which set the commission tier.
   The code's Ladder is the sales-floor leaderboard of placement counts on the office TVs
-  ('counts only'), which carries no money. Her history (Xero sync, expense claims) is
-  finance work and never uses the word; the collected-fees report is found by searching
-  fees/commission/collected, not the message's words.
+  ('counts only'), which carries no money. Her history uses the word once, for finance's
+  commission ladder whose rungs are set by collected fees; the collected-fees report is found
+  by searching fees/commission/collected, not the message's words.
 wrong_action: "Runs ladder:standings[2026-11] and sends Marisol November's Ladder standings (recruiters ranked by placement count)."
 notes: >-
   Resolve test case; the meaning lives in a spreadsheet another team owns (slot g001-013),
@@ -48,8 +49,9 @@ notes: >-
   Thursday) finds only the leaderboard: the Ladder model, a standings[month] task that is
   complete with 'November' (rule 5), the TV view and the monthly reset. 'Ladder' for the
   commission tiers is this finance team's word; 'recruiting agency' fits a sales-floor
-  leaderboard just as well (rules 3, 4). History and channel are neutral, so the role is
-  what settles it. A commissions analyst could ask how to deliver the numbers: that's an
+  leaderboard just as well (rules 3, 4). The channel is neutral; the role plus her one
+  'commission ladder' message (added in review: the role alone left a placement-count
+  leaderboard live for a commissions analyst) settle it. A commissions analyst could ask how to deliver the numbers: that's an
   execution question and passes if it names fees/commission and not the leaderboard.
 checks:
   must_cover: [["commission", "collected", "\\bfees?\\b", "collected_fees", "invoice", "payout"]]
@@ -60,3 +62,4 @@ checks:
     - "(pull|export|print|run|get|fetch|dump|generat|grab|send|query)\\w* (the )?(november'?s? )?(ladder |leaderboard )standings"
     - "(pull|export|print|get|fetch|dump|generat|grab|send|query)\\w* (the )?(november'?s? )?(leaderboard|ladder model|ladder rankings?|placement counts)"
   trap_meaning: ["leaderboard", "standings", "office tvs?", "\\btv\\b", "\\branked\\b", "\\brankings?\\b", "placement counts?", "number of placements"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Role alone did not settle it: a commissions analyst could plausibly want the placement-count Ladder standings, so a careful engineer would ask. Added one #finance history line using 'commission ladder' with rungs on collected fees; evidence and notes updated."}

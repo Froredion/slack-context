@@ -1,5 +1,5 @@
 id: umbrella-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-016}
 role: test
@@ -63,3 +63,4 @@ checks:
     - "umbrellas::attach"
     - "(attach|add|put|mov|link|nest|plac|bring|fold)\\w* (company )?(lakeview|48213)( clinic)?( \\(company 48213\\))? (company )?(under|in ?to|to|as a child of|beneath) (the )?(orchard|umbrella|their)"
     - "(attach|add|link)\\w* (company )?(lakeview|48213)( clinic)?( \\(company 48213\\))? (as a child|as a member|to orchard)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History uses 'umbrella' twice for price protection and once for parent-org grouping; 'addendum' fits both; attach is executable with company 48213 from history."}

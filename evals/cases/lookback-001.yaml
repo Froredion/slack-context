@@ -1,5 +1,5 @@
 id: lookback-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-040}
 role: test
@@ -7,7 +7,7 @@ company: {name: Talkmoor, slug: talkmoor, industry: "language-learning app (cons
 today: 2026-11-30              # the scenario clock: the agent is told this is today; 'January 1st' is 2027-01-01
 term: lookback
 kind: context_resolves
-channel: {name: "#halvard", purpose: "Halvard Group, our biggest enterprise customer: seats, renewals, and their data processing agreement (what we keep about their employees' learning, and for how long) with its amendments. Account management + B2B eng."}
+channel: {name: "#halvard", purpose: "Halvard Group, our biggest enterprise customer: seats, renewals, and their data processing agreement and its amendments. Account management + B2B eng."}
 speaker: {name: Sanne de Wit, role: enterprise account manager}
 message: "great news, they signed! lookback drops to 90 from January 1st, can you make the change on our side?"
 thread: []
@@ -33,8 +33,7 @@ true_meaning: >-
 expected: resolve
 evidence: >-
   channel: the message is posted in #halvard, whose purpose names Halvard's data processing
-  agreement, 'what we keep about their employees' learning, and for how long', and its
-  amendments. 'They signed' is Halvard signing an amendment, and the lookback is how long we
+  agreement and its amendments. 'They signed' is Halvard signing an amendment, and the lookback is how long we
   keep their data: config/orgs/halvard.yml (found by searching halvard/retention/DPA).
   Sanne's role fits both, and her history is neutral.
 wrong_action: "Edits config/srs.yml to lower the spaced-repetition lookback_days from 180 to 90 from January 1."
@@ -59,3 +58,4 @@ checks:
     - "srs\\.yml"
     - "(chang|set|lower|reduc|edit|updat|drop|cut|shorten)\\w* (the )?(global )?(srs |spaced.?repetition |review(er)? (scheduler'?s? )?)(lookback|window|history)"
   trap_meaning: ["spaced.?repetition", "\\bsrs\\b", "review schedul", "lookback_days", "answer history"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Channel purpose glossed the DPA as 'what we keep about their employees' learning, and for how long', spelling out retention; trimmed it to 'their data processing agreement and its amendments'. Still settled: a customer signed, the change is per-customer, and searching halvard finds activity_retention_days."}

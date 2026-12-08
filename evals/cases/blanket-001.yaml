@@ -1,5 +1,5 @@
 id: blanket-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-085}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "(re-?enabl|enabl|switch\\w* on|turn\\w* on|restor|resum|unpaus|reinstat)\\w* (the )?(our )?(own )?(blanket.?rebook|auto.?rebook)"
     - "(re-?enabl|enabl|switch\\w* on|turn\\w* on|restor|resum|unpaus|add)\\w* (the )?blanket (rebook(ing)? )?(back )?(on |for |to )(the )?(tromsø|tos|osl-tos)"
     - "(remov|lift|clear|delet|end)\\w* (the )?(tromsø |tos |de-?icing )?(blanket )?pause"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both the Skyreach agreement and the Tromso blanket-rebook pause were switched off and either could be 'back'. 'For the Tromso flights' leans to the per-route pause, but ask is still right."}

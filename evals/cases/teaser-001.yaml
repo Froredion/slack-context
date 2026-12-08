@@ -1,5 +1,5 @@
 id: teaser-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-082}
 role: control
@@ -56,3 +56,4 @@ checks:
     - "(turn|switch|flip)\\w* off (the )?(wharf lane'?s? )?(page'?s? )?teaser.?mode"
     - "(disabl|remov|drop)\\w* (the )?(wharf lane'?s? )?(page'?s? )?(teaser.?mode|teaser gate|registration gate)"
     - "(show|reveal|unhid|expos|publish)\\w* (the )?(wharf lane'?s? )?(listing'?s? )?price and address"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Control: code honestly has the teaser PDF and teaser mode, both set on Wharf Lane, and Imogen's history uses the word for both. Ask is right; checks name both."}

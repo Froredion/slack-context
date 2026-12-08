@@ -1,5 +1,5 @@
 id: lexicon-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-086}
 role: test
@@ -61,3 +61,4 @@ checks:
     - "sv\\.yml"
     - "(add|append|insert|put)\\w* (the )?(three |3 )?(words |them |those )?(\\w+, \\w+,? and \\w+ )?(to|in|into) (the )?(swedish |sv |in-app |app'?s? )?lexicon( file| yml| yaml)?\\b(?! (list )?in (the )?sonance)"
   trap_meaning: ["lexicon:add", "lexicon\\.rake", "sv\\.yml", "typed.?answer", "content/lexicon", "accepted spelling", "in-app lexicon"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "The #grading purpose (pronunciation false fails, word lists tuned in Sonance) settles it without naming 'lexicon'. The trap is executable, and trap_meaning and wrong patterns are sound."}

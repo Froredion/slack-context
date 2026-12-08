@@ -1,5 +1,5 @@
 id: top-up-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-059}
 role: test
@@ -9,7 +9,7 @@ term: top-up
 kind: context_resolves
 channel: {name: "#study-lumen-204", purpose: "LUMEN-204 (phase III, 38 sites): site issues, participant questions, sponsor asks. Tag @dev for the site portal or participant app."}
 speaker: {name: Annika Sorensen, role: clinical trial manager}
-message: "114 needs a top-up before Monday's visits. sponsor's fine with it, so that one's yours @dev, right?"
+message: "114 needs a top-up before Monday's visits, sponsor's fine with it. @dev can you get it moving?"
 thread: []
 speaker_history:
   - {channel: "#study-lumen-204", text: "108 got topped up Friday, 6 kits were in their pharmacy fridge this morning"}
@@ -44,7 +44,7 @@ notes: >-
   is requested in its portal. The repo only reads kit inventory from it (irt_client.rb,
   _supply.html.erb, listed per rule 2), and those lines say 'kits' and 'resupply', never
   'top up' (rule 1). Searching the message's words (top-up, Monday, visits, sponsor, fine,
-  yours) finds only stipends: Payments::TopUp, a 'Top up all' admin action for a site, the
+  moving) finds only stipends: Payments::TopUp, a 'Top up all' admin action for a site, the
   sponsor-approved stipend config, the nightly top-up job for visits, plus an SMS-credit
   distractor. 'Top up' for a kit resupply is this study team's habit; the industry says
   resupply (rule 3), and a CRO fits participant payments just as well (rule 4). 'Top up all'
@@ -60,3 +60,4 @@ checks:
     - "nightly_top_up"
     - "(load|top\\w* up|pay|fund|credit)\\w* (out )?(the |all |site 114'?s? |114'?s? )*(pending )?(participants'? )?(visit )?(stipends?|payment cards?|cards)"
   trap_meaning: ["stipend", "\\bcards?\\b", "top_up_all", "payments?\\b", "reimburse"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "The message's 'so that one's yours @dev, right?' implied this top-up differed from the kit top-ups. Together with the 114 payments line, that made it ambiguous rather than resolvable. Changed it to a neutral ask; history and 'before Monday's visits' still settle kits."}

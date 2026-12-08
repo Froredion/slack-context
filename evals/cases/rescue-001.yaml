@@ -1,5 +1,5 @@
 id: rescue-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-061}
 role: test
@@ -66,3 +66,4 @@ checks:
     - "(re-?push|re-?send|resend|retry|re-?submit|re-?hand)\\w* (the )?(order )?(71-4482 )?(to|with) (the )?(partner )?carrier"
     - "rebook\\w* (its|the|71-4482'?s?) (carrier )?delivery slot"
   trap_meaning: ["failed_handoff", "re-?push", "stuck", "orders:rescue", "orders::rescue", "handoff"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Checked the thread settles it (delivered Saturday by own crew, damaged, Kofi fixing it on site Thursday) so Orders::Rescue for failed carrier handoffs doesn't apply; checks and trap_meaning fit. No change."}

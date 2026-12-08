@@ -1,5 +1,5 @@
 id: sunset-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-048}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "v2_?migration"
     - "(mov|push|delay|reschedul|postpon|chang|set|extend)\\w* (the |their |kettle (&|and) rye'?s? )*(v1.?(to|->|→).?v2 |v2 |legacy |payroll |engine )+(move|migration|switch|cutover|sunset)"
     - "kettle-and-rye\\.yml"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both sunsets live with the same March 31 date, and the history uses the word for both. The discount lives in Chargebee and the contract; June 30 is a quarter end, so move_sunset is executable."}

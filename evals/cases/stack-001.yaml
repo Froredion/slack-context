@@ -1,5 +1,5 @@
 id: stack-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-094}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "review ?stack"
     - "(put|push|add|mov|send|plac|queu)\\w* .{0,50}(for|her|renata'?s|team.?lead'?s?) (sign.?off|approval)"
     - "stack_reminder"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Renata uses 'stack' for her review queue and for recovery's tracker, and the thread supports both (done on our side vs liability accepted). The reply is to Kofi, not @dev, which is a weak but allowed mid-thread shape."}

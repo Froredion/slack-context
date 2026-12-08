@@ -1,5 +1,5 @@
 id: tier-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-045}
 role: test
@@ -63,3 +63,4 @@ checks:
     - "(mov|upgrad|switch|chang|bump|promot)\\w* (corvid hall|them|the venue)( up)? (to|onto|into) (the )?(plan )?tier.?3(?!\\s*(rebate|rate))"
     - "(upgrad|chang|mov)\\w* (corvid hall'?s? |their |the venue'?s? )(saas )?plan"
   trap_meaning: ["plan tier", "plan_tier", "change_tier", "platform fee", "reserved seating", "api access", "white.?label", "saas plan", "price tier"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History ties tier 2/3 to the agreement's 40k/60k rebate thresholds. The plan tier suggests 50k+, so a volume-driven plan move would already have happened. Settled with reading, not a giveaway; trap_meaning present."}

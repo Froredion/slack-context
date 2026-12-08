@@ -1,5 +1,5 @@
 id: block-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-074}
 role: control
@@ -56,3 +56,4 @@ checks:
     - "(unblock|releas|return)\\w* (the )?(lax )?(chevrolet )?(tahoe|vehicle|unit|lx-4471)"
     - "(lift|remov|clear)\\w* (the )?claim_evidence"
     - "(put|send|get)\\w* (the )?(lax )?(chevrolet )?(tahoe|vehicle|unit|lx-4471) back on rent"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Good control: claim 88213 ties both a claim_evidence vehicle block and an unpaid_damage customer block; thread and history name both. No change."}

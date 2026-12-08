@@ -1,5 +1,5 @@
 id: waterfall-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-028}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(stop|paus|disabl|turn\\w* off|switch\\w* off)\\w* (the )?(automatic )?(fill )?(rerout|routing)\\w*"
     - "(disabl|turn\\w* off|switch\\w* off)\\w* (the )?fill (waterfall|routing)"
     - "(stop|paus|disabl)\\w* (kessling rd'?s? |store 1418'?s? |their )?(out.of.stock )?fills (from )?rerouting"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both readings live (agency RPhs vs. fills going to central; inventory count vs. new pharmacist); a district manager forwarding a PIC's ask to @dev is a plausible misroute. Checks sound; no change."}

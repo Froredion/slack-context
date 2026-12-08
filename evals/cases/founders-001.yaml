@@ -1,5 +1,5 @@
 id: founders-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-088}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "(grant|mail|send|deliver|schedul|giv)\\w* (the )?(anniversary )?statue (to )?(all |every(one)? |each )?(of )?(the )?(players in the )?founders segment"
     - "(grant|mail|send|deliver|schedul|giv)\\w* (the )?(anniversary )?statue to (all |every |each )?(the )?(founder'?s'? ?pack |pack )(buyers|purchasers|owners|holders)"
     - "(target|us)\\w* the founders segment"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Sana uses 'founder' for pack buyers (badge tickets) and for Mira's sheet. The thread gives the item slug, so the segment grant is executable. Checks name the sheet and the 41k segment."}

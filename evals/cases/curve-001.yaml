@@ -1,5 +1,5 @@
 id: curve-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-034}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "(edit|chang|updat|set|switch|mov|flip)\\w* (the )?`?(config/locations/)?hillcrest(\\.yml|'s config| config| location config)"
     - "(switch|mov|flip|chang|updat|set|put)\\w* hillcrest'?s? (settlements? |discount )"
     - "(switch|mov|flip|chang|updat|set|put)\\w* hillcrest('s)? (over )?(to|on|onto) (the )?(corn-2026|2026 (corn )?(moisture )?discount)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both readings live: GrainSense 'pushed the 2026 corn curve' vs. the board's discount curve flipped per location, and 'docked harder than at Wexford' fits either. Code sense is strong (hillcrest.yml comment) but the history keeps the calibration live; no change."}

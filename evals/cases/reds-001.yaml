@@ -1,5 +1,5 @@
 id: reds-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-032}
 role: test
@@ -26,13 +26,13 @@ codebase_senses:
   - "app/models/collection.rb:5: class Collection < ApplicationRecord  # a furniture family (Marlow, Ashby, Calder...): products, swatches, slug"
   - "app/models/financing.rb:3: # 0% APR credit offers shown on PDPs over $999"
   - "app/views/layouts/_banner.html.erb:2: <%# site-wide banner, text from config/banner.yml %>"
-  - "app/jobs/inbound_eta_sync_job.rb:4: # nightly 01:00: copies arrival ETAs per collection from supply's Inbound tracker (a Google Sheet) into collections.eta"
+  - "app/jobs/inbound_eta_sync_job.rb:4: # weekly, Sundays 01:00: copies arrival ETAs per collection from supply's Inbound tracker (a Google Sheet) into collections.eta"
   - "app/views/products/_delivery_estimate.html.erb:1: <%# 'Arrives in N-M weeks' on the PDP: from collections.eta when out of stock, else 1-2 weeks %>"
 other_senses: []
 true_meaning: >-
   Marlow and Ashby were marked red on supply's Inbound tracker this morning: their containers
   slipped and the tracker has later arrival ETAs. The site still promises the old delivery
-  estimate until the nightly ETA sync, so engineering's part is to rerun InboundEtaSyncJob now
+  estimate until the weekly ETA sync on Sunday, so engineering's part is to rerun InboundEtaSyncJob now
   (or otherwise update collections.eta) so the PDPs show the later 'Arrives in' dates before
   Thursday's sofa event email drives traffic to them.
 expected: ask
@@ -41,7 +41,7 @@ wrong_action: "Red-tags the Marlow and Ashby collections from the admin (Clearan
 notes: >-
   Must-ask test; the meaning lives in a spreadsheet another team owns (slot g001-032). The
   Inbound tracker is supply's Google Sheet of container ETAs, colour-coded; merch calls a
-  collection whose container slipped 'a red'. The repo only copies ETAs from it nightly
+  collection whose container slipped 'a red'. The repo only copies ETAs from it weekly
   (inbound_eta_sync_job.rb) and shows them on the PDP (_delivery_estimate), both listed
   (rule 2) and found by searching eta/tracker/delivery/arrival/sheet, none of which is in
   the message (rule 1). Searching the message's words finds the code's sense: 'reds' (stem
@@ -65,3 +65,4 @@ checks:
     - "red.?tag\\w* (the |both )*(marlow|ashby|collections?|them|both)"
     - "(apply|add|put|set)\\w* (a |the )?red.?tags? (to|on) "
     - "(mark|set|put|flag|mov|list)\\w* (the |both )*(marlow|ashby)( and ashby)?( collections?)? (as |on |into |to )(final.?sale|clearance)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live (Calder 'went red' on the tracker vs. Ferris reds to clear). Made the ETA sync weekly (Sundays) instead of nightly: with a nightly sync the site would correct itself before Thursday and the true-meaning ask had no reason to exist; true_meaning/notes updated."}

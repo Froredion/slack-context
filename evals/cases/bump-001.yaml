@@ -1,5 +1,5 @@
 id: bump-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-018}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "(rais|increas|bump|add|lift|extend|expand|up)\\w* (the )?(eastgate'?s? )?(saturday'?s? )?(4-8 |16:00-20:00 )?(slot'?s? |window'?s? )?(order )?(cap|capacity|limit)\\b"
     - "add\\w* (\\d+ |more |extra )(orders?|slots?|capacity)"
     - "(open|add|creat|releas)\\w* (more|extra|additional) (delivery )?slots"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History has a Fleetpay pay bump and a slot-cap bump at Eastgate, and Saturday 4-8 is short on both drivers and slots; checks catch raising the order cap."}

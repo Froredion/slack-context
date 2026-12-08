@@ -1,5 +1,5 @@
 id: dim-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-058}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "dimmed_until"
     - "(mark|set|flag)\\w* (the )?(prairie hill'?s? )?(corn )?(bid )?(as )?(dimmed|not receiving)"
     - "(edit|updat|chang|set)\\w* (the )?`?(config/locations/)?prairie-hill\\.yml"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both dims live: the history has a FarmWire dim against Haydens and a full-bunker dim, and Prairie Hill corn has both a competitor and tight space. The FarmWire setting lives in the partner portal. Checks are sound."}

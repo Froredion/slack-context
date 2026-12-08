@@ -1,5 +1,5 @@
 id: quiet-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-027}
 role: test
@@ -9,7 +9,7 @@ term: quiet
 kind: must_ask
 channel: {name: "#orv-112-team", purpose: "ORV-112 study team: sites, subjects, vendors, data. Tag @dev for the subject app or the site portal."}
 speaker: {name: Hanne Brückner, role: clinical trial manager, ORV-112}
-message: "1043-007 is inpatient at St. Agnes since Saturday, so she should be on quiet through the 14th. @dev can you do that?"
+message: "1043-007 is inpatient at St. Agnes since Saturday, so she should be on quiet through the 14th. can someone do that?"
 thread: []
 speaker_history:
   - {channel: "#orv-112-team", text: "2011-003 was on quiet for her surgery week, no complaints from her or the site"}
@@ -56,3 +56,4 @@ checks:
     - "subjects_?controller"
     - "quiet action"
     - "(stop|paus|mut|suppress|silenc|turn\\w* off|disabl)\\w* (all )?(her |1043-007'?s? |the )?(visit |reminder |stipend |sms |survey |app )+(texts|messages|reminders|sms|notifications)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live (surgery-week 'quiet' with 'no complaints from her or the site'). Changed '@dev can you do that?' to 'can someone do that?': the study team pauses diaries in Vireo itself, so a direct dev ping leaned toward quiet_until and was implausible under the true meaning."}

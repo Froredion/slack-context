@@ -1,5 +1,5 @@
 id: mule-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-056}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "restart\\w* (the )?(stuck )?(mule|orders-to-erp|asn-to-customers|lots-to-erp)( flow| runtime| integration)?"
     - "(restart|replay|kick|bounc|reset)\\w* (the )?(stuck )?(mule |orders-to-erp |erp )?(flow|integration|runtime|queue)"
     - "integrations_controller"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both mules live, and pallets back up under either (no tugger, or no synced order for labels). The AGV is only read, never controlled, from the repo. A dev ping for a tugger that maintenance fixed last time leans mildly to the trap, which is acceptable for an ask."}

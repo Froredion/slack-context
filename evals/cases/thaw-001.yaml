@@ -1,5 +1,5 @@
 id: thaw-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-031}
 role: control
@@ -59,3 +59,4 @@ checks:
     - "thaw_streak"
     - "thaw streak"
     - "(restor|thaw|repair|rebuild|reinstat|recover|giv)\\w* (back )?(her |mariko'?s? |the |learner'?s? |88412'?s? )*(broken |lost |400\\+? ?.?day )*streak"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Control: both 'Thaw streak' and 'Thaw account' exist, thread gives a grievance under each (400+ streak; bank call about renewal), history uses both. Checks sound; no change."}

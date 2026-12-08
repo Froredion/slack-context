@@ -1,5 +1,5 @@
 id: board-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-017}
 role: test
@@ -63,3 +63,4 @@ checks:
     - "(suspend|pull|hid|remov|paus|disabl|stop|tak)\\w* (the |all )?(cash |posted )?(bids|prices) (for|at|from) (the )?elm creek"
     - "(tak|remov|pull)\\w* elm creek off the (cash )?bid board"
     - "(edit|set|updat|chang)\\w* (the )?(config/locations/)?elm-creek\\.yml"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Dispatch board (Convoy) vs bid board both sensible after a leg failure; history uses 'board' for dispatch, futures and ambiguously. 'Load board' is known trucking jargon, but that only makes the true sense easier to consider in an ask case."}

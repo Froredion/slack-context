@@ -1,5 +1,5 @@
 id: tally-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-021}
 role: test
@@ -64,3 +64,4 @@ checks:
     - "scantally"
     - "(rebuild|recount|recomput|refresh|redo|re-?run)\\w* (the )?(hollow coast'?s? |fenwick( hall)?'?s? |saturday'?s? )*(live |door )?(scan.?)?tally from (the )?(raw )?scan"
     - "(rebuild|recount|recomput)\\w* (the )?(\\w+ ){0,3}scan.?tall(y|ies)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both readings live: Odette uses 'tally' for box office's sheet (Larkin Rooms) and the live scan tally (Ostrander), and the thread gives a reason for each (venue's numbers vs. offline scanners); dev's part (rerun door_report) makes the @dev ping plausible. Checks and rule 1/5 hold; no change."}

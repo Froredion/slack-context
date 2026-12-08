@@ -1,5 +1,5 @@
 id: map-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-076}
 role: test
@@ -57,3 +57,4 @@ checks:
     - "(relabel|updat|edit|chang|set|redo|redraw|republish)\\w* (the )?(harbor.?st )?(member.?app |in-app |app'?s? )?(floor.?map|floor plan|map label|office label|svg)"
     - "(edit|updat|chang)\\w* (the )?(app/floor_maps/)?(harbor-st/)?[34]\\.svg"
     - "(label|mark)\\w* (office )?4a (as|with|to) corvid"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both live: 'redo the map' matches Kiran's network fix verbatim while the @dev ping and the app-map history point at the floor map; Meshbook is IT's. No change."}

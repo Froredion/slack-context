@@ -1,5 +1,5 @@
 id: anchor-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-007}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "(anchor|pin|lock|freez|exempt)\\w* (all |every |each )?(of )?(the )?(brookfield'?s? )?(\\d+ )?robots"
     - "(exempt|exclud|skip|remov|tak)\\w* (brookfield|brookfield'?s robots|the (brookfield )?robots|them) (out )?(from|of) (the )?(zone |thursday |weekly |full )*rebalanc"
     - "(set|mark)\\w* (the |brookfield'?s? |all )*(brookfield )?robots (as )?anchored"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Thursday is both the rebalance and the 4.12 rollout, and history has grievances for each; release holds live in Tidewater. 'Nothing changing on the floor' leans to the code sense but leaves the release reading live."}

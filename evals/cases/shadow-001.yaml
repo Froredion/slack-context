@@ -1,5 +1,5 @@
 id: shadow-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-014}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "(put|mov|switch|set|plac)\\w* brookfield (in)?to (planner )?shadow mode"
     - "(roll\\w* back|revert|downgrad)\\w* (brookfield'?s? |the )*planner"
     - "(set|edit|chang|flip|updat)\\w* (brookfield'?s? |the )?(config/sites/brookfield\\.yml|shadow: ?(false|true)|shadow flag)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History uses 'shadow' for support's watch sheet and for planner shadow mode; Brookfield's fresh 4.3 upgrade and the outage keep both live. Asking @dev for a support-sheet change is a slight stretch but fine for an ask case."}

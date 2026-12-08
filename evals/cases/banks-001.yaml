@@ -1,5 +1,5 @@
 id: banks-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-080}
 role: test
@@ -63,3 +63,4 @@ checks:
     - "(reset|clear|unstick)\\w* (the )?stuck (parent )?bank(s| links| accounts)? (for|at) lincoln"
     - "(reset|clear|retr)\\w* (the )?(stuck )?micro.?deposit"
   trap_meaning: ["reset_stuck_banks", "pending_verification", "bank (account|link)", "micro.?deposit", "\\bach\\b", "parent", "payment"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "History settles Chromebook charging carts (half charged, timer, bank 4 moved for Thursday testing) over parent bank links; fee-page message is a fair pull. No change."}

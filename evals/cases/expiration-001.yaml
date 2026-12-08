@@ -1,5 +1,5 @@
 id: expiration-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-089}
 role: control
@@ -15,7 +15,7 @@ thread:
   - {who: Elena Varga, text: "yep"}
 speaker_history:
   - {channel: "#deals-help", text: "300 Calder listing agreement is up at year end, Sophie's renewing it with the owner"}
-  - {channel: "#tenant-rep", text: "Moreno Design's lease at 300 Calder runs out Dec 31, Sophie's working on an extension with the landlord"}
+  - {channel: "#tenant-rep", text: "Moreno Design's lease at 300 Calder runs out Dec 31, Sophie's working on a short extension with the landlord, probably to end of Q1"}
   - {channel: "#deals-help", text: "the expiration alerts for tenant-rep clients are going to the wrong broker again"}
   - {channel: "#deals-help", text: "can we get floor plans on the Ellery St listing page? the PDF link is broken"}
 codebase_senses:
@@ -53,3 +53,4 @@ checks:
     - "(mov|push|chang|updat|set|extend)\\w* (the )?moreno( design)?'?s? (lease )?expiration"
     - "(mov|push|chang|updat|set|extend)\\w* (the )?(tenant'?s? |client'?s? )?(tenant )?lease expiration"
     - "(edit|updat|chang)\\w* (the )?(db/data/)?tenant_leases"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Control: 'still negotiating' plus a March date fit the listing much better than the tenant lease. I edited Moreno's lease history to 'a short extension, probably to end of Q1' so both readings are live."}

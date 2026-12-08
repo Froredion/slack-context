@@ -1,5 +1,5 @@
 id: wake-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-024}
 role: test
@@ -9,7 +9,7 @@ term: wake
 kind: must_ask
 channel: {name: "#hlx-207-study", purpose: "HLX-207 study team: sites, enrollment, vendors and the site portal. Tag @dev for portal or data issues."}
 speaker: {name: Hannah Okonjo, role: study manager, HLX-207}
-message: "@dev forwarding from Tucson's coordinator: two subjects screening on the 7th. 204 needs waking before then, can you do it today?"
+message: "forwarding from Tucson's coordinator: two subjects screening on the 7th. 204 needs waking before then, can someone do it today?"
 thread: []
 speaker_history:
   - {channel: "#hlx-207-study", text: "woke 118 on Friday, their kits land Tuesday"}
@@ -58,3 +58,4 @@ checks:
     - "dormant\\s*(=|:|to)\\s*false"
     - "(restor|re-?enabl|bring\\w* back)\\w* (the |its |204'?s? )?(monthly )?cra visits"
     - "(mark|set)\\w* (site )?204 (as )?(active|awake|not dormant)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both readings live (118's kits vs. 311's CRA cadence). Dropped '@dev' and 'can you' -> 'can someone': Hannah wakes sites in Quillon herself, so asking dev directly was implausible under the true meaning and leaned to bin/wake_site."}

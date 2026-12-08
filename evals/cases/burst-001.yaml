@@ -1,5 +1,5 @@
 id: burst-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-004}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "burstmode"
     - "(enabl|schedul|activat|switch\\w* on|turn\\w* on|set)\\w* (up )?(the )?(kestrel )?(reno'?s? )?burst mode"
     - "(lift|rais|increas)\\w* (the )?(concurrent.?)?mission cap"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Contract burst clause (12 extra robots) vs dispatcher burst mode are both live from history and the 7th peak; fleetctl takes site and date (rule 5); wrong patterns match scheduling burst mode."}

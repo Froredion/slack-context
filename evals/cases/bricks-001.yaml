@@ -1,5 +1,5 @@
 id: bricks-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-060}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "homebrick"
     - "(reset|restor|refresh|rotat|swap|clear|reload|re-?run)\\w* (the )?(northside'?s? )?(home.?screen |promo |app )(bricks?|tiles?|grid)"
     - "(reset|restor)\\w* (the )?(northside'?s? |hub'?s? )?(default )?(brick|tile|home.?screen) layout"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both bricks live: the history has stale home-screen tiles and handhelds on the charging rack, and 'stuck on yesterday' fits the failed rotation job and a stale device session. Handheld reset is physical. Checks are sound."}

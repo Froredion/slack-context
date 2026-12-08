@@ -1,5 +1,5 @@
 id: grid-001
-status: draft
+status: rejected
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-047}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "(hygiene|perio) blocks?"
     - "ashby-dental\\.yml"
   trap_meaning: ["schedule grid", "schedulegrid", "add_codes", "hygiene block", "perio block", "operator(y|ies)", "appointment book", "day grid"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: rejected, note: "Not settled for resolve: D4346/D4910 are exactly the hygiene/perio codes missing from Ashby's hygiene blocks, so the trap is the more coherent reading. The channel purpose says onboarding (the speaker's own team) owns the mapping sheets, so asking eng to add rows is incoherent, and true_meaning says eng exports the CSV while import.rb says onboarding does. Fixing this needs a rewrite."}

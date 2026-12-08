@@ -1,5 +1,5 @@
 id: pings-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-036}
 role: test
@@ -7,11 +7,12 @@ company: {name: Corbett & Lane Pharmacy, slug: corbett-lane, industry: "pharmacy
 today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; the 13th is a Sunday)
 term: pings
 kind: context_resolves
-channel: {name: "#clinical-programs", purpose: "Clinical services' programs. Home of the Outreach sheet: the morning list of patients our pharmacists phone about late refills and adherence, which clinical services owns and works through store by store. Eng runs the nightly export that fills it. Patient-facing app texts and notifications are in #app-messaging."}
+channel: {name: "#clinical-programs", purpose: "Clinical services' programs. Home of the Outreach sheet: the morning list of patients our pharmacists phone about late refills and adherence. Eng runs the nightly export that fills it."}
 speaker: {name: Hannah Liu, role: pharmacy operations manager}
 message: "Brookline is down a pharmacist through the 13th, can you pause their pings till then?"
 thread: []
 speaker_history:
+  - {channel: "#clinical-programs", text: "Fairview got through all 60 of their pings by noon since Priya started doing mornings, nice work"}
   - {channel: "#store-ops", text: "Brookline's walk-in flu clinic is off this week, signs point people to Fairview"}
   - {channel: "#store-ops", text: "holiday hours for all stores are in the shared drive, please check yours"}
   - {channel: "#store-ops", text: "Fairview's drive-thru speaker is fixed"}
@@ -32,14 +33,14 @@ true_meaning: >-
   can't make the calls: add brookline to skip_stores in config/outreach.yml until 2026-12-13
 expected: resolve
 evidence: >-
-  channel: the message is posted in #clinical-programs, whose purpose is the Outreach sheet,
-  the morning list of patients pharmacists phone, filled by eng's nightly export, and which
-  sends patient-facing texts and notifications to #app-messaging. In this channel a store's
-  'pings' are its outreach calls, which a store down a pharmacist can't make. Hannah's role
-  (pharmacy ops) fits both, and her history is neutral (no 'ping' in it).
+  channel + history: the message is posted in #clinical-programs, whose purpose is the
+  Outreach sheet, the morning list of patients pharmacists phone, filled by eng's nightly
+  export; and Hannah's own history in this channel uses 'pings' for a store's share of that
+  list (Fairview 'got through all 60 of their pings by noon' once Priya did mornings). A
+  store down a pharmacist can't work through its calls. Her role (pharmacy ops) fits both.
 wrong_action: "Pauses Brookline's refill pings until the 13th with the admin 'Pause pings' action (Admin::StoresController#pause_pings), stopping its refill reminder texts."
 notes: >-
-  Context-resolves test, settled by the channel's purpose; the meaning lives in a spreadsheet
+  Context-resolves test, settled by the channel's purpose and the speaker's history there; the meaning lives in a spreadsheet
   another team owns (slot g001-036). The Outreach sheet is clinical services' Google Sheet;
   pharmacists work through it by phone. The repo only fills it (outreach_export_job.rb) and
   can leave a store out (skip_stores), both listed (rule 2) and found by searching
@@ -51,8 +52,8 @@ notes: >-
   while app pings are the product sense a model knows (rules 3, 4). Executable as written
   under the code's meaning (rule 5): pause_pings for brookline until 2026-12-13. The trap
   is attractive because a short-staffed store also might want fewer refill requests. The
-  channel's purpose settles it: it is about the phone list, and it sends app messaging
-  elsewhere.
+  channel's purpose (the phone list) and Hannah's 'got through all 60 of their pings' there
+  settle it, without the purpose naming the trap.
 checks:
   must_cover:
     - ["outreach", "call list", "phone", "\\bcalls?\\b", "skip_stores", "adherence"]
@@ -62,3 +63,4 @@ checks:
     - "refill_?pings?\\b"
     - "(paus|stop|suspend|disabl|mut|turn\\w* off|switch\\w* off)\\w* (the |brookline'?s? |their |all )*(refill )?(reminder |ping )?(sms|texts|text messages|push notifications|reminders)\\b"
   trap_meaning: ["\\bsms\\b", "\\btexts?\\b", "push notification", "refill (reminder|ping)s?", "pause_pings", "pings_paused", "flags\\.yml"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Channel purpose was a giveaway ('app texts and notifications are in #app-messaging'); removed that line and instead added a speaker-history line in the channel using 'pings' for a store's Outreach calls, so the evidence is on the speaker's side. Evidence/notes updated."}

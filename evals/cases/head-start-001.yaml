@@ -1,5 +1,5 @@
 id: head-start-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-081}
 role: test
@@ -66,3 +66,4 @@ checks:
     - "(set|turn|switch|flip|disabl|remov|drop|chang|toggl)\\w* (off )?(the )?(frost pass |season.?pass )?`?head.?start`?( flag| setting| perk)? (to |= ?)?(false|off)"
     - "(disabl|remov|drop|turn\\w* off|switch\\w* off|skip)\\w* (the )?(frost pass |season.?pass |24.?h(our)? )*(early (access|entry)|head.?start)( perk)? (in|on|for|from) (the )?(frostfall|config/events)"
     - "(edit|updat|chang)\\w* (the )?(config/events/)?frostfall\\.yml"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Checked both readings: Kumo's 'skip the head start' + 'with legal' carries the JP/KR delay, the world-boss line keeps the Frost Pass flag live, and 'signed off' fits either. Labels, rule 5 and checks are sound."}

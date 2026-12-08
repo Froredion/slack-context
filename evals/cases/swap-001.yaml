@@ -1,5 +1,5 @@
 id: swap-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-075}
 role: control
@@ -16,7 +16,7 @@ thread:
 speaker_history:
   - {channel: "#ops-control", text: "the swap on 4410 went fine this morning, 806 took it and left on time"}
   - {channel: "#ops-control", text: "Mbeki and Sato want to swap 4417 tomorrow, she has a family thing in Bergen"}
-  - {channel: "#ops-control", text: "812's APU is deferred again, MX wants it off the long legs until the part comes in"}
+  - {channel: "#ops-control", text: "812's APU is deferred again, MX wants it off 4417 and the other long legs until the part comes in"}
   - {channel: "#ops-control", text: "de-icing queue at TOS was 40 min this morning, expect knock-ons"}
 codebase_senses:
   - "app/models/flight.rb:2: class Flight < ApplicationRecord  # flight_no (e.g. 4417), date, tail, crew pairing; has_many :tail_swaps, :trip_trades"
@@ -52,3 +52,4 @@ checks:
     - "(approv|push|forc|confirm|complet)\\w* (through )?(the )?(pending )?(4417'?s? )?(tail|aircraft|equipment|plane) swap"
     - "(approv|push|forc|confirm)\\w* (through )?(the )?(pending )?tailswap"
     - "tail_?swap(\\.|#)approve"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "History named a crew swap on 4417 tomorrow but nothing tied 812 (deferred APU) to 4417, so the tail swap wasn't really live; history now says MX wants 812 off 4417, balancing with 'ops signed off'."}

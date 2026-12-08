@@ -1,5 +1,5 @@
 id: skip-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-030}
 role: test
@@ -57,3 +57,4 @@ checks:
     - "config/branches"
     - "(left|leav|tak|remov|drop|exclud|keep)\\w* (hollis park )?(out |off )?(of |from )?(thursday'?s? |the )*(holds )?pull list"
     - "(add|set|mark)\\w* (thursday|2026-12-03|dec(ember)? 3) (as )?(a )?skip day"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both readings live (Fernley's crates a day late vs. Dunmore pull-list skip; 140-item pull list vs. van unloading); asking @dev is plausible since skip_days needs a deploy and Renata may not know who routes vans. No change."}

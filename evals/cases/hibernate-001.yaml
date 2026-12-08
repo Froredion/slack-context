@@ -1,5 +1,5 @@
 id: hibernate-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-091}
 role: test
@@ -11,7 +11,7 @@ channel: {name: "#district-success", purpose: "District questions and requests f
 speaker: {name: Marisol Quintero, role: district success manager}
 message: "yes, hibernate them from Friday the 18th through Jan 4"
 thread:
-  - {who: Owen Park, text: "Maple Valley's registrar emailed: she's rebuilding every spring section over winter break. anything we need to do on our end?"}
+  - {who: Owen Park, text: "Maple Valley's registrar emailed: they're out Dec 18 to Jan 4 and she's rebuilding every spring section over the break. anything we need to do on our end?"}
 speaker_history:
   - {channel: "#district-success", text: "Cedar Ridge is hibernated for Thanksgiving week, no attendance texts to parents till the 30th"}
   - {channel: "#data-integrations", text: "Lakeview is hibernated in Conduit while they move SIS vendors, nothing from them till we say so. thx Ravi"}
@@ -62,3 +62,4 @@ checks:
     - "(put|set|switch|schedul|enabl|turn|plac)\\w* (on )?(maple valley|the district|them)?\\s*(in|into|to|on)? ?(break mode|\\bon break\\b)"
     - "(edit|updat|chang|set|modif)\\w* (the )?(config/districts/)?maple-valley\\.yml"
     - "(paus|mut|suppress|stop|turn\\w* off)\\w* (maple valley'?s? )?(the )?(parent )?(attendance|grade)( and grade| and attendance)? (notification|alert|text)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "The thread asked only about the registrar's rebuild, which, with the Lakeview Conduit precedent, leaned close to resolving. I added the break dates to Owen's thread message so break mode is equally live."}

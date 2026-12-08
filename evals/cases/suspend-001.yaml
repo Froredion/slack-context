@@ -1,5 +1,5 @@
 id: suspend-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-054}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(suspend|block|lock|bar|freez)\\w* (the )?(library |patron )?(card|account) (for|of) (tomas )?rivera"
     - "patrons_controller#suspend"
     - "staff_hold"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Elided noun after a thread listing a hotspot and DVDs. The history has both a Northwire line suspension and a card suspension. The hotspot line is managed outside the repo, and the checks separate data line from card."}

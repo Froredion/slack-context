@@ -1,5 +1,5 @@
 id: freezer-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-063}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "(edit|updat|chang|modif)\\w* (the )?(`)?config/clients/freezer"
     - "(block|stop|disabl|prevent|freez)\\w* (all )?(new )?job orders (for|from) lumen"
     - "(put|place|mark)\\w* lumen( health)? on credit hold"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Forwarded ask with history keeping credit hold (Corvel) and off-limits (don't call a client's people) both live, and Lumen fits both (MSA signing, late invoices). Checks name both senses. No change."}

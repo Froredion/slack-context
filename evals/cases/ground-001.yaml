@@ -1,5 +1,5 @@
 id: ground-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-009}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "\\bground!"
     - "(ground|mark|set|flag|pull|tak|remov)\\w* (kjr-?4471|the (car|vehicle|altima)|it) (as grounded|grounded|off the (rentable )?(fleet|list)|out of (the )?(rentable fleet|service)|from (the )?(rentable fleet|availability))"
     - "(status|set)\\w* (to )?:?grounded"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "'Back within two days' and fleet security handling 7+ day overdues pull toward starter-disable, while the @dev ask and Fleet Admin channel purpose pull toward grounding; both live. Checks fine."}

@@ -1,5 +1,5 @@
 id: booth-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-095}
 role: test
@@ -9,7 +9,7 @@ term: booth
 kind: must_ask
 channel: {name: "#claims-desk", purpose: "Open auto claims: adjusters, desk appraisers and claims support. Tag @dev for the claims console or the claimant app."}
 speaker: {name: Petra Lindahl, role: senior adjuster}
-message: "@dev can we get the Delgado car back through the booth? shop says the hood damage is worse than it looked"
+message: "can we get the Delgado car back through the booth? shop says the hood damage is worse than it looked"
 thread:
   - {who: Sam Oduya, text: "Delgado = CLM-7714, the 2019 Civic at Kingsley Collision"}
 speaker_history:
@@ -60,3 +60,4 @@ checks:
     - "booth::invite"
     - "(send|resend|text|issu|generat|trigger)\\w* (delgado |the claimant |them |him |her )?(a )?(new |fresh |another )?(photo )?booth (link|invite|session)"
     - "(new|fresh|another) (photo )?booth link"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Removed '@dev' from the message: under the true meaning a senior adjuster asking engineering to request a Sightline reinspection, done in Sightline's portal, is implausible, so it is now a general desk ask. The labels and checks were sound."}

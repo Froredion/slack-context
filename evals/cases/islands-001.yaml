@@ -1,5 +1,5 @@
 id: islands-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-038}
 role: test
@@ -60,3 +60,4 @@ checks:
     - "(delet|remov|prun|clean|clear)\\w* (up )?(the |duisburg'?s? |any |all )*(unreachable |orphan(ed)? |disconnected |island |dead )*(nav(igation)?.?graph |graph )?(nodes|islands|subgraphs?) (from|in|on|out of) (the |duisburg'?s? )*(nav|map|graph)"
     - "(delet|remov|prun)\\w* (the |duisburg'?s? |any |all )*(unreachable|orphan(ed)?|disconnected|island|dead) (nav(igation)?.?graph )?nodes"
     - "republish\\w* (the |duisburg'?s? )*map"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both readings live (Tilburg night shift 'left islands' vs. Rotterdam remap islands pruned; fresh map v31 at Duisburg). Physical-world meaning honestly absent from the repo; checks sound. No change."}

@@ -1,5 +1,5 @@
 id: chase-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-042}
 role: control
@@ -53,3 +53,4 @@ checks:
     - "claims::chase"
     - "(run|trigger|kick)\\w* (off )?(the |lakeview'?s? )*(insurance )?claims? chase"
     - "(re-?send|re-?submit|re-?file)\\w* (the |lakeview'?s? |all |any )*(unpaid |outstanding |open |aging |aged )*(insurance )?claims"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Control: both chases are in code and executable for lakeview-family, and the history has a Lakeview claims problem and a Lakeview patient-text problem. Balanced; checks name both."}

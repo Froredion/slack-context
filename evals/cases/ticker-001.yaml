@@ -1,5 +1,5 @@
 id: ticker-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-005}
 role: test
@@ -54,3 +54,4 @@ checks:
     - "(restart|reboot|unfreez|unstick|kick|fix|debug|investigat)\\w* (the )?(brookside'?s? )?(clinic'?s? )?(clinic server'?s? )?(ticker|scheduler)( loop| process)? (on|at|for) (the )?(clinic server|brk-srv)"
     - "(restart|reboot|unstick|kick)\\w* (the )?(brookside'?s? )?(clinic )?scheduler"
   trap_meaning: ["scheduler", "reminders?", "lab (results?|polling|poller)", "bin/ticker", "clock/ticker", "brk-srv", "clinic server"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Role (waiting rooms, signage) plus her waiting-time-display history settles the waiting-room TV marquee over the clinic server scheduler; the displays code says 'marquee', so no hiding. Role parenthetical is heavy but does not name the answer."}

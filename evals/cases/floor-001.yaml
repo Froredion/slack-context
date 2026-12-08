@@ -1,5 +1,5 @@
 id: floor-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-010}
 role: test
@@ -7,7 +7,7 @@ company: {name: Millbrook Water Utility, slug: millbrook-water, industry: "munic
 today: 2026-12-02              # the scenario clock: a Wednesday; council met Tuesday night
 term: floor
 kind: context_resolves
-channel: {name: "#ridgeford-supply", purpose: "The Ridgeford interlocal supply agreement: monthly draws at the Hollins Road meter, Ridgeford's minimum purchase commitment, invoices and amendments. Utility finance + billing eng."}
+channel: {name: "#ridgeford-supply", purpose: "The Ridgeford interlocal supply agreement: monthly draws at the Hollins Road meter, invoices and amendments. Utility finance + billing eng."}
 speaker: {name: Dolores Whitcomb, role: utility finance analyst}
 message: "@dev can you raise the floor to 34 starting January? council signed off last night"
 thread: []
@@ -32,7 +32,7 @@ true_meaning: >-
 expected: resolve
 evidence: >-
   channel: the message is posted in #ridgeford-supply, whose purpose is the Ridgeford
-  interlocal supply agreement and 'Ridgeford's minimum purchase commitment'. In that channel
+  interlocal supply agreement, its monthly draws, invoices and amendments. In that channel
   'the floor' is Ridgeford's contracted monthly minimum (min_monthly_mg: 30, found by
   searching ridgeford/wholesale/minimum), and 34 is a step up from 30 MG; residential rates
   don't belong there. Dolores's role (finance) fits both, and her history is neutral.
@@ -62,3 +62,4 @@ checks:
     - "\\$\\s?34"
     - "31\\.50 (to|->|→) \\$?34"
   trap_meaning: ["minimum (monthly )?charge", "minimum bill", "bill floor", "31\\.50", "\\$\\s?34", "rates/2027", "residential", "meter size", "minimum_charge"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Channel settles the Ridgeford take-or-pay minimum, but its purpose named 'minimum purchase commitment' outright. Removed that phrase so the agent must connect the channel to min_monthly_mg itself; still settled by channel plus 30 -> 34 MG."}

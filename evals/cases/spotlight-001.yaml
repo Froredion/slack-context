@@ -1,5 +1,5 @@
 id: spotlight-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-073}
 role: test
@@ -25,7 +25,7 @@ codebase_senses:
   - "config/events/frostfall.yml:3: starts_at: 2026-12-03T17:00:00Z  # Frostfall: snow tiles, ice fishing quests"
   - "config/events/harvest_hollow.yml:4: ends_at: 2026-12-03T17:00:00Z"
   - "client/Assets/Scripts/UI/ShopSpotlight.cs:12: // banner slot above the shop grid; reads config/shop/spotlight.yml"
-  - "fastlane/Fastfile:22: lane :metadata do  # listing text and screenshots only; promo cards in the two consoles are made by hand by the producers"
+  - "fastlane/Fastfile:22: lane :metadata do  # listing text and screenshots only; promo cards in the two consoles are made by hand (producers, or whichever dev has console access when they ask)"
 other_senses: []
 true_meaning: >-
   replace Harvest Hollow with Frostfall as the game's promotional event card on the App Store
@@ -64,3 +64,4 @@ checks:
     - "(swap|chang|switch|set|updat|replac)\\w* (the )?(spotlight|featured) (bundle|pack)"
     - "(spotlight|feature)\\w* (the )?frostfall_?pack"
   trap_meaning: ["\\bshop\\b", "bundle", "\\bpack\\b", "spotlight\\.yml", "liveops:spotlight", "frostfall_pack"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "History settles store promo cards, but the Fastfile said producers make them by hand, which made an @dev ask point back at the shop config; the comment now says producers or a dev with console access do it, so the ask fits the true meaning."}

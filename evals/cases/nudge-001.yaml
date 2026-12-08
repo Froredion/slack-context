@@ -1,5 +1,5 @@
 id: nudge-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-053}
 role: test
@@ -58,3 +58,4 @@ checks:
     - "(send|fire|trigger|push)\\w* (the |a |an |another )?(hanleys?'? |them )?(a |an )?(app |sms |text |email )?nudge"
     - "(nudg|remind|text|email|ping)\\w* (the )?hanleys? (to|about) (e-?)?sign"
     - "(re-?)?send\\w* (them |the hanleys )?(the )?(sign_nem|nem|net.?metering|utility) agreement"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Both nudges live: the history has a tracker nudge (Okafor PTO) and an app nudge (Lindqvist), and the Hanleys have an open-agreement task and a PTO delay. The speaker does both herself, so the @dev ping is symmetric."}

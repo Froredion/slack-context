@@ -1,5 +1,5 @@
 id: doubles-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-078}
 role: test
@@ -59,3 +59,4 @@ checks:
     - "(clear|remov|resolv)\\w* (the |millrace'?s? )*(flagged |november )*(duplicate|double[ -]charg|double[ -]click)"
     - "flagged_double"
   trap_meaning: ["duplicate", "refund", "\\bvoid", "clear_doubles", "double.?charg", "double.?click", "flagged_double"]
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "#partner-desk purpose (Matchwell match requests, verification) settles employer matches over duplicate donations; 'doubles' for matches is close to fundraising marketing language ('double your gift'), a mild rule 3 risk. No change."}

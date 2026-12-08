@@ -1,5 +1,5 @@
 id: push-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-050}
 role: test
@@ -13,7 +13,7 @@ message: "Bellmore Presents just called: Halloran Twins on Saturday the 12th is 
 thread: []
 speaker_history:
   - {channel: "#promoter-desk", text: "the Moth & Lantern push went great: Dario's crew did 300 posters and the record shops on Fulton, sold 280 in a week"}
-  - {channel: "#promoter-desk", text: "Juniper's push went out at 8am instead of 6pm, Bellmore wasn't thrilled"}
+  - {channel: "#promoter-desk", text: "Juniper's push went out at 11am instead of 6pm, Bellmore wasn't thrilled"}
   - {channel: "#promoter-desk", text: "Bellmore Presents wants a promo code for the Halloran Twins radio spots"}
   - {channel: "#random", text: "who has the spare HDMI adapter from the meeting room"}
 codebase_senses:
@@ -58,3 +58,4 @@ checks:
     - "push\\[halloran"
     - "(schedul|send|set|queu|book|creat)\\w* (up )?(an? |the )?(app |event )?push (notification|campaign)"
     - "(schedul|send|queu)\\w* (an? |the )?(event |app )?push (for|to) (the )?(halloran|followers|past buyers|fans)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "Both pushes live. The history line said Juniper's push went out at 8am, but push_quiet_hours.rb blocks 22:00-09:00, which made that line readable only as a street-team push and leaned the case to resolve. Changed it to 11am."}

@@ -1,5 +1,5 @@
 id: sweep-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-008}
 role: test
@@ -62,3 +62,4 @@ checks:
     - "sweep_?job"
     - "ledger:sweep"
     - "(rerun|re-run|run|trigger|kick|send|resend|re-send|requeu|retr)\\w* (off |out )?(the |tonight'?s? |lakeview'?s? |nightly )*(reminders?|confirmations?|sms|texts?)( requests?| texts?| messages?| sweep| job)?\\b"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: pass, note: "Practice services lead with lapsed-coverage and missing-reminder complaints for Lakeview keeps both live; verify_queue_export is honestly present and not reached by message words."}

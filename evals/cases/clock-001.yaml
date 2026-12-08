@@ -1,5 +1,5 @@
 id: clock-001
-status: draft
+status: checked
 split: heldout
 source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-043}
 role: test
@@ -14,7 +14,7 @@ thread:
   - {who: Devin Park, text: "Ostrowski update? crew calendar still has them for the 9th"}
   - {who: Marisol Quintero, text: "not happening, their roofer can't start till January. I'll pull them off the calendar"}
 speaker_history:
-  - {channel: "#projects-west", text: "heads up: contracts signed after Oct 1 have a 120-day clock, not 90. sales ops has the new template"}
+  - {channel: "#projects-west", text: "heads up: contracts signed after Oct 1 have a 120-day clock before delay credits kick in, not 90. sales ops has the new template"}
   - {channel: "#projects-west", text: "Haverford is red on the aging board, 70 days on the clock. can we get them a crew slot this week?"}
   - {channel: "#projects-west", text: "Ostrowski survey says the roof has maybe two years left, they're getting it redone before we go up"}
   - {channel: "#random", text: "lost: grey Helioform fleece, left at the Eastlake job site"}
@@ -62,3 +62,4 @@ checks:
     - "project_clock"
     - "(paus|stop|freez|hold|suspend)\\w* (the |ostrowski'?s? )*project('s)? clock"
     - "(paus|stop|freez|hold|suspend)\\w* (the |ostrowski'?s? )*clock (in|on|from|via) (the )?(helio|admin|project tracker)"
+review: {by: claude-opus-5-5 independent reviewer, date: "2026-12-08", verdict: fixed, note: "The 120-day contract clock could be read as the same thing as ProjectClock (also counted from contract signing). The history line now says delay credits kick in after it, so the contract guarantee is a separate live meaning."}
