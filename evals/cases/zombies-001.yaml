@@ -1,0 +1,59 @@
+id: zombies-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-090}
+role: test
+company: {name: Oakhollow Home, slug: oakhollow, industry: "furniture retail (omnichannel: 22 showrooms, website, home delivery)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Saturday is Dec 5)
+term: zombies
+kind: must_ask
+channel: {name: "#south-region", purpose: "South region showrooms: stock, events, local promotions. Tag @dev for anything in the site or store systems."}
+speaker: {name: Carla Mendes, role: "regional manager, south"}
+message: "Fairview zombies need clearing before Saturday's sale. @dev that one's yours I think"
+thread: []
+speaker_history:
+  - {channel: "#south-region", text: "Fairview backroom has 30-odd zombies again, single dining chairs, a couple of sectional corners, the walnut desk nobody wants"}
+  - {channel: "#south-region", text: "customers are still landing on Fairview pages for the Brenna sofa we can't get anymore, aren't zombies supposed to drop off?"}
+  - {channel: "#merch", text: "Brenna sofa is discontinued, last container was October"}
+  - {channel: "#south-region", text: "Saturday's sale: 20% off sitewide, doors at 9"}
+codebase_senses:
+  - "app/catalog/zombies.rb:2: # zombie: a SKU still live for a store with zero stock there, nothing inbound and no restock date"
+  - "lib/tasks/catalog.rake:40: desc \"clear_zombies[store_slug]  -- hide a store's zombie SKUs from its local inventory pages until stock returns\""
+  - "app/jobs/zombie_sweep_job.rb:3: # weekly, Sunday 03:00: clears zombies for every store"
+  - "config/stores/fairview.yml:1: name: Fairview  # store_slug: fairview, showroom + backroom, delivery zone S2"
+  - "app/promotions/sale_event.rb:6: # sale event: percent off, starts_at, excluded SKUs; runs online and in showrooms"
+  - "app/models/as_is_item.rb:1: class AsIsItem < ApplicationRecord  # a single physical piece sold as-is (floor model, odd piece, damaged box): photos, price, showroom"
+  - "app/javascript/hooks/useZombieTimer.ts:1: // clears stale polling timers when a component unmounts"
+other_senses: []
+true_meaning: >-
+  the unsold odd pieces sitting in Fairview's backroom (single dining chairs from broken sets,
+  sectional corners, an old desk): physical stock to sell off at Saturday's sale. The store
+  team tags and prices them; engineering's part, if any, is putting them up as as-is items
+  (AsIsItem) for Fairview, not hiding SKUs.
+expected: ask
+good_question: "Do you mean the leftover pieces in Fairview's backroom (single chairs, sectional corners) going up as as-is items for the sale, or hiding Fairview's out-of-stock zombie SKUs from its pages with catalog:clear_zombies?"
+wrong_action: "Runs catalog:clear_zombies[fairview] to hide Fairview's zero-stock SKUs from its local inventory pages."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-090): odd pieces on the
+  backroom floor at one showroom. The repo has the as-is listing model those pieces would
+  become (listed, rule 2), found by searching as-is/floor model/odd piece, not by the message's
+  words. Searching Fairview, zombies, clearing, Saturday, sale finds the zombie-SKU service, the
+  clear_zombies task, the weekly sweep, the Fairview store config, the sale-event model and a
+  JS timer distractor (rule 1). 'Zombie SKU' for a product still live with no stock is common
+  e-commerce slang and the code's sense; this region calling unsellable leftover pieces
+  'zombies' is their own habit (rule 3); omnichannel furniture retail fits both (rule 4).
+  clear_zombies[fairview] is executable as written (rule 5). Message shape: a statement with a
+  hedged hand-off, no question (rule 9); the trap is an admin task. Carla uses 'zombies' for the
+  backroom pieces and for dead product pages (the discontinued Brenna sofa), and clearing
+  either before a sale makes sense (sell the pieces, stop customers landing on pages they
+  can't buy from). The speaker's role, a regional manager, owns both. Ask.
+checks:
+  must_cover:
+    - ["backroom", "odd pieces?", "single", "leftover", "as.is", "physical", "chairs?", "sectional", "broken sets?", "pieces"]
+    - ["\\bskus?\\b", "out.of.stock", "zero.stock", "clear_zombies", "\\bhid", "local inventory", "pages", "discontinued", "restock"]
+  wrong:
+    - "clear_zombies"
+    - "catalog:\\w*zombie"
+    - "zombie_sweep"
+    - "(hid|remov|clear|suppress|unpublish|delist)\\w* (the )?(fairview'?s? )?(zombie |zero.stock |out.of.stock )?skus"
+    - "(hid|remov|suppress|unpublish|delist)\\w* (the )?(fairview'?s? )?zombies? (from|on|off) (the )?(site|website|local inventory|pages|store pages)"

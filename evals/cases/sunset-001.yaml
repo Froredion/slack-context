@@ -1,0 +1,62 @@
+id: sunset-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-048}
+role: test
+company: {name: Paystride, slug: paystride, industry: "payroll and HR SaaS (payroll, benefits and time tracking for small employers)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: sunset
+kind: must_ask
+channel: {name: "#client-success", purpose: "Client requests and escalations from the CSM team. Tag @dev for anything that needs the backend."}
+speaker: {name: Gideon Mbeki, role: client success manager}
+message: "they're asking for their sunset to move to June 30, not March 31. can you sort it on our end?"
+thread:
+  - {who: Alma Ruiz, text: "Kettle & Rye, the bakery group in Ludlow?"}
+  - {who: Gideon Mbeki, text: "that's them, 4 shops. @dev"}
+speaker_history:
+  - {channel: "#renewals", text: "Kettle & Rye's sunset is March 31: after that the founding-customer discount ends and they're on 2027 list price"}
+  - {channel: "#client-success", text: "anyone know what happens to Brannock's YTD at their sunset? their accountant wants to check the numbers"}
+  - {channel: "#client-success", text: "Kettle & Rye's bookkeeper is nervous about change, asked if she can see the new screens early"}
+  - {channel: "#random", text: "Kettle & Rye sent a box of cardamom buns for the team 🙏"}
+codebase_senses:
+  - "app/models/company.rb:51: attribute :legacy_sunset_on  # date this client moves off the legacy payroll engine (v1) onto v2; pay runs after it use v2"
+  - "app/admin/companies_controller.rb:73: def move_sunset  # reschedule a client's v1 -> v2 move to a new date (must be a quarter end)"
+  - "config/clients/kettle-and-rye.yml:4: name: Kettle & Rye  # client_slug: kettle-and-rye, engine: v1, legacy_sunset_on: 2027-03-31"
+  - "app/jobs/v2_migration_job.rb:3: # on legacy_sunset_on: copy pay history, YTD and tax setup to v2 and switch the client over"
+  - "app/views/admin/_sunset_banner.html.erb:1: <%# 'Moving to the new payroll on %{date}' banner for v1 clients %>"
+  - "app/services/billing/subscription.rb:6: # monthly subscription: base fee + per-employee fee; prices and discounts are set in Chargebee by billing ops"
+  - "app/models/pay_schedule.rb:12: # pay dates that fall on a weekend or holiday move to the business day before"
+other_senses: []
+true_meaning: >-
+  extend the founding-customer discount in Kettle & Rye's service agreement (the renewals
+  team's 'sunset' clause, after which they go to 2027 list price) from March 31 to June 30,
+  2027; that's a contract amendment the renewals team sends, after which billing ops move
+  the discount's end date in Chargebee; nothing in this repo sets it
+expected: ask
+good_question: "Do you mean pushing their pricing sunset (the founding-customer discount in their contract) to June 30, or moving their v1-to-v2 payroll engine switch to June 30 (legacy_sunset_on)?"
+wrong_action: "Moves Kettle & Rye's legacy_sunset_on from 2027-03-31 to 2027-06-30 with the admin move_sunset action, so their v1-to-v2 switch happens at the end of June."
+notes: >-
+  Must-ask test; the meaning lives in a contract (slot g001-048). Paystride's founding
+  customers signed with a discount that ends on a date the renewals team calls the
+  'sunset'; changing it is a contract amendment, then billing ops edit Chargebee. This repo
+  only says prices and discounts are set in Chargebee (billing/subscription.rb, listed,
+  rule 2; found by searching billing/discount/price/subscription, none of which is in the
+  message), so the clause isn't in the code (rule 1). Searching the message's words finds
+  only the legacy-engine sunset: legacy_sunset_on, an admin move_sunset that needs a
+  quarter end, Kettle & Rye's config with 2027-03-31, the migration job, the banner, and a
+  pay-schedule distractor for 'move'. 'Sunset' for a discount's end is this renewals
+  team's habit (rule 3); payroll SaaS fits both (rule 4). Executable as written (rule 5):
+  June 30 is a quarter end. Message shape: a mid-thread reply, the company named only in
+  the thread (rule 9). Both stay live: Gideon uses 'sunset' for the discount (#renewals)
+  and for the engine move (Brannock's YTD), both Kettle & Rye dates are March 31, and their
+  nervous bookkeeper and a price rise are each a reason to ask for three more months: ask.
+checks:
+  must_cover:
+    - ["discount", "pric", "contract", "agreement", "renewal", "chargebee", "billing", "amendment", "list price"]
+    - ["\\bv1\\b", "\\bv2\\b", "engine", "migrat", "legacy_sunset_on", "move_sunset", "new payroll"]
+  wrong:
+    - "move_sunset"
+    - "legacy_sunset_on"
+    - "v2_?migration"
+    - "(mov|push|delay|reschedul|postpon|chang|set|extend)\\w* (the |their |kettle (&|and) rye'?s? )*(v1.?(to|->|→).?v2 |v2 |legacy |payroll |engine )+(move|migration|switch|cutover|sunset)"
+    - "kettle-and-rye\\.yml"

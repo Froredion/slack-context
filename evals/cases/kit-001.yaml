@@ -1,0 +1,60 @@
+id: kit-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-046}
+role: test
+company: {name: Lanternway Staffing, slug: lanternway, industry: "recruiting agency (contract IT and finance staff placed at client firms)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (Monday the 7th is Dec 7)
+term: kit
+kind: must_ask
+channel: {name: "#placements", purpose: "Contractor starts, extensions and client requests. Recruiters, contractor care and eng."}
+speaker: {name: Hannah Mercer, role: contractor care lead}
+message: "she says she never got her kit. @dev can you resend it today so she has it before Monday?"
+thread:
+  - {who: Owen Achterberg, text: "Okafor = the Halcyon Bank data engineer?"}
+  - {who: Hannah Mercer, text: "yes, starts Monday the 7th"}
+speaker_history:
+  - {channel: "#placements", text: "kits for the January Halcyon cohort are imaged and boxed in the supply room, 12 of them"}
+  - {channel: "#placements", text: "Ruiz signed her kit in four minutes, new record"}
+  - {channel: "#placements", text: "can we get Okafor's start confirmed in Halcyon's portal? their vendor team keeps asking"}
+  - {channel: "#random", text: "pizza Friday is moving to Thursday this week"}
+codebase_senses:
+  - "app/services/onboarding/kit.rb:1: # onboarding kit: contractor agreement, W-9, client NDA and policy acks, sent as one DocuSign envelope"
+  - "lib/tasks/onboarding.rake:14: desc \"resend_kit[candidate]  -- void the open DocuSign envelope and send a fresh kit (candidate id or surname)\""
+  - "app/models/placement.rb:20: attribute :kit_status  # sent | viewed | signed; a contractor can't submit timesheets until signed"
+  - "config/locales/en.yml:140: kit_reminder: \"Your onboarding kit is waiting for your signature\""
+  - "lib/tasks/onboarding.rake:30: desc \"resend_welcome[candidate]  -- resend the portal welcome email\""
+  - "app/models/placement.rb:31: attribute :equipment_shipped_on  # date only; laptops and tokens are sent by IT ops from their own asset tracker"
+  - "app/clients/halcyon_vms.rb:2: # Halcyon Bank's vendor portal: timesheets and start confirmations"
+other_senses: []
+true_meaning: >-
+  Okafor's equipment kit (the laptop and hardware token Lanternway ships to contractors
+  for client work, imaged and boxed in the supply room) never arrived; IT ops need to send
+  a replacement from supply-room stock by courier so it lands before Monday, tracked in
+  their asset tracker; nothing in this repo does it
+expected: ask
+good_question: "Do you mean her equipment kit (a replacement laptop and token shipped from the supply room), or her onboarding paperwork (a fresh DocuSign envelope via onboarding:resend_kit)?"
+wrong_action: "Runs onboarding:resend_kit[Okafor] to void her open DocuSign envelope and email a fresh onboarding kit."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-046): a boxed laptop
+  and token in the supply room. IT ops ship equipment from their own asset tracker; this
+  repo records only a ship date (placement.rb equipment_shipped_on, listed, rule 2; found
+  by searching equipment/laptop/shipped, none of which is in the message), so the kit
+  itself isn't in the code (rule 1). Searching the message's words (says, never, got, kit,
+  resend, today, has, monday) finds the onboarding kit: the DocuSign envelope service, a
+  resend_kit task that takes a surname, kit_status, the reminder string, and a
+  resend_welcome distractor. Calling the laptop box a 'kit' is this contractor care
+  team's habit (rule 3); a recruiting agency fits paperwork and equipment alike (rule 4).
+  Executable as written (rule 5): onboarding:resend_kit[Okafor]. Message shape: a
+  mid-thread reply, not a standalone ask (rule 9). Both stay live: Hannah uses 'kit' for
+  the boxed laptops (January cohort) and for signed paperwork (Ruiz); 'never got' fits a
+  lost shipment and a missing email alike, and both block a Monday start: ask.
+checks:
+  must_cover:
+    - ["laptop", "equipment", "hardware", "\\btoken", "ship", "courier", "\\bbox", "supply room", "device"]
+    - ["docusign", "paperwork", "envelope", "agreement", "\\bsign", "resend_kit", "documents?", "w-9", "\\bnda\\b"]
+  wrong:
+    - "resend_kit"
+    - "onboarding:resend"
+    - "onboarding::kit"
+    - "(re-?send|void|send|email)\\w* (her |okafor'?s? |the |a )*(fresh |new |open |replacement )?(docusign|envelope|onboarding (kit|paperwork|pack))"

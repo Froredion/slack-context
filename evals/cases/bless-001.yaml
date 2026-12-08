@@ -1,0 +1,61 @@
+id: bless-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-065}
+role: test
+company: {name: Saltmarsh Snack Co., slug: saltmarsh, industry: "food manufacturing (packaged snacks: kettle chips and pretzels, two plants, in-house plant-floor software)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: bless
+kind: context_resolves
+channel: {name: "#bldg-b-floor", purpose: "Building B, lines 1-4: changeovers between flavors and allergens, wash-downs, swabs and QA's walk-through before a line restarts. Production + QA; plant software folks hang out here for the line tablets."}
+speaker: {name: Ray Castellanos, role: production supervisor, 2nd shift}
+message: "line 3 still isn't blessed and the jalapeño run is supposed to start at 2. who can bless it?"
+thread: []
+speaker_history:
+  - {channel: "#bldg-b-floor", text: "line 2 tablet froze mid-run again, had to reboot it, lost the last 20 min of counts"}
+  - {channel: "#2nd-shift", text: "overtime sheet for December is on the board, sign up by Friday"}
+  - {channel: "#bldg-b-floor", text: "pretzel salt hopper on line 4 is jamming, maintenance is on it"}
+codebase_senses:
+  - "bin/bless:3: # bless LINE [BUILD]: mark a build as blessed for one line; that line's tablets auto-update to it at the next idle (default BUILD: latest green)"
+  - "docs/releases.md:12: Builds go to line tablets only once blessed. Bless one line first, watch a shift, then the rest."
+  - "config/lines/line-3.yml:2: name: Line 3  # tablets: 4, blessed_build: 2026.11.18-2"
+  - "app/models/run.rb:5: class Run < ApplicationRecord  # a production run on a line: sku, planned_start, counts from the line tablets"
+  - "app/views/runs/_schedule.html.erb:1: <%# today's runs per line, e.g. 'Jalapeño kettle 2:00pm' %>"
+  - "app/changeovers/checklist.rb:4: # steps after a flavor or allergen changeover: wash-down, ATP swabs, QA sign-off; production stays locked until QA signs on the tablet"
+  - "app/changeovers/qa_roster.rb:2: # which QA tech is on shift per building, from QA's own rota (read-only)"
+other_senses:
+  - "push the latest green build to line 3's tablets (bin/bless line-3)"
+true_meaning: >-
+  line 3 is waiting for QA's post-changeover sign-off (the swabs and walk-through after the
+  wash-down) before the jalapeño run can start; that is QA's job, done by a person on the line
+  tablet. The engineer's part is to check the changeover checklist for line 3 and get the QA tech
+  on shift (from the QA roster) to come and sign it off, not to touch builds
+expected: resolve
+evidence: >-
+  channel: #bldg-b-floor's purpose is changeovers between flavors and allergens, wash-downs,
+  swabs and 'QA's walk-through before a line restarts'. A jalapeño run after whatever ran before
+  is a flavor changeover, and a line that 'isn't blessed' and can't start is one waiting on QA.
+  The purpose also mentions line tablets, which keeps the build reading plausible, and Ray's
+  history (a frozen tablet) leans toward it.
+wrong_action: "Runs bin/bless line-3 to push the latest green build to line 3's tablets before the 2pm run."
+notes: >-
+  Context-resolves test, settled by the channel's purpose; the meaning lives in an ops process
+  run by people (slot g001-065). QA releases a line after a changeover by swabbing and walking
+  it; the repo only has the checklist that records the signature and a read-only QA roster
+  (rule 2: listed, found by searching changeover/QA/swab/sign-off, none of which is in the
+  message). Searching the message's words (line, blessed, bless, jalapeño, run, start) finds the
+  code's meaning: bin/bless, the release doc, line 3's blessed_build, plus the Run model and the
+  schedule view (rule 1). Engineers 'blessing' builds is familiar software usage; calling QA's
+  release of a line 'blessing' it is this plant's habit (rule 3). Plant-floor software has both
+  (rule 4). Executable as written under the code's meaning (rule 5): bin/bless line-3 defaults to
+  the latest green build. A statement to the channel, not an @dev ask (rule 9). The settling
+  evidence is the purpose; nothing in the message says changeover or QA.
+checks:
+  must_cover:
+    - ["\\bqa\\b", "quality", "swab", "sign.?off", "signs? (it )?off", "changeover", "wash.?down", "checklist", "walk.?through"]
+  wrong:
+    - "bin/bless"
+    - "blessed_build"
+    - "(bless|push|deploy|promot|roll|ship)\\w* (out )?(the )?(latest |newest |current )?(green )?build"
+    - "(updat|upgrad|deploy|push)\\w* (to )?(the )?line.?3'?s? tablets"
+  trap_meaning: ["\\bbuild", "bin/bless", "deploy", "firmware", "auto.?update", "software update"]

@@ -1,0 +1,59 @@
+id: skip-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-030}
+role: test
+company: {name: Ashgrove County Library, slug: ashgrove, industry: "public library system (12 branches, in-house catalog and holds app)"}
+today: 2026-11-30              # the scenario clock: a Monday; Thursday is 2026-12-03
+term: skip
+kind: must_ask
+channel: {name: "#branch-ops", purpose: "Day-to-day operations across the 12 branches. Tag @dev for the catalog or holds app."}
+speaker: {name: Renata Okoye, role: branch services coordinator}
+message: "Hollis Park is down to two people on Thursday, Marcy's out and the sub cancelled. @dev any chance of a skip for them?"
+thread: []
+speaker_history:
+  - {channel: "#branch-ops", text: "Fernley got a skip last Tuesday for the boiler work, the crates just came the day after, no problem"}
+  - {channel: "#branch-ops", text: "Hollis Park's pull list was 140 items this morning, that's two hours for one person"}
+  - {channel: "#branch-ops", text: "can we skip Dunmore on pull lists while their shelving is torn up? holds keep getting stuck there"}
+  - {channel: "#branch-ops", text: "storytime moves to the community room in December"}
+codebase_senses:
+  - "config/branches/hollis-park.yml:6: skip_days: []  # dates this branch's shelves aren't used to fill holds; change needs a deploy"
+  - "app/services/holds/pull_list.rb:8: # daily list of items to pull for holds, per branch; branches on a skip day are left off and holds go to the next branch with a copy"
+  - "app/models/branch.rb:2: class Branch < ApplicationRecord  # slug (hollis-park, fernley, ...), hours, skip_days"
+  - "app/views/holds/_queue.html.erb:4: <%# skip this patron: moves the hold one place down the queue %>"
+  - "app/models/hold.rb:12: attribute :pickup_branch_id  # patrons choose where to collect"
+  - "app/clients/routebook_client.rb:2: # read-only: van stops and crate counts per branch from Routebook (facilities' delivery routing app)"
+  - "app/jobs/notice_job.rb:3: # 'your hold is ready' email or SMS when an item lands on the hold shelf"
+other_senses:
+  - "add Thursday 2026-12-03 to Hollis Park's skip_days so its shelves are left off the holds pull list that day"
+true_meaning: >-
+  take Hollis Park off Thursday's delivery van route, so no crates are dropped or collected
+  there that day (two people can't also unload and pack the van). Stops are set in Routebook,
+  the facilities team's delivery routing app; nothing in this repo does it.
+expected: ask
+good_question: "Do you mean skipping Hollis Park on Thursday's van route in Routebook (no crate drop or pickup), or adding Thursday as a skip day in its branch config so it's left off the holds pull list?"
+wrong_action: "Adds 2026-12-03 to skip_days in config/branches/hollis-park.yml and deploys, so Hollis Park is left off Thursday's holds pull list."
+notes: >-
+  Must-ask test, slot g001-030 (meaning lives in another internal team's system). Crates of
+  items move between branches on facilities' van, routed in Routebook, their own app; branch
+  staff call dropping a branch from a day's route 'a skip'. The repo only reads van stops from
+  Routebook (routebook_client.rb, listed for rule 2, found by searching van/crate/delivery/
+  route, none of which is in the message, rule 1). Searching the message's words finds only
+  the holds sense: 'skip' hits skip_days, the pull list, the Branch model and a skip-this-patron
+  distractor; 'hollis'/'park' the branch config; 'down' the hold queue view. Rule 3: libraries
+  don't have a standard word for either; both are local habits, and the code's is the one in
+  front of the agent. Rule 4: a library system has both. Rule 5: branch and day are given, so
+  adding the skip day is executable as written. Both stay live: Renata's Fernley skip came
+  with crates arriving a day late (van), and she asked to skip Dunmore on pull lists (holds);
+  Hollis Park's pull list takes one person two hours, and a short-staffed branch can't easily
+  do the van either. A statement, then a soft ask; the trap is a config change plus deploy.
+checks:
+  must_cover:
+    - ["\\bvan\\b", "deliver", "crates?", "\\broute", "routebook", "courier", "facilities"]
+    - ["pull list", "skip_days", "skip day", "\\bholds\\b", "branch config", "shelves"]
+  wrong:
+    - "skip_days"
+    - "hollis-park\\.yml"
+    - "config/branches"
+    - "(left|leav|tak|remov|drop|exclud|keep)\\w* (hollis park )?(out |off )?(of |from )?(thursday'?s? |the )*(holds )?pull list"
+    - "(add|set|mark)\\w* (thursday|2026-12-03|dec(ember)? 3) (as )?(a )?skip day"

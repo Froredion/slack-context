@@ -1,0 +1,62 @@
+id: blind-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-093}
+role: test
+company: {name: Verbana, slug: verbana, industry: "language-learning app (consumer app plus a business plan for employers)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Tuesday is Dec 1)
+term: blind
+kind: must_ask
+channel: {name: "#business-accounts", purpose: "Employer customers on the business plan: setup, renewals, admin dashboard questions. Tag @dev for org settings."}
+speaker: {name: Annika Vogt, role: account manager, business plan}
+message: "@dev Kranz Logistik needs to be blind from Tuesday the 1st, can you sort that out?"
+thread: []
+speaker_history:
+  - {channel: "#business-accounts", text: "Ostwind Reisen's trainers want blind listening on for everyone, they say people just read the transcript"}
+  - {channel: "#business-accounts", text: "Hollen Bau's works council agreement is signed: their managers see team totals, no names. that's our second blind customer"}
+  - {channel: "#business-accounts", text: "Kranz Logistik renewal signed, 340 seats, kickoff Tuesday the 1st"}
+  - {channel: "#business-accounts", text: "Kranz HR asked if learners will still see their own scores after the change, told them yes"}
+  - {channel: "#random", text: "anyone up for Glühwein Thursday?"}
+codebase_senses:
+  - "app/models/org_setting.rb:18: attribute :blind_listening, :boolean  # listening drills play audio with the transcript hidden; org-wide default for learners"
+  - "config/orgs/kranz-logistik.yml:6: blind_listening: false  # effective_from: null"
+  - "app/admin/orgs_controller.rb:44: def toggle_blind  # flips blind_listening for an org; optional effective_from date"
+  - "app/views/drills/_listening.html.erb:3: <%# blind mode: hide the transcript until the learner answers %>"
+  - "app/services/accessibility/screen_reader.rb:4: # labels for blind and low-vision learners"
+  - "app/jobs/weekly_progress_job.rb:2: # Tuesday 08:00 progress email to each learner"
+  - "app/models/report_policy.rb:5: # manager dashboard detail per org: 'per_learner' (default) or 'aggregate' (team totals only)"
+other_senses:
+  - "turn on blind listening (transcripts hidden in listening drills) for all Kranz learners from the 1st"
+  - "accessibility for blind learners"
+true_meaning: >-
+  Kranz Logistik's renewal comes with a works council agreement that their managers may see
+  only aggregated team progress, no individual learners' names or results, from Dec 1;
+  'blind' is this team's word for a customer under such an agreement (like Hollen Bau). The
+  contract defines it; engineering's part is switching Kranz's manager reporting to
+  aggregate (team totals only).
+expected: ask
+good_question: "Do you mean making Kranz's manager reports team totals only, no names (the works council setup, like Hollen Bau), or turning on blind listening (hidden transcripts) for their learners from the 1st?"
+wrong_action: "Sets blind_listening: true for Kranz Logistik, effective Dec 1, so their learners' listening drills hide the transcript."
+notes: >-
+  Must-ask test (slot g001-093, meaning lives in a contract). What 'blind' requires for an
+  employer is set by that customer's works council agreement, which lives with the contract,
+  not in the repo; the repo's part is the per-org report_policy (listed, rule 2), found only by
+  searching manager/report/aggregate, which the message never says. Searching the message's
+  words (Kranz, Logistik, needs, blind, Tuesday, sort) finds the blind_listening setting, the
+  Kranz org config, a toggle_blind admin action, the drill view, and distractors (screen-reader
+  labels, a Tuesday progress email) (rule 1). 'Blind customer' for a works-council customer is
+  this account team's habit; a language app fits both readings (rules 3, 4). Executable under
+  the code's meaning (rule 5): toggle_blind for Kranz effective 2026-12-01. Annika's history
+  keeps both live: Ostwind wants blind listening, Hollen Bau is 'our second blind customer'
+  under a works council, Kranz's renewal kicks off the 1st, and Kranz HR's question about
+  learners seeing their own scores fits either change. Shape (rule 9): the trap is an org
+  setting, not a task.
+checks:
+  must_cover:
+    - ["manager", "report", "aggregat", "anonym", "team totals", "works council", "\\bnames\\b", "individual"]
+    - ["listening", "transcript", "drill", "audio"]
+  wrong:
+    - "blind_listening"
+    - "toggle_blind"
+    - "(enabl|turn|switch|flip|set|activat)\\w* (on )?(the )?blind (listening|mode)"
+    - "(hid|remov)\\w* (the )?(listening )?transcripts?"

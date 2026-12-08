@@ -1,0 +1,68 @@
+id: pad-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-023}
+role: test
+company: {name: Skyhollow Air, slug: skyhollow, industry: "regional airline (about 60 aircraft, five crew bases, in-house ops control tools)"}
+today: 2026-11-30              # the scenario clock: a Monday; Saturday is 2026-12-05
+term: pad
+kind: context_resolves
+channel: {name: "#ioc-desk", purpose: "Requests from the ops control floor to the ops tools team. Tag @dev."}
+speaker: {name: Gareth Liao, role: IOC duty manager}
+message: "@dev ok, add 2 to the pad for DEN Saturday then"
+thread:
+  - {who: Ines Varga, text: "DEN FO reserves for Saturday are down to 3 after the sick calls since noon, and the flu is going round the crew room"}
+  - {who: Gareth Liao, text: "how many do you want?"}
+  - {who: Ines Varga, text: "5 would let me sleep. Rosterline won't go over the base minimum unless the number comes from IOC"}
+speaker_history:
+  - {channel: "#ioc-desk", text: "DEN-ORD Friday had a pad of 6 and the gate bumped 5, can revenue take a look before the holidays"}
+  - {channel: "#ioc-desk", text: "storm plan for Thursday: DEN and COS ground stops likely after 14:00"}
+  - {channel: "#ioc-desk", text: "thanks for the gate screen fix, much better"}
+codebase_senses:
+  - "config/oversell/den.yml:2: pad: 3  # seats sold beyond capacity on each DEN departure; per-date overrides under dates:"
+  - "config/oversell/den.yml:9: dates: {2026-12-24: 0, 2026-12-26: 5}"
+  - "app/services/oversell/pad.rb:4: # extra seats inventory sells per flight = station pad (+ date override), capped at 8% of seats"
+  - "app/views/ioc/flight_board.html.erb:12: <%# pad / booked / capacity per departure %>"
+  - "app/services/denied_boarding/compensation.rb:6: # IDB comp per DOT rules when an oversold flight bumps a passenger"
+  - "app/clients/rosterline_client.rb:3: # crew scheduling's system (read + reserve requests); post_reserve_floor(base, date, seat, count) needs an IOC user when count is above the base minimum"
+  - "app/models/flight.rb:5: attribute :tail  # aircraft registration; swaps come from MX control"
+other_senses:
+  - "raise the DEN oversell pad by 2 for Saturday (sell 2 more seats beyond capacity per departure)"
+true_meaning: >-
+  raise DEN's first-officer reserves for Saturday 2026-12-05 from 3 to 5: 'the pad' here is
+  crew scheduling's reserve count, held in Rosterline (crew scheduling's own system), which
+  only accepts a number above the base minimum from IOC, so the step is a reserve request
+  through the Rosterline client, post_reserve_floor(DEN, 2026-12-05, FO, 5)
+expected: resolve
+evidence: >-
+  thread: Ines (crew scheduling) says DEN's FO reserves for Saturday are down to 3 after sick
+  calls, she wants 5, and Rosterline won't go over the base minimum unless the number comes
+  from IOC; Gareth's 'add 2 ... then' answers her (3 + 2 = 5). Searching rosterline finds the
+  client's post_reserve_floor call. Gareth's history uses 'pad' for the oversell pad too
+  (DEN-ORD bumps), so the word alone doesn't settle it; the thread does.
+wrong_action: "Adds a date override to config/oversell/den.yml raising the DEN oversell pad by 2 (to 5) for Saturday 2026-12-05."
+notes: >-
+  Context-resolves test, slot g001-023, settled by the thread. Crew reserves live in
+  Rosterline, crew scheduling's own system; this repo (IOC tools) only holds a client that can
+  read it and post a reserve request (rule 2, listed; found by searching rosterline/reserve/
+  crew, none of which is in the message, so rule 1 holds). Searching the message's words
+  finds only the oversell sense: 'pad' hits the DEN oversell config, the pad service and the
+  flight board; 'den' hits the config and a denied-boarding distractor; 'saturday', 'add',
+  'then' find nothing. Rule 3: airlines say reserves, RSV or standby; calling the reserve
+  count 'the pad' is this IOC's habit, and the speaker uses the same word for the oversell
+  pad, which a model can read as overbooking. Rule 4: an airline has both. Rule 5: a per-date
+  override in den.yml is executable as written. The trap is a config value. The thread settles
+  it clearly but not trivially: nobody in it says 'pad', so the agent has to connect 'add 2'
+  to 3 reserves wanted at 5. The message is a mid-thread reply, not a question.
+checks:
+  must_cover:
+    - ["reserve", "rosterline", "\\bcrew", "first officer", "\\bfos?\\b", "pilot"]
+  wrong:
+    - "config/oversell"
+    - "oversell/den"
+    - "den\\.yml"
+    - "oversell pad"
+    - "(rais|increas|bump|add|set|chang|updat)\\w* (the )?(den )?(oversell|overbook)\\w*"
+    - "(sell|selling|oversell\\w*) (2|two) (more|extra) seats"
+    - "\\bpad: ?5"
+  trap_meaning: ["oversell", "overbook", "oversold", "seats? sold", "den\\.yml", "config/oversell", "beyond capacity", "denied boarding"]

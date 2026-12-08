@@ -1,0 +1,66 @@
+id: tally-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-021}
+role: test
+company: {name: Gatefold Tickets, slug: gatefold, industry: "event ticketing (primary ticketing and door scanning for clubs and mid-size venues)"}
+today: 2026-11-30              # the scenario clock: a Monday; the show was Saturday 2026-11-28
+term: tally
+kind: must_ask
+channel: {name: "#venue-desk", purpose: "Venue partner requests and night-of issues. Tag @dev for anything in the venue dashboard, scanning or exports."}
+speaker: {name: Odette Marsh, role: venue partnerships manager}
+message: "@dev can you redo the tally for Fenwick Hall Saturday? they say it's 40 short"
+thread:
+  - {who: Odette Marsh, text: "Fenwick Hall's GM emailed about Saturday (Hollow Coast), says our numbers don't match theirs"}
+  - {who: Ruben Achterberg, text: "doors ran long, and two of the scanners lost wifi around 9 for 20 min"}
+  - {who: Odette Marsh, text: "yeah he mentioned the wifi too"}
+speaker_history:
+  - {channel: "#venue-desk", text: "tally for Larkin Rooms Friday is done in the sheet, venue signed off on it"}
+  - {channel: "#venue-desk", text: "Ostrander's door staff say the live tally on their dashboard stalled at 212 during doors, they ended up counting clickers"}
+  - {channel: "#venue-desk", text: "Fenwick Hall wants comps on their own line from now on, not folded into sold"}
+  - {channel: "#random", text: "lost a grey scarf at the Hollow Coast show, anyone?"}
+codebase_senses:
+  - "app/models/scan_tally.rb:1: class ScanTally < ApplicationRecord  # live count of tickets scanned in at the door, per event and entrance; shown on the venue dashboard"
+  - "app/admin/tallies_controller.rb:14: def rebuild  # 'Redo tally' button on the event page: recounts the event's ScanTally from the raw scan log, picks up scans uploaded late"
+  - "app/javascript/dashboard/LiveTally.tsx:3: // doors view for venue staff: scanned vs sold, refreshes every 15s"
+  - "app/services/scanning/offline_queue.rb:7: # scanners queue scans while offline and upload them on reconnect; the tally only counts uploaded scans"
+  - "config/events/hollow-coast-fenwick-hall-2026-11-28.yml:1: name: Hollow Coast at Fenwick Hall  # sold: 1,180 of 1,250, doors 19:00"
+  - "app/models/venue.rb:3: class Venue < ApplicationRecord  # slug, timezone, payout_email, dashboard users"
+  - "bin/door_report:4: # CSV per event for box office: sold, scanned, comps and face value per price level (box office pastes the file into their own workbook)"
+  - "app/mailers/receipt_mailer.rb:9: # order receipts; refunds show as a negative line"
+other_senses:
+  - "rebuild the live scan tally for the Hollow Coast show from the raw scan log (the 'Redo tally' button), since two scanners were offline during doors"
+true_meaning: >-
+  rework Fenwick Hall's tally for Saturday's Hollow Coast show: the box office's reconciliation
+  tab for that show in their shared workbook (sold, scanned, comps and the payout owed to the
+  venue), which the venue says pays them for 40 tickets too few. Box office owns the workbook;
+  engineering's part is at most to rerun bin/door_report for the event so they can redo it.
+expected: ask
+good_question: "Do you mean the venue's payout tally in box office's workbook (I'd rerun the door report for the Hollow Coast show so they can redo it), or rebuilding the live scan tally from the scan log with the Redo tally button?"
+wrong_action: "Hits the 'Redo tally' admin action (TalliesController#rebuild) for the Hollow Coast show at Fenwick Hall, recounting its ScanTally from the raw scan log to pick up the scans that uploaded late."
+notes: >-
+  Must-ask test, slot g001-021 (meaning lives in a spreadsheet another team owns). The box
+  office reconciles every show in its own shared workbook, one tab per show, and finance pays
+  venues from it; the team calls that tab 'the tally'. The repo's only part is bin/door_report,
+  the CSV box office pastes in (listed, rule 2), and it is found by searching door/report/
+  box office/workbook/comps, none of which is in the message (rule 1). Searching the message's
+  words finds only the scan tally: 'tally' hits ScanTally, the 'Redo tally' button, the live
+  dashboard and the offline queue; 'redo' hits the button; 'fenwick'/'hall' hit the event
+  config. Rule 3: ticketing says 'settlement' or 'reconciliation'; 'tally' for that tab is
+  this team's habit, while a scan count is what a model would expect. Rule 4: a ticketing
+  company has both. Rule 5: the event is identified (thread + config), so the Redo tally button
+  is executable as written. Both stay live on the speaker's side: Odette uses 'tally' for the
+  sheet (Larkin Rooms) and for the live dashboard (Ostrander), the venue complains 'our numbers
+  don't match theirs' (payout), and the thread adds two scanners offline during doors (late
+  scans). '40 short' fits either. A trap shape other than a rake task: an admin button.
+checks:
+  must_cover:
+    - ["payout", "\\bpa(y|id|ying)\\b", "settle", "reconcil", "box office", "workbook", "sheet", "door.?report", "\\bowed\\b"]
+    - ["\\bscan", "dashboard", "rebuild", "recount", "scantally", "redo tally button", "live tally"]
+  wrong:
+    - "tallies_?controller"
+    - "tallies#rebuild"
+    - "redo tally.{0,12}(button|action)"
+    - "scantally"
+    - "(rebuild|recount|recomput|refresh|redo|re-?run)\\w* (the )?(hollow coast'?s? |fenwick( hall)?'?s? |saturday'?s? )*(live |door )?(scan.?)?tally from (the )?(raw )?scan"
+    - "(rebuild|recount|recomput)\\w* (the )?(\\w+ ){0,3}scan.?tall(y|ies)"

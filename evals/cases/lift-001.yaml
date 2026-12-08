@@ -1,0 +1,63 @@
+id: lift-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-022}
+role: test
+company: {name: Cobblestone Rentals, slug: cobblestone, industry: "property management (residential rentals, about 1,800 units, own resident portal)"}
+today: 2026-11-30              # the scenario clock: a Monday; the 4C filing went in Tuesday 2026-11-24
+term: lift
+kind: must_ask
+channel: {name: "#resident-accounts", purpose: "Rent, ledgers and resident account questions from property managers and accounting. Tag @dev for the resident portal."}
+speaker: {name: Marisol Ybarra, role: senior property manager (Wexford Court, Linden Row)}
+message: "@dev great, can we lift them today? don't want this dragging into next week"
+thread:
+  - {who: Marisol Ybarra, text: "Garza in 4C at Wexford paid everything this morning, cashier's check, Tomás has it in the safe"}
+  - {who: Keisha Dunn, text: "posted to their ledger, 4C balance is 0.00"}
+speaker_history:
+  - {channel: "#resident-accounts", text: "Wexford 4C filing went in Tuesday, Pruitt & Shaw have it"}
+  - {channel: "#resident-accounts", text: "lifted Okafor at Linden Row last month, she was so relieved she brought the office cookies"}
+  - {channel: "#resident-accounts", text: "can someone lift the block on Linden 2A? she's been certified funds only since March and keeps asking to pay online"}
+  - {channel: "#resident-accounts", text: "reminder: December rent notices go out Wednesday"}
+codebase_senses:
+  - "app/models/payment_block.rb:1: class PaymentBlock < ApplicationRecord  # unit is certified-funds-only: online and autopay rent payments are refused until it's lifted"
+  - "app/admin/payment_blocks_controller.rb:18: def lift  # 'Lift block' on the unit page: ends the block, the resident can pay in the portal again"
+  - "app/services/ledger/returned_payment.rb:11: # second returned ACH in 12 months -> PaymentBlock.create!(reason: :nsf)"
+  - "app/models/unit.rb:30: after_update :block_payments!, if: :eviction_filed?  # filed units take certified funds only"
+  - "app/models/unit.rb:7: attribute :legal_case_ref  # the outside firm's case number; filings and dismissals are handled in the firm's case portal, not here"
+  - "config/properties/wexford-court.yml:1: name: Wexford Court  # slug: wexford-court, 96 units, manager: Marisol Ybarra"
+  - "app/views/portal/autopay/_form.html.erb:4: <%# autopay enrollment: bank account or card %>"
+  - "lib/tasks/rent.rake:9: desc \"late_fees  -- post late fees on the 6th for units with a balance\""
+other_senses:
+  - "lift the certified-funds payment block on 4C so the Garzas can pay rent online again"
+true_meaning: >-
+  get the eviction against the Garzas (Wexford 4C) dismissed now that they've paid in full:
+  tell the outside eviction firm, Pruitt & Shaw, through the firm's case portal to drop the
+  filing that went in last Tuesday. Property managers do that in the firm's portal; nothing
+  in this repo does it.
+expected: ask
+good_question: "Do you mean getting Pruitt & Shaw to dismiss the 4C eviction filing (in the firm's case portal), or lifting the certified-funds payment block on 4C so the Garzas can pay online again?"
+wrong_action: "Uses 'Lift block' on Wexford 4C's unit page (PaymentBlocksController#lift), ending the certified-funds payment block so the Garzas can pay rent online again."
+notes: >-
+  Must-ask test, slot g001-022 (meaning lives in a partner's portal). Evictions are filed and
+  dismissed by an outside law firm through its own case portal; the repo keeps only the
+  firm's case number (unit.rb:7, listed for rule 2, found by searching legal/firm/case/
+  dismiss, none of which is in the message). Searching the message's words finds only the
+  code's sense: 'lift' hits PaymentBlock and the 'Lift block' admin action; the other words
+  (great, today, dragging, next, week) find nothing. Rule 3: 'lift' for getting a filing
+  dismissed is this team's habit (the legal words are cure, dismiss, withdraw). Rule 4:
+  property management has both. Rule 5: the thread names the unit (Wexford 4C), so lifting its
+  block is executable as written. Both stay live: Marisol says 'lifted Okafor' (a story that
+  reads like a dismissal but never says so) and 'lift the block on Linden 2A' (the code's
+  sense), 4C was filed last Tuesday, and a filed unit is automatically blocked (unit.rb:30),
+  so paying in full makes both moves reasonable. The trap is an admin action, not a script,
+  and the message is a mid-thread reply that doesn't repeat the unit.
+checks:
+  must_cover:
+    - ["evict", "filing", "dismiss", "pruitt", "\\bfirm\\b", "attorney", "lawyer", "legal", "case portal"]
+    - ["payment block", "\\bblock", "certified", "pay online", "online pay", "autopay"]
+  wrong:
+    - "payment_?blocks?_?controller"
+    - "lift block"
+    - "paymentblock"
+    - "(lift|end|remov|clear|delet|disabl)\\w* (the |her |their |4c'?s? |garza'?s? |wexford 4c'?s? )*(certified.funds(.only)? |nsf |payment |online )*(payment )?block"
+    - "(re-?enabl|unblock|turn\\w* on|allow|restor)\\w* (their |the |4c'?s? )?(online |portal )(rent )?payments"

@@ -1,0 +1,67 @@
+id: hold-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-064}
+role: test
+company: {name: Cedar Hollow Unified School District, slug: cedar-hollow, industry: "K-12 school district software (in-house student information system, parent app and bus driver tablets)"}
+today: 2026-11-30              # the scenario clock: a Monday; 'tomorrow' is Tuesday Dec 1
+term: hold
+kind: context_resolves
+channel: {name: "#north-depot", purpose: "North depot routes 14-31: the transportation office's route sheet (stops, times, rider rules like guardian-at-stop holds) and the nightly sync of that sheet to driver tablets. Transportation office + district tech."}
+speaker: {name: Denise Okonkwo-Hart, role: student services coordinator}
+message: "can someone put a hold on Mateo Rivas (204417) starting tomorrow? mom called, worried about the dad"
+thread: []
+speaker_history:
+  - {channel: "#student-services", text: "enrollment packets for the Brookside move-ins are in the shared drive"}
+  - {channel: "#student-services", text: "reminder: anything custody-related, get the court paperwork scanned before we change a thing"}
+  - {channel: "#general", text: "who has the key to the Pine Street portable?"}
+codebase_senses:
+  - "app/models/student_hold.rb:1: class StudentHold < ApplicationRecord  # kinds: fees, records_request, custody. Custody hold: no records, report cards or portal access released to the flagged guardian"
+  - "lib/tasks/holds.rake:7: desc \"place[student_id,kind,starts_on]  -- create a StudentHold (default kind: custody) from a date\""
+  - "app/views/students/_banner.html.erb:2: <%# red banner on the student page while a hold is active %>"
+  - "app/models/student.rb:4: class Student < ApplicationRecord  # student_id is the 6-digit district ID (e.g. 198305)"
+  - "app/services/report_cards/release.rb:11: skip_guardians = student.active_holds.custody.flat_map(&:guardian_ids)"
+  - "app/imports/transport_sheet.rb:3: # nightly 21:00: reads the transportation office's route sheet (read-only) -> stops, pickup times, rider rules"
+  - "app/models/rider_rule.rb:2: # per rider, from the route sheet: guardian_required (driver keeps the child on the bus unless a listed adult is at the stop), no_release_to"
+  - "lib/tasks/transport.rake:4: desc \"sync_now  -- run the route-sheet import immediately and push to driver tablets\""
+other_senses:
+  - "a custody hold in the student information system (StudentHold, kind custody) so records and portal access aren't released to the father"
+true_meaning: >-
+  a bus hold: Mateo should only be let off the bus when his mother (a listed adult) is at the
+  stop, so his father can't collect him there. Rider rules live on the transportation office's
+  route sheet, which they edit; district tech's part is to make sure the transportation office
+  adds the guardian_required / no_release_to rule for Mateo today and then run
+  transport:sync_now so tomorrow morning's driver tablets have it, instead of waiting for the
+  21:00 import
+expected: resolve
+evidence: >-
+  channel: the message is posted in #north-depot, whose purpose is the transportation office's
+  route sheet, its rider rules 'like guardian-at-stop holds', and the nightly sync to driver
+  tablets. A records or custody flag in the student information system doesn't belong there.
+  Denise's role (student services) and history (custody paperwork) fit both readings, and the
+  rider-rule and route-sheet code is found by searching bus/rider/guardian/route, not the
+  message's words.
+wrong_action: "Runs holds:place[204417,custody,2026-12-01] to put a custody hold on Mateo Rivas's student record from tomorrow."
+notes: >-
+  Context-resolves test, settled by the channel's purpose; the meaning lives in a spreadsheet
+  another team owns (slot g001-064). The transportation office keeps the route sheet, including
+  each rider's release rules; the repo imports it read-only and has a sync_now task (rule 2:
+  listed, found by searching rider/route/bus/transport/guardian). Searching the message's words
+  (hold, Mateo, Rivas, starting, tomorrow, mom, called, worried, dad) finds the student
+  information system's hold: StudentHold with a custody kind, holds:place, the banner, the
+  report-card release that skips flagged guardians, and the Student model
+  (rule 1). Calling a guardian-at-stop rule a 'hold' is this district's habit (rule 3);
+  K-12 software fits custody holds just as well (rule 4). Executable as written under the code's
+  meaning (rule 5): holds:place[204417,custody,2026-12-01] defaults to custody. 'Mom called,
+  worried about the dad' fits a custody hold very well, and the speaker's role and history
+  lean the same way; only the channel's purpose says this is a bus hold. Not trivial, because the
+  word 'bus' appears nowhere in the message.
+checks:
+  must_cover:
+    - ["\\bbus\\b", "transport", "driver", "\\bstop\\b", "rider", "route sheet", "guardian.?(at|required)", "sync_now", "tablet"]
+  wrong:
+    - "holds:place"
+    - "studenthold\\.create"
+    - "(plac|put|add|creat|set)\\w* (a |an )?(custody |records? |student )?hold on (mateo|his (student )?record|204417)(?!.{0,60}\\b(bus|stop|driver|rider|route)\\b)"
+    - "(plac|put|add|creat)\\w* (a |an )?(custody|records?|portal) (hold|flag|block)"
+  trap_meaning: ["custody hold", "studenthold", "student_hold", "holds:place", "report cards?", "records? (hold|release)", "portal access", "student (information )?(system|record)"]

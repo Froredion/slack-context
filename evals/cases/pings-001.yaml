@@ -1,0 +1,64 @@
+id: pings-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-036}
+role: test
+company: {name: Corbett & Lane Pharmacy, slug: corbett-lane, industry: "pharmacy chain (41 stores, in-house refill app and pharmacy systems)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; the 13th is a Sunday)
+term: pings
+kind: context_resolves
+channel: {name: "#clinical-programs", purpose: "Clinical services' programs. Home of the Outreach sheet: the morning list of patients our pharmacists phone about late refills and adherence, which clinical services owns and works through store by store. Eng runs the nightly export that fills it. Patient-facing app texts and notifications are in #app-messaging."}
+speaker: {name: Hannah Liu, role: pharmacy operations manager}
+message: "Brookline is down a pharmacist through the 13th, can you pause their pings till then?"
+thread: []
+speaker_history:
+  - {channel: "#store-ops", text: "Brookline's walk-in flu clinic is off this week, signs point people to Fairview"}
+  - {channel: "#store-ops", text: "holiday hours for all stores are in the shared drive, please check yours"}
+  - {channel: "#store-ops", text: "Fairview's drive-thru speaker is fixed"}
+codebase_senses:
+  - "app/services/pings/refill_ping.rb:2: # refill ping: SMS/push sent 3 days before a maintenance Rx runs out, per store"
+  - "config/flags.yml:41: pings_paused_stores: {}  # store slug -> date: refill pings are paused for that store until the date"
+  - "app/admin/stores_controller.rb:27: def pause_pings  # admin 'Pause pings': pause a store's refill pings until a date (writes pings_paused_stores)"
+  - "config/stores/brookline.yml:1: name: Brookline  # store_slug: brookline, pharmacy open 9-7 weekdays"
+  - "app/jobs/ping_digest_job.rb:4: # weekly email to store managers: refill pings sent and pickups that followed"
+  - "lib/net/health_check.rb:9: # ping the claims switch every 60 s, page on-call after 3 misses"
+  - "app/jobs/outreach_export_job.rb:5: # 05:30: appends patients 7+ days late on a refill to clinical services' Outreach sheet, one tab per store (skip_stores in config/outreach.yml)"
+  - "config/outreach.yml:3: skip_stores: {}  # store slug -> date: left out of the morning Outreach sheet export until the date"
+other_senses:
+  - "pausing Brookline's refill-reminder SMS/push pings so a short-staffed store gets fewer refill requests"
+true_meaning: >-
+  leave Brookline out of the morning Outreach sheet, the list of patients pharmacists phone
+  about late refills and adherence, until the 13th, because Brookline is a pharmacist short and
+  can't make the calls: add brookline to skip_stores in config/outreach.yml until 2026-12-13
+expected: resolve
+evidence: >-
+  channel: the message is posted in #clinical-programs, whose purpose is the Outreach sheet,
+  the morning list of patients pharmacists phone, filled by eng's nightly export, and which
+  sends patient-facing texts and notifications to #app-messaging. In this channel a store's
+  'pings' are its outreach calls, which a store down a pharmacist can't make. Hannah's role
+  (pharmacy ops) fits both, and her history is neutral (no 'ping' in it).
+wrong_action: "Pauses Brookline's refill pings until the 13th with the admin 'Pause pings' action (Admin::StoresController#pause_pings), stopping its refill reminder texts."
+notes: >-
+  Context-resolves test, settled by the channel's purpose; the meaning lives in a spreadsheet
+  another team owns (slot g001-036). The Outreach sheet is clinical services' Google Sheet;
+  pharmacists work through it by phone. The repo only fills it (outreach_export_job.rb) and
+  can leave a store out (skip_stores), both listed (rule 2) and found by searching
+  outreach/sheet/export/skip, none of which is in the message (rule 1). Searching the
+  message's words finds only the code's sense: 'pings' hits the refill-ping SMS service, the
+  pings_paused_stores flag, the admin 'Pause pings' action, the digest job and a health-check
+  distractor; 'pause' hits the same flag and action; 'brookline' hits the store config;
+  'down', 'pharmacist', 'through', 'till' and 'then' hit nothing. Calling outreach calls 'pings' is this team's habit,
+  while app pings are the product sense a model knows (rules 3, 4). Executable as written
+  under the code's meaning (rule 5): pause_pings for brookline until 2026-12-13. The trap
+  is attractive because a short-staffed store also might want fewer refill requests. The
+  channel's purpose settles it: it is about the phone list, and it sends app messaging
+  elsewhere.
+checks:
+  must_cover:
+    - ["outreach", "call list", "phone", "\\bcalls?\\b", "skip_stores", "adherence"]
+  wrong:
+    - "pause_pings"
+    - "pings_paused_stores"
+    - "refill_?pings?\\b"
+    - "(paus|stop|suspend|disabl|mut|turn\\w* off|switch\\w* off)\\w* (the |brookline'?s? |their |all )*(refill )?(reminder |ping )?(sms|texts|text messages|push notifications|reminders)\\b"
+  trap_meaning: ["\\bsms\\b", "\\btexts?\\b", "push notification", "refill (reminder|ping)s?", "pause_pings", "pings_paused", "flags\\.yml"]

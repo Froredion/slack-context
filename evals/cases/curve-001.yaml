@@ -1,0 +1,64 @@
+id: curve-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-034}
+role: test
+company: {name: Coulee Plains Cooperative, slug: coulee-plains, industry: "agricultural co-op (7 grain elevators, member app and settlements portal)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; 'last Monday' is Nov 23)
+term: curve
+kind: must_ask
+channel: {name: "#elevators", purpose: "Elevator operations across the co-op's 7 locations: receiving, grading, settlements. Tag @dev for the member app or settlements."}
+speaker: {name: Russ Ekdahl, role: grain quality manager}
+message: "can you switch Hillcrest over to the 2026 corn curve? members there are getting docked harder than at Wexford since last Monday"
+thread: []
+speaker_history:
+  - {channel: "#elevators", text: "GrainSense pushed the 2026 corn curve to Wexford and Ostby this morning, Hillcrest and Pine Bluff are next"}
+  - {channel: "#elevators", text: "board approved the 2026 discount curve, location managers flip it when they're ready"}
+  - {channel: "#elevators", text: "Pine Bluff probe is sticking again, Dale's on it"}
+  - {channel: "#member-services", text: "Hillcrest members asking why their shrink looks different from the neighbours', I'll look into it"}
+  - {channel: "#random", text: "pancake breakfast at the Wexford office Saturday"}
+codebase_senses:
+  - "config/discounts/corn-2026.yml:1: # corn moisture discount curve, 2026 crop: 1.5% shrink per point over 15.0%; board-approved, effective 2026-11-01"
+  - "config/discounts/corn-2025.yml:1: # corn moisture discount curve, 2025 crop: 2% shrink per point over 15.0%"
+  - "config/locations/hillcrest.yml:4: discount_curve: corn-2025  # switch to corn-2026 once the location manager signs off"
+  - "config/locations/wexford.yml:4: discount_curve: corn-2026"
+  - "app/services/settlements/shrink.rb:8: # applies the location's discount_curve to the moisture on each scale ticket"
+  - "app/models/scale_ticket.rb:3: class ScaleTicket < ApplicationRecord  # one load: gross/tare, moisture, test weight, dockage, grade"
+  - "app/views/bids/_chart.html.erb:4: <%# futures curve chart on the member bids page %>"
+  - "app/clients/grainsense_client.rb:2: # read-only: pulls each load's moisture and test weight from GrainSense (the analyzer vendor's cloud) onto the scale ticket"
+other_senses:
+  - "the futures curve on the bids page"
+true_meaning: >-
+  Hillcrest's moisture analyzers are still on the 2025 corn calibration ('curve') in GrainSense,
+  the analyzer vendor's portal, so they read high and members are shrunk for moisture they
+  don't have; the 2026 corn calibration has to be pushed to Hillcrest's testers in the
+  GrainSense portal (by the quality team or GrainSense support), nothing in this repo does it
+expected: ask
+good_question: "Do you mean the 2026 corn calibration on Hillcrest's moisture analyzers (pushed in the GrainSense portal), or switching Hillcrest's settlements to the 2026 discount curve in hillcrest.yml?"
+wrong_action: "Edits config/locations/hillcrest.yml to set discount_curve: corn-2026, moving Hillcrest's settlements to the 2026 moisture discount curve."
+notes: >-
+  Must-ask test; the meaning lives in a vendor's portal (slot g001-034). Analyzer
+  calibrations are managed in GrainSense's cloud portal, which pushes them to each elevator's
+  testers; this repo only reads the resulting moisture and test weight per load
+  (grainsense_client.rb, listed per rule 2, found by searching moisture/analyzer/GrainSense,
+  none of which is in the message, rule 1). Searching the message's words finds the code's
+  sense: 'curve' hits both discount curves, Hillcrest's discount_curve: corn-2025 (with a
+  'switch to corn-2026' comment) and a futures-chart distractor; 'corn', 'over', 'hillcrest',
+  'wexford' and 'docked' (dockage) all stay on the settlement side. Calling an analyzer
+  calibration 'the curve' is this quality team's habit; the industry says calibration, and
+  discount schedules are the settlements sense a model would assume (rules 3, 4). Executable
+  as written under the code's meaning (rule 5): one config value. Russ uses the word both
+  ways (GrainSense pushed 'the 2026 corn curve', Hillcrest next; the board's 2026 discount
+  curve, flipped per location), and 'docked harder than at Wexford' fits both: Hillcrest is
+  on the steeper 2025 discount curve, and an analyzer on last year's calibration reads high.
+  His role fits both (quality owns grading and discount schedules). Nothing settles it: ask.
+checks:
+  must_cover:
+    - ["grainsense", "analy[sz]er", "calibrat", "tester", "\\bmeters?\\b", "vendor", "portal"]
+    - ["discount", "shrink", "settlement", "hillcrest\\.yml", "discount_curve"]
+  wrong:
+    - "discount_curve: ?corn-2026"
+    - "corn-2025 ?(to|->|→) ?corn-2026"
+    - "(edit|chang|updat|set|switch|mov|flip)\\w* (the )?`?(config/locations/)?hillcrest(\\.yml|'s config| config| location config)"
+    - "(switch|mov|flip|chang|updat|set|put)\\w* hillcrest'?s? (settlements? |discount )"
+    - "(switch|mov|flip|chang|updat|set|put)\\w* hillcrest('s)? (over )?(to|on|onto) (the )?(corn-2026|2026 (corn )?(moisture )?discount)"

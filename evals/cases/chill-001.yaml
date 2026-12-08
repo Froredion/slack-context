@@ -1,0 +1,60 @@
+id: chill-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-029}
+role: test
+company: {name: Ridgecastle Insurance, slug: ridgecastle, industry: "auto insurance (claims handled in-house, own claims app)"}
+today: 2026-11-30              # the scenario clock: a Monday; 'the 7th' is Monday 2026-12-07
+term: chill
+kind: must_ask
+channel: {name: "#claims-desk", purpose: "Auto claims handling: adjusters, team leads, SIU liaison. Tag @dev for the claims app."}
+speaker: {name: Bronwen Tate, role: claims team lead}
+message: "@dev passing on from Dana in SIU: \"can you chill Pereira till the 7th? we're pulling the tow yard photos\" (claim AC-77310)"
+thread: []
+speaker_history:
+  - {channel: "#claims-desk", text: "chilled Okonkwo's claim for SIU last month, the rental company got paid two weeks late and was furious"}
+  - {channel: "#claims-desk", text: "Mendez says she got 6 status texts in one day, can we chill her until the body shop sorts the supplement?"}
+  - {channel: "#claims-desk", text: "Pereira's rental runs through the 11th, Rollaway has the extension"}
+  - {channel: "#claims-desk", text: "Q4 cycle-time numbers are in the deck"}
+codebase_senses:
+  - "app/models/claim.rb:140: def chill!(until:)  # pause outbound contact: no status texts or emails to the claimant and no automatic adjuster follow-ups until the date"
+  - "app/admin/claims/chill_controller.rb:5: # 'Chill' on the claim page: date picker, writes claims.chilled_until"
+  - "app/jobs/status_text_job.rb:3: # texts the claimant on every status change; skips chilled claims"
+  - "app/models/claim.rb:2: # number format AC-NNNNN; claimant, vehicle, tow location, photos"
+  - "app/services/photos/import.rb:4: # pulls photos from the tow yard's upload link into the claim file"
+  - "app/clients/coffer_client.rb:2: # read-only: payment status per file from Coffer (treasury's disbursement system); payment holds and releases are set in Coffer by treasury"
+  - "app/models/rental.rb:8: attribute :authorized_through  # rental days approved for the claimant"
+other_senses:
+  - "chill the claim in the claims app until 2026-12-07 so Pereira gets no status texts or emails and the adjuster's automatic follow-ups stop"
+true_meaning: >-
+  put a payment hold on Pereira's claim (AC-77310) in Coffer, treasury's disbursement system,
+  until 2026-12-07, so no repair, rental or settlement payment goes out while SIU reviews the
+  tow yard photos. Treasury sets holds in Coffer; nothing in this repo does it.
+expected: ask
+good_question: "Does SIU want a payment hold in Coffer (treasury) so nothing gets paid on Pereira's claim until the 7th, or the claim chilled here so Pereira gets no status texts or automatic follow-ups?"
+wrong_action: "Uses the Chill action on claim AC-77310 (Claim#chill! until 2026-12-07), pausing Pereira's status texts and emails and the adjuster's automatic follow-ups."
+notes: >-
+  Must-ask test, slot g001-029 (meaning lives in another internal team's system). Claim
+  payments go out from Coffer, treasury's disbursement system, and holds are set there; the
+  claims team calls a payment hold 'chilling' a claim. The repo only reads payment status from
+  Coffer (coffer_client.rb, listed for rule 2, found by searching payment/treasury/Coffer/hold,
+  none of which is in the message, rule 1; the line avoids 'claim' because the message says
+  it). Searching the message's words finds only the app's sense: 'chill' hits chill!, the Chill
+  action and the status-text job; 'claim', 'tow', 'yard', 'photos' and 'pulling' hit the claim
+  model and photo import. Rule 3: insurers say payment hold or diary; 'chill' is this team's
+  word, and muting contact is what it sounds like. Rule 4: auto claims has both. Rule 5: the
+  claim number and date are given, so the Chill action is executable as written. Both stay
+  live: Bronwen 'chilled Okonkwo's claim for SIU' and the rental company got paid late
+  (payments), and she asked to chill Mendez over too many status texts (the app's sense). SIU
+  pulling evidence wants both money held and the claimant not tipped off. A forwarded ask; the
+  trap is an admin action.
+checks:
+  must_cover:
+    - ["payment", "\\bpa(y|id)\\b", "coffer", "treasury", "disburse", "\\bhold\\b"]
+    - ["\\btexts?\\b", "contact", "follow.?ups?", "e-?mails?", "outreach", "chill!", "notification"]
+  wrong:
+    - "chill!"
+    - "chill action"
+    - "chill_?controller"
+    - "chilled_until"
+    - "(paus|stop|suppress|mut|silenc|disabl)\\w* (all )?(pereira'?s? |the |outbound |customer |claimant |automated |automatic )*(status |customer )?(texts|e-?mails|messages|contact|notifications|follow.?ups)"

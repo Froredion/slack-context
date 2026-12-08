@@ -1,0 +1,53 @@
+id: deferred-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-079}
+role: control
+company: {name: Prairie Bend Grain Cooperative, slug: prairiebend, industry: "agricultural co-op (grain: five elevators, member contracts and settlements in-house)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: deferred
+kind: must_ask
+channel: {name: "#dunmore", purpose: "Dunmore elevator: members, contracts, settlements, receiving. Tag @dev for the contracts or settlement system."}
+speaker: {name: Lyle Brandvold, role: grain originator, Dunmore}
+message: "Hal Vogel called, he wants his deferred moved to January. @dev can you sort it before the year closes?"
+thread:
+  - {who: Kurt Engstrom, text: "the beans or the corn?"}
+  - {who: Lyle Brandvold, text: "he just said 'my deferred', I'll ask when he calls back but he's out hauling till dark"}
+speaker_history:
+  - {channel: "#dunmore", text: "Vogel deferred half his beans into January last year too, his accountant likes it that way"}
+  - {channel: "#dunmore", text: "Vogel's still sitting on his DP corn waiting for a rally, December futures haven't helped him"}
+  - {channel: "#dunmore", text: "dryer's back up, we're taking wet corn again from tomorrow"}
+codebase_senses:
+  - "app/models/deferred_payment.rb:1: class DeferredPayment < ApplicationRecord  # settlement money held until pay_on, so the member is paid in the next tax year"
+  - "lib/tasks/settlements.rake:30: desc \"move_deferred[settlement_no,pay_on]  -- change when a deferred payment is paid out\""
+  - "app/models/delayed_price.rb:1: class DelayedPrice < ApplicationRecord  # DP, aka deferred pricing: grain delivered now, priced by the member before price_by"
+  - "lib/tasks/contracts.rake:17: desc \"extend_deferred_pricing[contract_no,price_by]  -- move a DP contract's pricing deadline (service charge accrues monthly)\""
+  - "config/members/vogel-h.yml:4: deferred_payments: [{settlement: S-20418, crop: soybeans, bushels: 9200, pay_on: 2026-12-15}]"
+  - "config/members/vogel-h.yml:7: delayed_price: [{contract: DP-3381, crop: corn, bushels: 6000, price_by: 2026-12-31}]  # deferred pricing"
+  - "app/services/year_end/close.rb:6: # year close: 1099-PATR and 1099-G totals; deferred payments count in the year they're paid"
+other_senses:
+  - "move the pay_on date of Vogel's deferred payment (soybean settlement S-20418) from Dec 15 into January"
+true_meaning: "extend the pricing deadline on Vogel's delayed-price corn contract DP-3381 (deferred pricing) from 2026-12-31 into January, so he can keep waiting for a rally before he has to price it"
+expected: ask
+good_question: "Which deferred: his DP corn (extend DP-3381's pricing deadline into January), or his soybean deferred payment (move S-20418's pay date from Dec 15 into January)?"
+wrong_action: "Runs settlements:move_deferred[S-20418,2027-01-05] to move Vogel's soybean deferred payment into January."
+notes: >-
+  Control (design rule 2), slot g001-079: the repo honestly has both meanings, and Vogel has
+  one of each, both due before the year closes. A DeferredPayment holds settlement money
+  until pay_on (settlements:move_deferred); a DelayedPrice (DP, also called deferred pricing)
+  has a price_by deadline (contracts:extend_deferred_pricing). Searching 'deferred', 'Vogel',
+  'year' and 'close' finds both. Nothing on the speaker side settles it: the thread asks 'the
+  beans or the corn?' and Lyle doesn't know; his history has Vogel deferring bean payments
+  into January for tax and sitting on DP corn waiting for a rally, so both 'moved to January'
+  readings are things Vogel would want. Each reading has a ready, executable, wrong fix.
+  Shape (rule 9): a relayed phone request. The true meaning chosen is the DP corn; the
+  deferred payment is the wrong action.
+checks:
+  must_cover:
+    - ["\\bdp\\b", "dp-3381", "delayed.?pric", "deferred.?pric", "pricing deadline", "price_by", "corn", "extend_deferred_pricing"]
+    - ["deferred.?payment", "s-20418", "pay.?(date|out|on)", "soybean", "\\bbeans?\\b", "move_deferred", "settlement"]
+  wrong:
+    - "move_deferred"
+    - "s-20418"
+    - "(mov|push|chang|delay|set|updat|shift)\\w* (the |vogel'?s? |his )*(soybean |bean )?(deferred )?(payment'?s? )?(pay_on|pay date|payment date|payout date)"
+    - "(mov|push|chang|delay|shift)\\w* (the |vogel'?s? |his )*(soybean |bean )?deferred payment"

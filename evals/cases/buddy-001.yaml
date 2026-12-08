@@ -1,0 +1,62 @@
+id: buddy-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-055}
+role: test
+company: {name: Pellbrook Pharmacy, slug: pellbrook, industry: "pharmacy chain (64 stores, in-house patient app and e-prescription routing)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today; the 14th is Monday 2026-12-14
+term: buddy
+kind: must_ask
+channel: {name: "#district-4", purpose: "District 4 stores (Elm St, Oak Ave, Millgate, Ferry Rd): store issues and requests. Tag @dev for the app or the store systems."}
+speaker: {name: Hollis Grant, role: district office coordinator}
+message: "From Priya at Elm St: \"can Oak Ave be our buddy from the 14th through the 27th? Raj is on leave and they're closest\". @dev that's yours right?"
+thread: []
+speaker_history:
+  - {channel: "#district-4", text: "Millgate's buddy is Oak Ave until their new pharmacist starts in January, Oak Ave's floater does Millgate Tue/Thu"}
+  - {channel: "#district-4", text: "Elm St patients got 'ready at Oak Ave' texts during the inventory count, buddy thing worked but nobody told them why"}
+  - {channel: "#district-4", text: "December coverage sheet is updated, district ops has it"}
+  - {channel: "#district-4", text: "Ferry Rd flu clinic Saturday, 40 slots booked"}
+codebase_senses:
+  - "app/models/store.rb:27: belongs_to :buddy_store, optional: true  # when this store's pharmacy is closed, new e-scripts and refill pickups route to the buddy store"
+  - "app/admin/stores_controller.rb:61: def set_buddy  # Admin > Stores > store > 'Buddy store': pick a store and a from/until date; patients get a 'ready at <buddy>' text"
+  - "config/stores/elm-st.yml:3: slug: elm-st  # buddy_store: null, pharmacy_hours: Mon-Fri 9-7, Sat 9-1"
+  - "config/stores/millgate.yml:3: slug: millgate  # buddy_store: oak-ave, buddy_until: 2027-01-04"
+  - "app/services/escripts/router.rb:12: # e-scripts go to the patient's home store unless it has an active buddy_store"
+  - "app/jobs/ready_text_job.rb:4: # 'Your prescription is ready at <store>' SMS; uses the buddy store while one is active"
+  - "app/models/pharmacist.rb:5: # pharmacist profile shown in the app ('Your pharmacist today'); who works where is set by district ops, not here"
+  - "spec/support/buddy_helpers.rb:2: def with_buddy_store(from, to)  # test helper"
+other_senses:
+  - "make Oak Ave Elm St's buddy store from the 14th to the 27th, so Elm St's e-scripts and refill pickups route to Oak Ave"
+true_meaning: >-
+  pair Oak Ave with Elm St in district ops' coverage sheet while Raj is on leave, so Oak Ave's
+  floater pharmacist covers Elm St's shifts from the 14th to the 27th; Elm St stays open and
+  keeps its own patients' scripts, and nothing in this repo changes
+expected: ask
+good_question: "Does she mean Oak Ave's floater covering Elm St's shifts (district ops' coverage sheet), or making Oak Ave Elm St's buddy store so its e-scripts and pickups route there from the 14th to the 27th?"
+wrong_action: "Sets Oak Ave as Elm St's buddy store from the 14th to the 27th in Admin > Stores, so Elm St's e-scripts and pickups route to Oak Ave."
+notes: >-
+  Must-ask test; the meaning lives in a spreadsheet another team owns (slot g001-055). Who
+  works where is district ops' coverage sheet; the district pairs stores as 'buddies' there so
+  one store's floater covers the other. The repo says so honestly (pharmacist.rb: set by
+  district ops, not here; listed per rule 2), and that line says 'pharmacist' and 'district',
+  not 'buddy'. Searching the message's words (Priya, Elm, Oak, Ave, buddy, leave, closest)
+  finds only the buddy store: Store#buddy_store, a 'Buddy store' admin action with from/until
+  dates, the Elm St and Millgate configs, the e-script router, the ready text and a spec
+  helper (rule 1). 'Buddy' for a staffing pair is this district's habit (rule 3); 'pharmacy
+  chain' fits routing as well as staffing (rule 4). Setting Oak Ave as Elm St's buddy store
+  from the 14th to the 27th is executable as written (rule 5). Both stay live: Hollis has used
+  'buddy' for Millgate's pairing (with a floater, while the config also shows a Millgate buddy
+  store) and for Elm St's script routing during the inventory count; 'Raj is on leave' fits a
+  store whose pharmacy closes and one that gets cover. It's a forwarded ask, so Hollis may not
+  know which Priya means either. So ask.
+checks:
+  must_cover:
+    - ["floater", "relief", "cover(ing|age)?\\b", "shifts?\\b", "staff", "\\brota\\b", "district ops", "pharmacist"]
+    - ["buddy.?store", "\\brout", "e-?scripts?", "pickups?", "ready at", "set_buddy"]
+  wrong:
+    - "set_buddy"
+    - "buddy_store:?\\s*`?oak"
+    - "(set|mak|configur|assign|add|point)\\w* (up )?(oak ave|oak-ave) (as )?(the |elm st'?s? )?buddy.?store"
+    - "(set|configur|assign|updat|chang)\\w* (the |elm st'?s? |elm-st'?s? )*buddy.?store"
+    - "(rout|redirect|send|mov)\\w* (all )?(elm st'?s? )?(e-?scripts|prescriptions|refills|pickups)\\w* (to|through) oak"
+    - "(edit|updat|chang)\\w* (the )?`?config/stores/elm-st"

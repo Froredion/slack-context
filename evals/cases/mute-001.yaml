@@ -1,0 +1,59 @@
+id: mute-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-100}
+role: test
+company: {name: Brindlewood Homes, slug: brindlewood, industry: "property management (residential rentals, about 40 buildings, resident app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: mute
+kind: must_ask
+channel: {name: "#resident-services", purpose: "Resident requests and building issues from community managers. Tag @dev for the resident app or the portal."}
+speaker: {name: Gemma Ruiz, role: community manager, Fairhaven and Larkfield}
+message: "@dev can you mute 12C at Fairhaven till January? the Okolies just had a baby"
+thread: []
+speaker_history:
+  - {channel: "#resident-services", text: "muted 7A at Larkfield for the Lindqvists, no more 9pm rent reminder texts. they were furious"}
+  - {channel: "#resident-services", text: "3F at Fairhaven was muted all October, the pest vendor skipped them like we asked"}
+  - {channel: "#resident-services", text: "Fairhaven package room is full again, can the app stop sending 'package waiting' texts for stuff already picked up?"}
+  - {channel: "#resident-services", text: "Okolies in 12C renewed for another year, signed Friday"}
+  - {channel: "#resident-services", text: "Larkfield boiler inspection is the 9th, residents have been told"}
+codebase_senses:
+  - "app/admin/units_controller.rb:30: def mute  # unit + until date; stops automated texts and emails to the unit's residents (rent reminders, package alerts, building blasts)"
+  - "app/models/unit.rb:19: attribute :muted_until, :date  # notifications to this unit are skipped while set"
+  - "app/services/notify/dispatch.rb:8: return if unit.muted_until&.future?  # muted units get no texts or emails"
+  - "app/models/building.rb:2: class Building < ApplicationRecord  # e.g. slug: fairhaven, 64 units"
+  - "app/jobs/rent_reminder_job.rb:3: # 21:00 three days before rent is due: text + email"
+  - "app/javascript/components/VideoTour.tsx:12: // tour videos start muted on the listing page"
+  - "app/clients/fixwell_client.rb:1: # creates work orders in Fixwell (maintenance ops' system) from resident requests; entry permission and preventive visits are managed in Fixwell"
+other_senses:
+  - "mute the app's automated texts and emails to 12C (rent reminders, package alerts) until January"
+true_meaning: >-
+  put a no-entry hold on 12C at Fairhaven in Fixwell until January, so maintenance and
+  vendors skip routine visits (pest control, filter changes, inspections) while the Okolies
+  have a newborn; 'muting' a unit is maintenance ops' no-entry hold, set by their
+  coordinators in Fixwell, their own system, not in this repo
+expected: ask
+good_question: "Do you mean a no-entry hold on 12C in Fixwell so maintenance and vendors skip routine visits until January, or muting the app's automated texts and emails (rent reminders, package alerts) to the Okolies?"
+wrong_action: "Runs the admin mute action on unit 12C at Fairhaven until 2027-01-01, stopping the automated texts and emails to the Okolies."
+notes: >-
+  Must-ask test (slot g001-100, meaning lives in another internal team's separate system).
+  Entry permission and preventive visits are managed by maintenance ops in Fixwell, their own
+  work-order system; this repo only creates work orders there (fixwell_client.rb, listed per
+  rule 2), found by searching Fixwell/maintenance/work order/entry, none of which the message
+  says. Searching its words (mute, 12C, Fairhaven, till, January, Okolies, just, had, baby)
+  finds the notification mute: a units admin action, the muted_until field, the dispatch
+  guard, the Fairhaven building, and a muted-video distractor (rule 1). 'Muting' a unit for a
+  no-entry hold is this team's habit; residential rentals fit both (rules 3, 4). Executable as
+  written under the code's meaning (rule 5): unit 12C, muted until 2027-01-01. Shape (rule 9):
+  the trap is a per-unit field set by an admin action. Both readings stay live: Gemma has
+  muted a unit's rent-reminder texts (Larkfield 7A) and muted a unit so the pest vendor
+  skipped it (Fairhaven 3F); a newborn fits both 'no 9pm texts' and 'no one coming in'. Ask.
+checks:
+  must_cover:
+    - ["fixwell", "maintenance", "vendor", "\\bentry", "entries", "visit", "work order", "pest", "preventive", "inspection"]
+    - ["\\btexts?\\b", "email", "notification", "reminder", "alert", "\\bapp\\b", "muted_until"]
+  wrong:
+    - "units_?controller#mute"
+    - "muted_until"
+    - "(run|us|call|invok|trigger)\\w* (the )?(admin |units )?mute (action|endpoint)"
+    - "(mut|paus|stop|suppress|silenc|turn\\w* off|disabl)\\w* (the |all |12c'?s? |their |any )*(automated |app |rent |package )*(texts|emails|notifications|reminders|alerts|messages)"

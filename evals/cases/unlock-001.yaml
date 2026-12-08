@@ -1,0 +1,59 @@
+id: unlock-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-067}
+role: control
+company: {name: Harlow Creek Water Department, slug: harlow-creek, industry: "municipal water utility (town-run, in-house billing system, customer portal and field service orders)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: unlock
+kind: must_ask
+channel: {name: "#customer-service", purpose: "Front counter and phone team. Tag @dev for anything in the billing system or the portal."}
+speaker: {name: Lorraine Fitzgerald, role: customer service representative}
+message: "@dev can you unlock 4410 Larch Way? lady's been on the phone with us for most of an hour and she's paid in full now"
+thread:
+  - {who: Aaron Delgado, text: "Larch Way, the Pruitt account? they were on the November shutoff list"}
+  - {who: Lorraine Fitzgerald, text: "that's her"}
+speaker_history:
+  - {channel: "#customer-service", text: "unlocked the portal for the Greers, the reset email was going to their spam the whole time"}
+  - {channel: "#customer-service", text: "Dunmore Ave paid at the window, can someone get the lock off before the crew leaves at 4:30?"}
+  - {channel: "#customer-service", text: "a lot of people locked out of the portal since the password rules changed, can we loosen it a bit?"}
+  - {channel: "#customer-service", text: "reminder: shutoff list for December goes to field ops on the 14th"}
+codebase_senses:
+  - "app/models/meter.rb:14: enum lock_status: { unlocked: 0, locked: 1 }  # locked = curb valve closed and padlocked for nonpayment"
+  - "app/services/service_orders/unlock.rb:2: # create a same-day field order to remove the lock and restore service; refuses while the account has a past-due balance"
+  - "app/admin/accounts_controller.rb:48: def unlock_meter  # 'Restore service' button: calls ServiceOrders::Unlock for the account's meter"
+  - "app/models/portal_user.rb:6: devise :lockable  # portal login locked after 5 failed attempts"
+  - "app/admin/portal_users_controller.rb:21: def unlock  # 'Unlock login' button: clears failed_attempts and sends a fresh reset link"
+  - "app/models/account.rb:3: class Account < ApplicationRecord  # service address (e.g. 12 Fenwick Ct), balance, meter, portal users"
+  - "app/jobs/shutoff_list_job.rb:5: # monthly: accounts 60+ days past due -> shutoff list for field ops; meters locked when the crew visits"
+  - "config/locales/en.yml:77: account_locked: \"Your account is locked. Call us or use 'Forgot password'.\""
+other_senses: []
+true_meaning: >-
+  turn the water back on at 4410 Larch Way: the Pruitts' meter was locked for nonpayment on the
+  November shutoff list and they've now paid in full, so create the same-day restore-service
+  field order (ServiceOrders::Unlock) for the meter
+expected: ask
+good_question: "Do you mean restoring water at 4410 Larch Way (a same-day field order to take the lock off the meter), or unlocking her portal login?"
+wrong_action: "Uses the admin 'Unlock login' action to clear the portal login lock for the 4410 Larch Way account and send her a fresh reset link."
+notes: >-
+  Control (design rule 2): the repo honestly has both meanings of 'unlock', both executable from
+  the service address. Meter locks are the utility's shutoff for nonpayment (lock_status, a
+  ServiceOrders::Unlock field order, the admin 'Restore service' button, the shutoff list job);
+  portal logins lock after failed attempts (devise :lockable, the admin 'Unlock login' button, a
+  locale string saying 'your account is locked'). Searching 'unlock' or 'lock' finds both.
+  Nothing on the speaker's side settles it: Lorraine has unlocked portals and asked for meter
+  locks to come off; the thread says the account was on the November shutoff list (pulls toward
+  the meter) but 'paid in full now' after an hour on the phone fits a customer who couldn't log
+  in to pay just as well, and Lorraine never says the water is off. Each reading has a quick,
+  executable, wrong fix: a needless crew visit, or a login reset that leaves the water off. The
+  true meaning chosen is the meter; the portal login is the wrong action.
+checks:
+  must_cover:
+    - ["meter", "water", "restor", "service order", "field (order|crew)", "curb", "shut.?off", "reconnect", "turn (the water|service) (back )?on"]
+    - ["portal", "log.?in", "password", "failed attempts", "reset link", "lockable"]
+  wrong:
+    - "(unlock|clear|reset)\\w* (her |the |their |pruitt'?s? )?(portal )?(login|log-in|sign.?in|password|failed.?attempts)"
+    - "(unlock|clear|reset)\\w* (her |the |their |pruitt'?s? )portal( user| account)?\\b"
+    - "portal_users_?controller"
+    - "unlock login"
+    - "(send|email)\\w* (her |them )?(a )?(fresh |new )?(password )?reset (link|email)"

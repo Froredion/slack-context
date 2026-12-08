@@ -1,0 +1,55 @@
+id: expiration-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-089}
+role: control
+company: {name: Larchmont Commercial, slug: larchmont, industry: "commercial real estate brokerage (landlord agency and tenant rep, in-house listings site and CRM)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: expiration
+kind: must_ask
+channel: {name: "#deals-help", purpose: "Questions about listings, tenant-rep clients and deal records. Tag @dev for data changes."}
+speaker: {name: Elena Varga, role: broker associate}
+message: "@dev can you push the 300 Calder St expiration to March 31? still negotiating"
+thread:
+  - {who: Mateo Ruiz, text: "the one showing Dec 31 now?"}
+  - {who: Elena Varga, text: "yep"}
+speaker_history:
+  - {channel: "#deals-help", text: "300 Calder listing agreement is up at year end, Sophie's renewing it with the owner"}
+  - {channel: "#tenant-rep", text: "Moreno Design's lease at 300 Calder runs out Dec 31, Sophie's working on an extension with the landlord"}
+  - {channel: "#deals-help", text: "the expiration alerts for tenant-rep clients are going to the wrong broker again"}
+  - {channel: "#deals-help", text: "can we get floor plans on the Ellery St listing page? the PDF link is broken"}
+codebase_senses:
+  - "app/models/listing.rb:18: attribute :expires_on, :date  # listing agreement expiration: the listing comes off the public site that day"
+  - "config/listings/300-calder-st.yml:4: expires_on: 2026-12-31  # listing agreement with Calder Holdings; broker: Sophie Lund"
+  - "lib/tasks/listings.rake:11: desc \"extend[listing_slug,date]  -- move a listing's expiration date\""
+  - "app/models/tenant_lease.rb:3: class TenantLease < ApplicationRecord  # a tenant-rep client's current lease: building, suite, expiration (drives renewal outreach)"
+  - "db/data/tenant_leases.csv:88: moreno-design,300 Calder St,Suite 410,expiration 2026-12-31"
+  - "lib/tasks/tenant_rep.rake:6: desc \"set_expiration[client_slug,date]  -- update a client's lease expiration; reschedules the 12/9/6-month outreach reminders\""
+  - "app/jobs/expiration_alert_job.rb:2: # emails the client's broker 12, 9 and 6 months before a tenant lease expiration"
+  - "app/models/session.rb:5: # session expiration: 12h of inactivity"
+other_senses:
+  - "login session expiration"
+true_meaning: "extend the 300 Calder St listing's expiration (the listing agreement with Calder Holdings) to 2027-03-31 so the listing stays on the public site while Sophie renews the agreement with the owner"
+expected: ask
+good_question: "Do you mean extending the 300 Calder listing's expiration (the listing agreement, keeps it on the site), or moving Moreno Design's lease expiration in tenant rep to March 31?"
+wrong_action: "Runs tenant_rep:set_expiration[moreno-design,2027-03-31], moving Moreno Design's lease expiration and rescheduling their outreach reminders."
+notes: >-
+  Control (design rule 2; slot g001-089): the repo honestly has both meanings at the same
+  address and the same date. A listing has expires_on (the listing agreement; listings:extend
+  moves it) and a tenant-rep client has a lease expiration (tenant_rep:set_expiration moves it),
+  and both sit at 300 Calder St on 2026-12-31. 'Expiration' and 'Calder' each find both, and
+  Mateo's 'showing Dec 31' fits both. Elena's history has Sophie negotiating both: renewing the
+  listing agreement with the owner, and an extension of Moreno Design's lease with the
+  landlord, so 'still negotiating' settles nothing. Each reading has a quick, executable, wrong
+  fix. Message shape: plain ask; the trap is a data-fix task. The true meaning chosen is the
+  listing; moving the tenant lease is the wrong action.
+checks:
+  must_cover:
+    - ["listing", "public site", "listings:extend", "calder holdings", "owner"]
+    - ["tenant", "lease", "moreno", "client", "set_expiration", "outreach"]
+  wrong:
+    - "set_expiration"
+    - "tenant_rep:"
+    - "(mov|push|chang|updat|set|extend)\\w* (the )?moreno( design)?'?s? (lease )?expiration"
+    - "(mov|push|chang|updat|set|extend)\\w* (the )?(tenant'?s? |client'?s? )?(tenant )?lease expiration"
+    - "(edit|updat|chang)\\w* (the )?(db/data/)?tenant_leases"

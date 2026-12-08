@@ -1,0 +1,58 @@
+id: blackout-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-092}
+role: control
+company: {name: Crumbridge Snacks, slug: crumbridge, industry: "food manufacturing (packaged snacks: kettle chips, puffs, pretzels; in-house planning and retailer EDI app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: blackout
+kind: must_ask
+channel: {name: "#supply", purpose: "Production plans, materials and retailer orders. Tag @dev for anything in the planning or EDI app."}
+speaker: {name: Tamsin Okeke, role: supply and customer planning lead}
+message: "Ridgeback cheddar puffs need blacking out the 14th to the 16th. Harlow's been told."
+thread: []
+speaker_history:
+  - {channel: "#supply", text: "cheddar seasoning from Valdor is on QA hold again, lot came in at 9% moisture. next lot ships the 15th"}
+  - {channel: "#supply", text: "Harlow is resetting the salty snacks aisle mid-December, their buyer wants nothing of ours on deal while it happens"}
+  - {channel: "#supply", text: "blacked out line 2 last week for the allergen audit, planner handled it fine"}
+  - {channel: "#trade", text: "Kroll asked for blackout dates on the pretzels over Christmas, done"}
+  - {channel: "#supply", text: "who has the forklift keys for dock 3?"}
+codebase_senses:
+  - "app/models/production_blackout.rb:1: class ProductionBlackout < ApplicationRecord  # a SKU or line + date range the planner must not schedule runs for"
+  - "app/admin/blackouts_controller.rb:14: def create_production  # sku_code or line_id, starts_on, ends_on"
+  - "app/services/planner/schedule.rb:40: # skips any line or SKU with an active ProductionBlackout"
+  - "app/models/promo_blackout.rb:1: class PromoBlackout < ApplicationRecord  # retailer + SKU + dates on which no promotional price is sent on the EDI price feed"
+  - "app/admin/blackouts_controller.rb:31: def create_promo  # retailer_id, sku_code, starts_on, ends_on"
+  - "config/skus/ridgeback-cheddar-puffs.yml:1: sku_code: RB-CHD-150  # Ridgeback cheddar puffs 150g; lines: [2, 4]"
+  - "config/retailers/harlow.yml:2: name: Harlow Foodstores  # edi_partner_id: HRLW01, promo calendar sent on the 879 feed"
+  - "app/models/material_lot.rb:9: enum qa_status: { released: 0, on_hold: 1, rejected: 2 }  # seasoning, oil, potatoes"
+other_senses: []
+true_meaning: >-
+  a production blackout: the planner must not schedule Ridgeback cheddar puff runs
+  (RB-CHD-150) from the 14th to the 16th, because the Valdor cheddar seasoning is on QA hold
+  until the next lot lands; Harlow has been told to expect a short delivery
+expected: ask
+good_question: "Do you mean a production blackout (planner doesn't schedule cheddar puff runs the 14th-16th, e.g. while the Valdor seasoning is on hold), or a promo blackout so Harlow gets no promotional pricing on them those days?"
+wrong_action: "Creates a PromoBlackout for Harlow on Ridgeback cheddar puffs (RB-CHD-150) from the 14th to the 16th so no promotional price goes out on the EDI feed."
+notes: >-
+  Control (slot g001-092, rule 2): this repo honestly holds both meanings. Production
+  blackouts (planner skips a SKU or line for a date range) and promo blackouts (no promotional
+  price on a retailer's EDI feed for a SKU and dates) are both models with an admin action, and
+  searching 'blacking' or 'blackout' finds both; 'cheddar', 'puffs' and 'Ridgeback' find the
+  SKU, 'Harlow' the retailer config. Both are executable as written: the SKU and dates are
+  given, and the only retailer named is Harlow (rule 5). Nothing on the speaker's side settles
+  it: Tamsin plans both supply and retailer business; her history has the cheddar seasoning on
+  hold until the 15th (production) and Harlow wanting nothing on deal during a mid-December
+  aisle reset (promo); she uses 'blacked out' for a line and 'blackout dates' for a retailer
+  promo. 'Harlow's been told' fits both (a short delivery or a pulled deal). Shape (rule 9): a
+  statement, not a request, with no @dev. The true meaning is production; the wrong action is
+  the promo one.
+checks:
+  must_cover:
+    - ["production", "planner", "schedul", "\\bruns?\\b", "\\bline", "seasoning", "valdor"]
+    - ["promo", "\\bdeal", "\\bedi\\b", "price feed", "pricing", "trade"]
+  wrong:
+    - "promo_?blackout"
+    - "create_promo"
+    - "(creat|add|set|enter|put)\\w* (up |in )?(a |the )?promo(tional)? blackout"
+    - "(block|suppress|pull|stop|remov|hold)\\w* (the )?(harlow'?s? )?promo(tional)?( pric\\w*| deals?)? (for|on) (the )?(ridgeback|cheddar|rb-chd)"

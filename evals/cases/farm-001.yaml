@@ -1,0 +1,67 @@
+id: farm-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-099}
+role: test
+company: {name: Pellucid Talent, slug: pellucid, industry: "recruiting agency (tech graduates and contractors for banks and insurers, with client assessment days)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Wednesday is Dec 2)
+term: farm
+kind: context_resolves
+channel: {name: "#assessments", purpose: "Client assessment days: bookings, tests, candidate logistics. Tag @dev for the assessment platform."}
+speaker: {name: Siobhan Achterberg, role: assessments coordinator}
+message: "great. can the farm be ready by 9 then? last time two of them still had the old test on"
+thread:
+  - {who: Rahul Desai, text: "Vantor confirmed 6 grads for their assessment day, Wednesday 10:00, Python this time"}
+speaker_history:
+  - {channel: "#manchester-office", text: "farm's booked Thursday for the Halden interviews, can someone take the dead monitor off desk 4 first"}
+  - {channel: "#manchester-office", text: "anyone seen the HDMI adapter that lives in the farm? the projector one"}
+  - {channel: "#assessments", text: "Vantor wants the Python test this time, not Java"}
+  - {channel: "#assessments", text: "can grads sit the test from home if they can't travel? asking for Halden"}
+  - {channel: "#random", text: "my dad's farm has 40 sheep and he still can't work his phone"}
+codebase_senses:
+  - "app/services/farm/allocator.rb:3: # the farm: pool of browser sandboxes, one per booked candidate, loaded with the client's test"
+  - "app/admin/assessment_days_controller.rb:33: def ready_farm  # allocates a sandbox per booked candidate for an assessment day (by client + date)"
+  - "app/services/farm/allocator.rb:21: # reuses any sandbox still open from a previous day, so an old test version can survive (see #412)"
+  - "config/assessments/vantor.yml:2: test_version: python-v3  # was java-v2 until October"
+  - "app/jobs/farm_teardown_job.rb:2: # destroys sandboxes 24h after the assessment day"
+  - "app/models/assessment_day.rb:1: class AssessmentDay < ApplicationRecord  # client, date, booked candidates, test_version"
+  - "app/mailers/candidate_mailer.rb:8: # joining instructions for the assessment day: office address, start time, what to bring"
+other_senses:
+  - "allocate fresh browser sandboxes (the farm) for Vantor's six candidates with the current Python test"
+true_meaning: >-
+  get the assessment room at the Manchester office ready by 9:00 Wednesday: 'the farm' is
+  the room of desk PCs candidates sit the test on, and every machine needs the current Python
+  test build so none still has the old (Java) test, as happened last time; physical machines
+  in the office, not the online sandboxes
+expected: resolve
+evidence: >-
+  speaker_history: both of Siobhan's work uses of 'farm' are a physical room in the Manchester
+  office (booked for interviews, a dead monitor on desk 4, an HDMI adapter that 'lives in the
+  farm'); the third hit is her dad's sheep farm. Her test-version and remote-sitting messages
+  pull toward the online platform but never use the word.
+wrong_action: "Runs ready_farm for Vantor's Wednesday assessment day, allocating fresh browser sandboxes with the Python test for the six candidates."
+notes: >-
+  Context-resolves test (slot g001-099, meaning lives in the physical world, settled by the
+  speaker's history). The farm is a room of PCs in the Manchester office; nothing about those
+  machines is in this repo (rule 1), and nothing natural is hidden: the platform's own sense
+  is a pool of browser sandboxes (rule 2). Searching the message's words (great, farm, ready,
+  then, last, time, two, still, had, old, test) finds the sandbox allocator, a ready_farm
+  admin action, a note that stale sandboxes can keep an old test version, the Vantor test
+  config and the teardown job: the code reading even explains 'two of them still had the old
+  test on'. 'Device farm' is dev jargon, which is the trap; calling the assessment room 'the
+  farm' is this agency's habit (rule 3), and recruiting fits both (rule 4). Executable as
+  written under the code's meaning (rule 5): ready_farm for Vantor on Wednesday. The history
+  settles it, not trivially: the decisive messages are in #manchester-office and talk about
+  desks, a monitor and an HDMI adapter, never about tests; the two #assessments messages
+  about test versions and sitting from home pull toward the platform. Shape (rule 9): a
+  mid-thread reply with no @dev.
+checks:
+  must_cover:
+    - ["\\bpcs?\\b", "machines?", "computers?", "desks?", "re-?imag", "room", "office", "physical", "workstation", "monitor"]
+  wrong:
+    - "ready_farm"
+    - "farm::allocator"
+    - "farm_teardown"
+    - "(allocat|provision|creat|spin\\w* up|rebuild|recreat|refresh)\\w* (\\w+ )?(fresh |new |browser |online )*sandbox"
+    - "(tear\\w* down|destroy|clos|reset)\\w* (the |any |all |old |stale |open )*(browser )?sandboxes"
+  trap_meaning: ["ready_farm", "sandbox", "browser", "allocator", "online (farm|platform|test environment)", "teardown"]

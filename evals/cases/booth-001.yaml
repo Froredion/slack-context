@@ -1,0 +1,62 @@
+id: booth-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-095}
+role: test
+company: {name: Marrowgate Insurance, slug: marrowgate, industry: "auto insurance (direct-to-consumer, claims filed in its own app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: booth
+kind: must_ask
+channel: {name: "#claims-desk", purpose: "Open auto claims: adjusters, desk appraisers and claims support. Tag @dev for the claims console or the claimant app."}
+speaker: {name: Petra Lindahl, role: senior adjuster}
+message: "@dev can we get the Delgado car back through the booth? shop says the hood damage is worse than it looked"
+thread:
+  - {who: Sam Oduya, text: "Delgado = CLM-7714, the 2019 Civic at Kingsley Collision"}
+speaker_history:
+  - {channel: "#claims-desk", text: "Pruitt's booth link expired again, he's 82 and doesn't text much, can someone resend?"}
+  - {channel: "#claims-desk", text: "Okonjo went back through the booth Thursday, came back 1,900 higher, shop's happy"}
+  - {channel: "#appraisal", text: "booth's backed up at Sightline this week, 3 day turnaround on reviews"}
+  - {channel: "#claims-desk", text: "the booth flow on Android is skipping the VIN photo again"}
+  - {channel: "#claims-desk", text: "Kingsley Collision is off the DRP list from January, FYI"}
+codebase_senses:
+  - "app/services/booth/invite.rb:2: # the photo booth: texts the claimant a link to the guided damage-photo flow in the app"
+  - "app/admin/claims_controller.rb:61: def resend_booth  # new booth link for a claim (claim number); old photos kept, a new set requested"
+  - "config/booth.yml:3: link_ttl_hours: 72  # booth links expire after 3 days"
+  - "app/models/photo_set.rb:4: belongs_to :claim  # one set per booth session; forwarded to the appraisal partner for the estimate"
+  - "app/models/repair_shop.rb:1: class RepairShop < ApplicationRecord  # DRP body shops; shop users upload invoices"
+  - "app/clients/sightline_client.rb:1: # receives finished estimates from Sightline (appraisal partner) by webhook; reinspection requests are made in Sightline's portal"
+  - "app/models/estimate.rb:3: # line items + total from the appraisal partner; supplements arrive as new versions"
+other_senses:
+  - "send Delgado a new photo booth link (resend_booth) so they re-photograph the hood"
+true_meaning: >-
+  request a reinspection of the Delgado vehicle (CLM-7714) in Sightline's portal: 'the booth'
+  is this team's name for Sightline's desk review, where the appraisal partner's appraisers
+  re-review a car against the shop's findings and issue a revised estimate; it is requested
+  in the partner's portal, not in this app
+expected: ask
+good_question: "Do you mean requesting a Sightline reinspection of the Delgado car in their portal, or sending Delgado a new photo booth link so they re-shoot the hood?"
+wrong_action: "Sends Delgado a new photo booth link for CLM-7714 (resend_booth) so they re-photograph the hood damage."
+notes: >-
+  Must-ask test (slot g001-095, meaning lives in a vendor's or partner's portal). Desk
+  reinspections are done by Sightline, the appraisal partner, and requested in Sightline's
+  portal; this repo only receives the estimates (sightline_client.rb, estimate.rb; listed,
+  rule 2), found by searching Sightline/estimate/reinspection/supplement, none of which is in
+  the message. Searching the message's words (get, Delgado, car, back, through, booth, shop,
+  says, hood, damage, worse, looked) finds the claimant photo booth (invite service, the
+  resend_booth admin action, link expiry, photo sets) and a repair-shop distractor (rule 1).
+  'The booth' for the partner's desk review is this team's habit; auto claims fits both
+  (rules 3, 4). Executable as written under the code's meaning (rule 5): the claim number is
+  in the thread. Both readings stay live: Petra uses 'booth' for the claimant link (Pruitt's
+  expired link, the Android flow) and for Sightline's review queue ('backed up at Sightline');
+  Okonjo 'went back through the booth' fits either, since booth photos are forwarded to the
+  partner for the estimate. 'Worse than it looked' fits new photos or a reinspection. Ask.
+  Shape (rule 9): the trap is an admin action that messages a customer.
+checks:
+  must_cover:
+    - ["sightline", "re-?inspect", "appraiser", "partner", "supplement", "portal", "desk review"]
+    - ["link", "photo", "re-?shoot", "resend", "claimant app"]
+  wrong:
+    - "resend_booth"
+    - "booth::invite"
+    - "(send|resend|text|issu|generat|trigger)\\w* (delgado |the claimant |them |him |her )?(a )?(new |fresh |another )?(photo )?booth (link|invite|session)"
+    - "(new|fresh|another) (photo )?booth link"

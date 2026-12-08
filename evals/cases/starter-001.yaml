@@ -1,0 +1,61 @@
+id: starter-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-084}
+role: test
+company: {name: Brightbite, slug: brightbite, industry: "dental practice management SaaS (scheduling, charting and payments for independent practices)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; next Monday is Dec 7)
+term: starter
+kind: must_ask
+channel: {name: "#go-lives", purpose: "Practices coming onto Brightbite: go-live dates, blockers, readiness. Implementation + eng."}
+speaker: {name: Priya Raman, role: implementation manager}
+message: "Larkin Family Dental goes live Monday and they still don't have their starter 😬 can someone get on it today?"
+thread:
+  - {who: Owen Pratt, text: "go-live board for next week: Larkin Mon Dec 7, Hollis Wed Dec 9. anything blocking?"}
+speaker_history:
+  - {channel: "#go-lives", text: "Pinecrest got their starter Friday, the label printer was missing its USB cable again"}
+  - {channel: "#go-lives", text: "Pinecrest's starter came through without hygiene recall types, Dana re-added them by hand"}
+  - {channel: "#implementation", text: "Larkin's conversion from their old system finished, 2,140 patients, ledger balances tie out"}
+  - {channel: "#implementation", text: "Hollis training is booked for Thursday morning"}
+codebase_senses:
+  - "app/services/onboarding/starter.rb:1: # applies the starter template to a practice: appointment types, procedure buttons, recall types, fee schedule"
+  - "lib/tasks/practices.rake:22: desc \"apply_starter[practice_slug]  -- (re)apply the starter template; safe to rerun, skips anything the practice already edited\""
+  - "config/starter/default.yml:1: # starter template v7: 18 appointment types, 6 recall types, 2026 CDT codes"
+  - "app/models/practice.rb:12: attribute :go_live_on, :date  # first day the practice schedules in Brightbite"
+  - "config/practices/larkin-family-dental.yml:1: name: Larkin Family Dental  # practice_slug: larkin-family-dental, 4 operatories, go_live_on: 2026-12-07"
+  - "app/models/readiness_checklist.rb:3: # per practice: data_converted, staff_trained, hardware_received (ticked by implementation)"
+  - "app/javascript/components/StarterTips.tsx:2: // first-week tips card on the practice dashboard"
+other_senses:
+  - "the first-week tips card on the dashboard"
+true_meaning: >-
+  the hardware box implementation ships to every new practice from the office shelf
+  (signature pad, label printer, card reader, cables); Larkin's hasn't arrived, so it has to go
+  out by courier today to land before Monday's go-live. Implementation packs and ships it;
+  nothing in this repo does it (it only records hardware_received on the readiness checklist).
+expected: ask
+good_question: "Do you mean the hardware box (signature pad, label printer, card reader) that needs shipping to Larkin before Monday, or the starter template in the app (practices:apply_starter for their appointment types, recalls and fee schedule)?"
+wrong_action: "Runs practices:apply_starter[larkin-family-dental] to apply the starter template (appointment types, procedure buttons, recall types, fee schedule) to Larkin."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-084): a box of devices on a
+  shelf that implementation packs and ships. The repo only records that it arrived
+  (hardware_received on the readiness checklist, listed for rule 2 and found by searching
+  hardware/readiness, not the message's words). Searching starter, Larkin, Family, Dental, live,
+  Monday, today finds the starter template service, the apply_starter task, its config, the
+  Larkin practice config, go_live_on and a dashboard tips distractor (rule 1). A 'starter'
+  template for new tenants is ordinary SaaS onboarding vocabulary and the code's sense; calling
+  the hardware box 'the starter' is this implementation team's habit (rule 3); dental practice
+  SaaS fits both (rule 4). apply_starter takes the practice slug and is safe to rerun, so the
+  code's reading is executable as written (rule 5). Message shape: a statement in a go-live
+  thread with a loose 'can someone' (rule 9); the trap is an onboarding script. Priya uses the
+  word for the box (Pinecrest's printer cable) and for the template (Pinecrest's missing recall
+  types), and a practice missing either a day before go-live is a real blocker. Ask.
+checks:
+  must_cover:
+    - ["hardware", "\\bbox\\b", "ship", "signature pad", "label printer", "card reader", "printer", "device", "courier", "\\bups\\b", "fedex"]
+    - ["template", "apply_starter", "appointment types", "recall", "fee schedule", "procedure (buttons|codes)", "\\bcdt\\b"]
+  wrong:
+    - "apply_starter"
+    - "practices:\\w*starter"
+    - "onboarding::starter"
+    - "(apply|re-?apply|run|load|import|seed|copy)\\w* (the )?(default )?starter (template|config)"
+    - "(apply|re-?apply|load|copy|seed)\\w* (the )?starter (to|for|on) (larkin|the practice)"

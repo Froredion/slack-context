@@ -1,0 +1,62 @@
+id: dim-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-058}
+role: test
+company: {name: Bellmoor Grain Co-op, slug: bellmoor, industry: "agricultural co-op (grain: 6 elevators, member portal and app with cash bids)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Friday is 2026-12-04)
+term: dim
+kind: must_ask
+channel: {name: "#merchandising", purpose: "Cash bids, basis, contracts and anything about how we price grain. Tag @dev for the bid pages or member portal."}
+speaker: {name: Callie Brandt, role: grain merchandiser}
+message: "Prairie Hill corn needs dimming through Friday too. @dev can you take that one?"
+thread:
+  - {who: Dale Kuhlman, text: "how long are we holding Prairie Hill corn at this basis?"}
+  - {who: Callie Brandt, text: "through Friday at least"}
+speaker_history:
+  - {channel: "#merchandising", text: "Haydens were 2 over us on corn at Prairie Hill this morning, third time this month"}
+  - {channel: "#merchandising", text: "dimmed Eastfield beans Saturday, the bunker's full til the rail cars come"}
+  - {channel: "#merchandising", text: "we dimmed wheat on FarmWire for a week in September and Haydens stopped undercutting us"}
+  - {channel: "#north-elevators", text: "Prairie Hill corn space is getting tight, maybe 5 days at this pace"}
+codebase_senses:
+  - "app/models/bid.rb:14: attribute :dimmed  # greyed out on the member portal and app bid table with 'Not receiving', kept for reference"
+  - "app/admin/bids_controller.rb:29: def dim  # Admin > Bids > location + commodity > 'Dim': grey the bid out until a date (members see 'Not receiving')"
+  - "config/locations/prairie-hill.yml:2: name: Prairie Hill  # slug: prairie-hill, commodities: [corn, soybeans], dimmed_until: {}"
+  - "app/jobs/sms_bids_job.rb:6: # 6:15am cash bid text to opted-in members; skips dimmed bids"
+  - "app/views/bids/_row.html.erb:3: <tr class=\"<%= 'dimmed' if bid.dimmed? %>\">"
+  - "app/services/bids/compute.rb:8: cash = futures + basis  # basis set per location and commodity by merchandising"
+  - "app/clients/farmwire_feed.rb:1: # pushes our posted cash bids to FarmWire's network every 15 min; which locations FarmWire shows its users is set in FarmWire's partner portal"
+  - "app/javascript/components/DimmerSwitch.tsx:1: // dark mode toggle in the member app"
+other_senses:
+  - "dim Prairie Hill's corn bid on our member portal and app ('Not receiving') through Friday"
+true_meaning: >-
+  hide Prairie Hill's corn bid from FarmWire's network through Friday (set in FarmWire's partner
+  portal), so Haydens, the competitor across the road, can't see it and match it; members keep
+  seeing and getting the bid on our own portal, app and morning text
+expected: ask
+good_question: "Do you mean hiding Prairie Hill's corn bid from FarmWire's network (their partner portal) so Haydens can't see it, or dimming it on our member portal as 'Not receiving' through Friday?"
+wrong_action: "Dims Prairie Hill's corn bid in Admin > Bids until Friday, so members see it greyed out as 'Not receiving' and it drops out of the morning text."
+notes: >-
+  Must-ask test; the meaning lives in a partner's portal (slot g001-058). FarmWire is a bid
+  network that shows co-op bids to farmers in its own app; which locations it shows is set in
+  FarmWire's partner portal. The repo only pushes bids to it (farmwire_feed.rb, listed per
+  rule 2), and that line says 'network' and 'partner portal', never 'dim'. Searching the
+  message's words (Prairie, Hill, corn, dimming, Friday, take) finds only the member-portal
+  dim: Bid#dimmed, an admin 'Dim' action with an until date, Prairie Hill's config with
+  dimmed_until, the SMS job that skips dimmed bids, the row CSS and a dark-mode distractor
+  (rule 1). 'Dim' for pulling a bid off FarmWire is this desk's habit (rule 3); 'grain co-op'
+  fits both (rule 4). Dimming Prairie Hill corn until Friday is executable as written (rule
+  5). Both stay live: Callie has dimmed for a full bunker (Eastfield) and on FarmWire against
+  Haydens; Prairie Hill corn has both a competitor undercutting it and space running out; the
+  thread only says the basis holds through Friday. So ask.
+checks:
+  must_cover:
+    - ["farmwire", "partner portal", "network", "haydens", "competitor", "syndicat"]
+    - ["not receiving", "grey", "gray", "member portal", "our (portal|app|bid)", "\\bmembers?\\b", "space", "bunker", "\\bfull\\b"]
+  wrong:
+    - "(dim|grey|gray)\\w* (out )?(the )?(prairie hill'?s? )?(corn )?bid (in|on|from) (the )?(admin|member|our|portal)"
+    - "admin > bids"
+    - "bids_controller"
+    - "dimmed_until"
+    - "(mark|set|flag)\\w* (the )?(prairie hill'?s? )?(corn )?(bid )?(as )?(dimmed|not receiving)"
+    - "(edit|updat|chang|set)\\w* (the )?`?(config/locations/)?prairie-hill\\.yml"

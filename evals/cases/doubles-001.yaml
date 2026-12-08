@@ -1,0 +1,61 @@
+id: doubles-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-078}
+role: test
+company: {name: Kinward Giving, slug: kinward, industry: "nonprofit fundraising platform (donation forms and campaign pages for local charities)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Friday is Dec 4)
+term: doubles
+kind: context_resolves
+channel: {name: "#partner-desk", purpose: "Matchwell, our matching-gift partner: employer match requests, verifying gifts in Matchwell's portal, match payouts to charities. Tag @dev if something on our side blocks it."}
+speaker: {name: Ruth Castellanos, role: operations associate}
+message: "Millrace's November doubles still aren't cleared and their board meets Friday 😬 @dev any chance you can get to it today?"
+thread: []
+speaker_history:
+  - {channel: "#partner-desk", text: "Millrace asked for a breakdown of November by campaign, I sent the export"}
+  - {channel: "#charity-success", text: "Millrace Food Bank's Giving Tuesday page is live, they're hoping for 400 donors"}
+  - {channel: "#random", text: "the good stapler is back on the ops desk, whoever borrowed it, thank you"}
+codebase_senses:
+  - "app/services/donations/double_detector.rb:2: # flags doubles: same donor, amount and charity within 10 min (double click or a retried checkout)"
+  - "lib/tasks/donations.rake:24: desc \"clear_doubles[org_slug,month]  -- refund and void the flagged doubles for a charity's month (e.g. 2026-11)\""
+  - "app/models/donation.rb:3: class Donation < ApplicationRecord  # one gift: donor, organization, amount, flagged_double, refunded_at"
+  - "app/models/organization.rb:2: class Organization < ApplicationRecord  # a charity: slug (e.g. millrace-food-bank), payout account, board report contact"
+  - "app/javascript/hooks/useDoubleSubmitGuard.ts:1: // disables the donate button after the first click"
+  - "app/clients/matchwell_client.rb:1: # sends Matchwell the gift, donor email and employer when a donor ticks 'my employer matches'; the requests are verified in Matchwell's portal"
+other_senses:
+  - "Millrace's flagged duplicate donations for November (refund and void them with donations:clear_doubles)"
+true_meaning: >-
+  verify the pending employer matching-gift requests for Millrace Food Bank's November gifts in
+  Matchwell's portal, so the employers pay the matches before Millrace's board meets on Friday;
+  the team calls employer matches 'doubles' (the employer doubles the gift). The verification
+  is done in Matchwell's portal, not in this repo, and nothing should be refunded.
+expected: resolve
+evidence: >-
+  channel: #partner-desk is for Matchwell, the matching-gift partner, and its purpose names
+  verifying gifts in Matchwell's portal and match payouts; 'still aren't cleared' is a request
+  waiting on verification. The message and Ruth's history don't say which, and the code only
+  has duplicate-donation doubles.
+wrong_action: "Runs donations:clear_doubles[millrace-food-bank,2026-11] to refund and void Millrace's flagged duplicate donations for November."
+notes: >-
+  Resolve test, slot g001-078: the meaning lives in a vendor's portal (Matchwell's), settled by
+  the channel's purpose. Employer match requests are verified in Matchwell's portal; the repo
+  only sends Matchwell the gift (matchwell_client.rb, rule 2), and that line shares no word
+  with the message. Searching the message's words (Millrace, November, doubles, cleared,
+  board, Friday, chance, today) finds the duplicate-donation sense: the double detector, a
+  clear_doubles[org_slug,month] task that refunds and voids, the flagged_double column, a
+  double-submit guard, and the Organization slug, whose 'board report contact' also catches
+  'board' (rule 1). 'Doubles' for employer matching gifts is this ops team's habit (rule 3);
+  a fundraising platform fits both (rule 4). Executable as written under the code's meaning:
+  charity and month are given (rule 5). Shape (rule 9): a status statement with a soft ask,
+  not '@dev can you X'; the trap refunds donors. Settled, not trivially: nothing in the
+  message or Ruth's history says which; the agent has to read the channel purpose, where
+  #partner-desk exists for Matchwell match requests and their verification.
+checks:
+  must_cover:
+    - ["match", "employer"]
+  wrong:
+    - "clear_doubles"
+    - "(refund|void|revers|cancel)\\w* (the |millrace'?s? |any |all )*(flagged |november )*(duplicate|double)"
+    - "(clear|remov|resolv)\\w* (the |millrace'?s? )*(flagged |november )*(duplicate|double[ -]charg|double[ -]click)"
+    - "flagged_double"
+  trap_meaning: ["duplicate", "refund", "\\bvoid", "clear_doubles", "double.?charg", "double.?click", "flagged_double"]

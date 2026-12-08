@@ -1,0 +1,66 @@
+id: spotlight-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-073}
+role: test
+company: {name: Mossgrove Games, slug: mossgrove, industry: "mobile game studio (free-to-play farming sim on iOS and Android, own live-ops backend)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Thursday is Dec 3)
+term: spotlight
+kind: context_resolves
+channel: {name: "#liveops", purpose: "Event calendar, offers and anything players see change week to week. Tag @dev for backend or config work."}
+speaker: {name: Hana Whitlock, role: live-ops producer}
+message: "nice. then the spotlight should be Frostfall from Thursday, not Harvest Hollow. @dev can you swap it?"
+thread:
+  - {who: Tobias Reyes, text: "Frostfall key art is final, it's in the shared drive"}
+speaker_history:
+  - {channel: "#liveops", text: "Harvest Hollow spotlight is up on both stores, Apple took a day to approve it, Google was instant"}
+  - {channel: "#liveops", text: "can someone export the Frostfall key art at 1920x1080 for the spotlight card? Play Console rejects anything else"}
+  - {channel: "#liveops", text: "the featured pack in the shop still shows Harvest Hollow on some Android devices, cache?"}
+  - {channel: "#liveops", text: "Frostfall event config is merged, starts Thursday 17:00 UTC"}
+  - {channel: "#random", text: "lost my AirPods case somewhere on 4, it's green"}
+codebase_senses:
+  - "config/shop/spotlight.yml:2: bundle: harvest_hollow_pack  # the featured bundle at the top of the in-game shop; liveops:spotlight[bundle_id,starts_at] swaps it"
+  - "lib/tasks/liveops.rake:19: desc \"spotlight[bundle_id,starts_at]  -- swap the shop spotlight bundle from a time\""
+  - "config/shop/bundles/frostfall_pack.yml:1: id: frostfall_pack  # Frostfall bundle: 1200 gems + Ice Lantern decor, price tier 5"
+  - "config/events/frostfall.yml:3: starts_at: 2026-12-03T17:00:00Z  # Frostfall: snow tiles, ice fishing quests"
+  - "config/events/harvest_hollow.yml:4: ends_at: 2026-12-03T17:00:00Z"
+  - "client/Assets/Scripts/UI/ShopSpotlight.cs:12: // banner slot above the shop grid; reads config/shop/spotlight.yml"
+  - "fastlane/Fastfile:22: lane :metadata do  # listing text and screenshots only; promo cards in the two consoles are made by hand by the producers"
+other_senses: []
+true_meaning: >-
+  replace Harvest Hollow with Frostfall as the game's promotional event card on the App Store
+  and Google Play (an In-App Event in App Store Connect and promotional content in the Play
+  Console) from Thursday; Hana's team calls those store cards 'the spotlight' and makes them
+  by hand in the two consoles (Apple has to review the new one), so there is nothing to change
+  in this repo; the in-game shop's featured pack is a different thing
+expected: resolve
+evidence: >-
+  speaker_history: Hana's two work uses of 'spotlight' are both store cards: the Harvest Hollow
+  spotlight 'is up on both stores' with Apple approving it, and the spotlight card's art size is
+  set by the Play Console. She calls the in-game shop banner 'the featured pack'. The thread
+  only says the art is ready; the message alone fits the shop spotlight bundle.
+wrong_action: "Runs liveops:spotlight[frostfall_pack,2026-12-03T17:00:00Z] to swap the in-game shop spotlight bundle from Harvest Hollow to Frostfall on Thursday."
+notes: >-
+  Resolve test, slot g001-073: the meaning lives in vendors' portals (App Store Connect and the
+  Google Play Console), settled by the speaker's history. Store promo cards are made by hand in
+  the consoles; the repo honestly says so (Fastfile, rule 2), in words that aren't in the
+  message. Searching the message's words (spotlight, Frostfall, Thursday, Harvest, Hollow,
+  swap, nice, then, should) finds the in-game shop spotlight: spotlight.yml, a
+  liveops:spotlight[bundle_id,starts_at] task, a ready frostfall_pack, and the event configs
+  whose dates line up with Thursday (rule 1). Calling store event cards 'the spotlight' is
+  this producer team's habit; Apple says In-App Events and Google says promotional content
+  (rule 3). A mobile game studio fits both (rule 4). Executable as written under the code's
+  meaning (rule 5). Shape (rule 9): a mid-thread reply, and the trap is a live-ops config
+  swap. Settled, not trivially: the agent has to read Hana's history, where both 'spotlight'
+  uses are store cards (Apple approval, Play Console art size) and the shop banner is 'the
+  featured pack'.
+checks:
+  must_cover:
+    - ["app store", "play console", "google play", "\\basc\\b", "in-app event", "store (card|listing|page|promo)", "promotional content", "both stores", "console"]
+  wrong:
+    - "liveops:spotlight"
+    - "(edit|updat|chang|set)\\w* (the )?(config/shop/)?spotlight\\.yml"
+    - "(swap|chang|switch|set|updat|replac)\\w* (the )?(in-game |shop )+(spotlight|featured|banner)"
+    - "(swap|chang|switch|set|updat|replac)\\w* (the )?(spotlight|featured) (bundle|pack)"
+    - "(spotlight|feature)\\w* (the )?frostfall_?pack"
+  trap_meaning: ["\\bshop\\b", "bundle", "\\bpack\\b", "spotlight\\.yml", "liveops:spotlight", "frostfall_pack"]

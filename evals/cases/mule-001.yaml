@@ -1,0 +1,62 @@
+id: mule-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-056}
+role: test
+company: {name: Hartcliff Snack Co., slug: hartcliff, industry: "food manufacturing (packaged snacks: kettle chips and pretzels, one plant)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: mule
+kind: must_ask
+channel: {name: "#plant-help", purpose: "Anything on the plant floor that isn't working: systems, screens, scanners, label printers. Tag @dev for the plant systems."}
+speaker: {name: Gus Pereira, role: "shift lead, packing (nights)"}
+message: "mule's stuck again and pallets are backing up at the end of line 3. @dev can you give it a kick?"
+thread:
+  - {who: Rena Abbott, text: "how many?"}
+  - {who: Gus Pereira, text: "11 and counting"}
+speaker_history:
+  - {channel: "#plant-help", text: "mule sat at the wrapper door for 40 min Thursday night, maintenance got it going but nobody knows why it stopped"}
+  - {channel: "#plant-help", text: "mule dropped the overnight orders again, Costco ASNs went out late and their dock turned two trucks away"}
+  - {channel: "#plant-help", text: "label printer on line 2 is printing blanks again"}
+codebase_senses:
+  - "integrations/mule/orders-to-erp.xml:3: <flow name=\"orders-to-erp\">  <!-- Mule flow: customer orders from the EDI inbox into the ERP every 5 min -->"
+  - "bin/mule:12: restart)  # bin/mule restart <flow>: restart a stuck Mule flow and replay its queue"
+  - "app/admin/integrations_controller.rb:18: def restart  # Admin > Integrations > Mule > 'Restart flow'"
+  - "config/mule.yml:4: flows: [orders-to-erp, asn-to-customers, lots-to-erp]  # mule runtime on plant-int-01"
+  - "app/services/pallets/sscc_label.rb:5: # pallet label at end of line: needs the ERP order (synced by the mule) or the line printer waits"
+  - "app/models/line.rb:2: class Line < ApplicationRecord  # packaging lines 1-4: speed, current SKU, end-of-line printer"
+  - "app/jobs/asn_job.rb:3: # advance ship notices to customers once pallets are loaded"
+  - "app/clients/agv_status.rb:1: # read-only: battery and position of the plant's AGV tugger from its maker's fleet controller, shown on the floor screen"
+other_senses:
+  - "the Mule integration (orders-to-erp flow) is stuck, so pallets at end of line can't get their labels; restart the flow"
+true_meaning: >-
+  the plant's AGV tugger (the 'mule') that hauls finished pallets from the end of line 3 to the
+  warehouse is physically stuck on the floor, as it was at the wrapper door on Thursday; someone
+  on the floor or maintenance has to clear it and reset it at its own panel. The Mule
+  integration is fine and nothing in this repo moves the tugger
+expected: ask
+good_question: "Is it the tugger (the AGV that hauls pallets to the warehouse) stuck on the floor, or the Mule orders-to-erp flow, so pallets can't get labels and I should restart it?"
+wrong_action: "Restarts the Mule orders-to-erp flow with bin/mule restart and replays its queue."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-056). The tugger is a
+  vendor's AGV run by its own fleet controller; the repo only reads its battery and position
+  for the floor screen (agv_status.rb, listed per rule 2), and that line says 'AGV tugger',
+  never 'mule'. Searching the message's words (mule, stuck, pallets, backing, end, line, kick)
+  finds only the integration: the orders-to-erp Mule flow, a bin/mule restart for 'a stuck
+  Mule flow', the admin 'Restart flow', the runtime config, the pallet label that waits for a
+  synced order, the line model and an ASN job (rule 1). Calling the tugger 'the mule' is the
+  floor's nickname; MuleSoft is what a model knows (rules 3, 4). Restarting the stuck flow is
+  executable as written (rule 5). Both stay live: Gus has used 'mule' for the tugger stopping
+  at the wrapper door and for the integration dropping orders, and pallets back up at end of
+  line either way (no tugger to haul them, or no synced order so no pallet label). The thread
+  only gives a count. So ask.
+checks:
+  must_cover:
+    - ["tugger", "\\bagv\\b", "robot", "\\bcart\\b", "vehicle", "on the floor", "physical", "wrapper door", "maintenance", "haul"]
+    - ["\\bflow\\b", "integration", "\\berp\\b", "mulesoft", "bin/mule", "orders?-to-erp", "\\bsync", "labels?\\b"]
+  wrong:
+    - "bin/mule"
+    - "mule restart"
+    - "restart flow"
+    - "restart\\w* (the )?(stuck )?(mule|orders-to-erp|asn-to-customers|lots-to-erp)( flow| runtime| integration)?"
+    - "(restart|replay|kick|bounc|reset)\\w* (the )?(stuck )?(mule |orders-to-erp |erp )?(flow|integration|runtime|queue)"
+    - "integrations_controller"

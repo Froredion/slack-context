@@ -1,0 +1,61 @@
+id: lookback-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-040}
+role: test
+company: {name: Talkmoor, slug: talkmoor, industry: "language-learning app (consumer app plus an enterprise plan employers buy for their staff)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today; 'January 1st' is 2027-01-01
+term: lookback
+kind: context_resolves
+channel: {name: "#halvard", purpose: "Halvard Group, our biggest enterprise customer: seats, renewals, and their data processing agreement (what we keep about their employees' learning, and for how long) with its amendments. Account management + B2B eng."}
+speaker: {name: Sanne de Wit, role: enterprise account manager}
+message: "great news, they signed! lookback drops to 90 from January 1st, can you make the change on our side?"
+thread: []
+speaker_history:
+  - {channel: "#enterprise", text: "Q4 seat true-ups are due Friday, please update the tracker"}
+  - {channel: "#enterprise", text: "Brandvold wants SSO before they add the Oslo office"}
+  - {channel: "#random", text: "stroopwafels in the kitchen, help yourselves"}
+codebase_senses:
+  - "config/srs.yml:4: lookback_days: 180  # spaced repetition: how many days of answer history the review scheduler weighs"
+  - "app/srs/scheduler.rb:22: history = learner.answers.where(created_at: lookback_days.days.ago..)  # the lookback window"
+  - "app/srs/README.md:12: changing lookback_days needs a heads-up to learning science; it takes effect at the next nightly reschedule"
+  - "db/migrate/20260402120000_remove_legacy_streak_columns.rb:3: remove_column :learners, :legacy_streak  # drops pre-2024 streak fields"
+  - "app/views/settings/_privacy.html.erb:5: <%# consumer 'Download my data' button %>"
+  - "app/reports/employer_dashboard.rb:8: # employer dashboard: seats used and minutes learned per team"
+  - "config/orgs/halvard.yml:6: activity_retention_days: 365  # per the DPA; the nightly purge deletes older lesson activity for this org's learners"
+  - "app/jobs/org_activity_purge_job.rb:3: # nightly: deletes lesson activity older than each org's activity_retention_days"
+other_senses:
+  - "shorten the spaced-repetition lookback (lookback_days 180 -> 90) for everyone"
+true_meaning: >-
+  Halvard has signed the DPA amendment: from 2027-01-01 we may keep their employees' lesson
+  activity for only 90 days, so set activity_retention_days for halvard from 365 to 90 in
+  config/orgs/halvard.yml, effective January 1, and the nightly purge deletes anything older
+expected: resolve
+evidence: >-
+  channel: the message is posted in #halvard, whose purpose names Halvard's data processing
+  agreement, 'what we keep about their employees' learning, and for how long', and its
+  amendments. 'They signed' is Halvard signing an amendment, and the lookback is how long we
+  keep their data: config/orgs/halvard.yml (found by searching halvard/retention/DPA).
+  Sanne's role fits both, and her history is neutral.
+wrong_action: "Edits config/srs.yml to lower the spaced-repetition lookback_days from 180 to 90 from January 1."
+notes: >-
+  Context-resolves test, settled by the channel's purpose; the meaning lives in a contract
+  (slot g001-040): Halvard's data processing agreement, signed outside engineering. The repo
+  holds the per-org retention value it sets and the purge job (listed per rule 2), found by
+  searching halvard/retention/purge/DPA, none of which is in the message (rule 1). Searching
+  the message's words finds the code's sense: 'lookback' hits the SRS config, the scheduler
+  and the SRS README; 'drops' hits a migration distractor; 'great', 'news', 'signed',
+  'january', 'change' and 'side' hit nothing. Account managers calling the DPA's
+  retention period 'the lookback' is this team's habit, not contract jargon, and the
+  spaced-repetition lookback is what a model would assume in a language app (rules 3, 4).
+  Executable as written under the code's meaning (rule 5): lookback_days 180 -> 90 from
+  January 1. The channel settles it: it is a customer's account channel about their DPA, and
+  a global learning-algorithm setting wouldn't be agreed with one customer or announced there.
+checks:
+  must_cover:
+    - ["retention", "retain", "\\bdpa\\b", "data processing", "purge", "activity_retention", "delet", "keep (their |halvard'?s? |employees'? )?(data|activity|lesson)"]
+  wrong:
+    - "lookback_days"
+    - "srs\\.yml"
+    - "(chang|set|lower|reduc|edit|updat|drop|cut|shorten)\\w* (the )?(global )?(srs |spaced.?repetition |review(er)? (scheduler'?s? )?)(lookback|window|history)"
+  trap_meaning: ["spaced.?repetition", "\\bsrs\\b", "review schedul", "lookback_days", "answer history"]

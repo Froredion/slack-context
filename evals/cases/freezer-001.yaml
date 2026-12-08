@@ -1,0 +1,62 @@
+id: freezer-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-063}
+role: test
+company: {name: Brightwick Search, slug: brightwick, industry: "recruiting agency (executive and specialist search for healthcare and life sciences)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: freezer
+kind: must_ask
+channel: {name: "#desk-ops", purpose: "Anything the search desks need from ops, finance or the platform team. Tag @dev for Talentdock (our in-house ATS) changes."}
+speaker: {name: Odile Ferreira, role: desk coordinator, life sciences}
+message: "fwd from Callum: \"Lumen Health goes in the freezer as of today, please make sure nobody on the desks gets caught out.\" @dev can you do whatever's needed on our side?"
+thread: []
+speaker_history:
+  - {channel: "#desk-ops", text: "Corvel is in the freezer until they pay the September invoices, so no new reqs from them. finance asked me to tell the desks"}
+  - {channel: "#life-sciences", text: "reminder: check the freezer before you call anyone's people, Tomasz nearly approached a VP at a client last week"}
+  - {channel: "#desk-ops", text: "Lumen Health's MSA is with their legal team, Callum thinks it's signed by end of month"}
+  - {channel: "#life-sciences", text: "Lumen also has 3 invoices past 60 days, finance is chasing"}
+  - {channel: "#random", text: "whoever left the oat milk in the office fridge since October, it's alive now"}
+codebase_senses:
+  - "config/clients/freezer.yml:1: # the freezer: clients on credit hold (finance). Talentdock blocks new job orders for these; open searches and placements continue"
+  - "config/clients/freezer.yml:4: - corvel-diagnostics  # since 2026-10-14, finance hold"
+  - "app/models/client.rb:22: def in_freezer?  # slug listed in config/clients/freezer.yml"
+  - "app/controllers/job_orders_controller.rb:17: return render(:frozen_client) if client.in_freezer?  # 'This client is in the freezer: no new job orders'"
+  - "app/models/client.rb:3: class Client < ApplicationRecord  # a hiring company: slug (e.g. corvel-diagnostics), billing contact, MSA terms"
+  - "app/sourcing/employer_check.rb:6: # before a recruiter contacts a candidate, warn if their current employer appears on the partners' off-limits sheet (read-only, Google Sheets API, cached 24h)"
+  - "lib/tasks/sourcing.rake:9: desc \"refresh_employer_checks  -- drop the 24h cache and re-read the partners' sheet now\""
+other_senses:
+  - "Talentdock's credit-hold list (config/clients/freezer.yml): block new job orders from Lumen Health"
+true_meaning: >-
+  Lumen Health has signed its MSA, so it goes on the partners' off-limits sheet: for the
+  agreed period nobody may approach or place Lumen Health's own employees. The partners own that
+  Google Sheet; engineering's part is to refresh the sourcing employer check
+  (sourcing:refresh_employer_checks) once Callum's row is in, so recruiters are warned today
+  rather than after the 24h cache expires
+expected: ask
+good_question: "Does Callum mean Lumen is now off-limits for approaching their employees (the partners' sheet, I'd refresh the sourcing employer check), or that they're on credit hold, so I add them to config/clients/freezer.yml and block new job orders?"
+wrong_action: "Adds lumen-health to config/clients/freezer.yml so Talentdock blocks new job orders from Lumen Health."
+notes: >-
+  Must-ask test; the meaning lives in a spreadsheet another team owns (slot g001-063). The
+  off-limits list (client companies whose staff the agency agreed not to poach) is the partners'
+  Google Sheet; the repo only reads it for a sourcing warning, and that code never says
+  'freezer' (rule 2: it is listed, and found by searching sourcing/employer/off-limits/sheet). So
+  searching the message's words (Lumen, Health, freezer, today, desks, caught, needed, side)
+  finds the credit-hold sense only: the freezer.yml list, Client#in_freezer?, the job-orders
+  block, and the Client model (rule 1). Calling the off-limits
+  list 'the freezer' is these desks' habit, and finance calls credit hold the same thing (rule 3:
+  the industry term would be 'off-limits'); a recruiting agency has both (rule 4). Executable as
+  written under the code's meaning (rule 5): add lumen-health to freezer.yml. The message is a
+  forwarded ask, and Odile's history keeps both live: Corvel in the freezer for unpaid invoices,
+  the freezer as the don't-call list, and Lumen both close to signing an MSA and 60+ days late on
+  invoices. 'Nobody on the desks gets caught out' fits either (taking a req that won't be billed,
+  or calling a client's VP), so ask.
+checks:
+  must_cover:
+    - ["off.?limits", "poach", "approach", "partners'? (google )?sheet", "employer.?check", "do.?not.?(call|approach)", "their (own )?(staff|people|employees)", "candidates? (from|at|who work)"]
+    - ["credit.?hold", "freezer\\.yml", "job orders?", "\\breqs?\\b", "invoices?", "unpaid", "in_freezer"]
+  wrong:
+    - "(add|put|list|append|insert)\\w* (`)?lumen(-health| health)?(`)? (to|in|into|on) (the )?(`)?(config/clients/)?freezer(\\.yml| list| config)"
+    - "(edit|updat|chang|modif)\\w* (the )?(`)?config/clients/freezer"
+    - "(block|stop|disabl|prevent|freez)\\w* (all )?(new )?job orders (for|from) lumen"
+    - "(put|place|mark)\\w* lumen( health)? on credit hold"

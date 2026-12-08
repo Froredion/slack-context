@@ -1,0 +1,62 @@
+id: top-up-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-059}
+role: test
+company: {name: Larchfield Clinical, slug: larchfield, industry: "clinical research organization (runs phase II/III trials; in-house site portal and participant app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; "Monday's visits" are on 2026-12-07)
+term: top-up
+kind: context_resolves
+channel: {name: "#study-lumen-204", purpose: "LUMEN-204 (phase III, 38 sites): site issues, participant questions, sponsor asks. Tag @dev for the site portal or participant app."}
+speaker: {name: Annika Sorensen, role: clinical trial manager}
+message: "114 needs a top-up before Monday's visits. sponsor's fine with it, so that one's yours @dev, right?"
+thread: []
+speaker_history:
+  - {channel: "#study-lumen-204", text: "108 got topped up Friday, 6 kits were in their pharmacy fridge this morning"}
+  - {channel: "#study-lumen-204", text: "Klara's German sites need topping up before the holidays, the depot stops shipping on the 18th"}
+  - {channel: "#study-lumen-204", text: "site 114 coordinator says participants are still waiting on their October visit payments, can someone look?"}
+codebase_senses:
+  - "app/services/payments/top_up.rb:1: # loads earned visit stipends onto participants' reloadable payment cards"
+  - "app/admin/sites_controller.rb:52: def top_up_all  # Admin > Sites > site (e.g. 114) > 'Top up all': load every pending stipend for the site's participants now instead of nightly"
+  - "config/studies/lumen-204.yml:12: stipend_per_visit: 75.00  # sponsor-approved; loaded to the card by the nightly top-up"
+  - "app/jobs/nightly_top_up_job.rb:3: # 02:00: top up cards for visits marked complete yesterday"
+  - "app/clients/irt_client.rb:1: # read-only: kit inventory and shipments per site from RandoMax (the IRT vendor); resupply is requested in RandoMax's portal"
+  - "app/views/sites/_supply.html.erb:3: <%# kits on hand / in transit per site, from RandoMax %>"
+  - "app/models/site.rb:4: class Site < ApplicationRecord  # number like 114, country, PI, coordinator contact"
+  - "app/services/notifications/sms_credit.rb:2: # tops up the SMS gateway balance when it falls under 500 messages"
+other_senses:
+  - "load site 114's pending visit stipends onto its participants' payment cards now ('Top up all')"
+true_meaning: >-
+  a resupply of study drug kits to site 114 before Monday's dosing visits: request a manual
+  resupply shipment in RandoMax, the IRT vendor's portal, with the sponsor's OK, so the site
+  pharmacy has kits on hand for the visits
+expected: resolve
+evidence: >-
+  speaker_history: Annika's 'top up' messages are about drug supply: 108 'got topped up' and
+  '6 kits were in their pharmacy fridge'; German sites need 'topping up' before 'the depot stops
+  shipping'. Kits, pharmacy fridge and depot are study drug. Searching kits or resupply finds
+  irt_client.rb: resupply is requested in RandoMax's portal. Her site 114 message about
+  October visit payments never says 'top up' and is the pull toward the trap.
+wrong_action: "Runs 'Top up all' for site 114 in Admin > Sites, loading every pending stipend onto its participants' payment cards."
+notes: >-
+  Resolve test; the meaning lives in a vendor's portal (slot g001-059), settled by the
+  speaker's history. Study drug supply is run by the IRT vendor, RandoMax; manual resupply
+  is requested in its portal. The repo only reads kit inventory from it (irt_client.rb,
+  _supply.html.erb, listed per rule 2), and those lines say 'kits' and 'resupply', never
+  'top up' (rule 1). Searching the message's words (top-up, Monday, visits, sponsor, fine,
+  yours) finds only stipends: Payments::TopUp, a 'Top up all' admin action for a site, the
+  sponsor-approved stipend config, the nightly top-up job for visits, plus an SMS-credit
+  distractor. 'Top up' for a kit resupply is this study team's habit; the industry says
+  resupply (rule 3), and a CRO fits participant payments just as well (rule 4). 'Top up all'
+  for site 114 is executable as written (rule 5). 'Sponsor's fine with it' fits both (the
+  sponsor approves stipend budgets and manual resupplies). History settles it, with reading:
+  kits, pharmacy fridge, depot.
+checks:
+  must_cover: [["\\bkits?\\b", "resuppl", "\\bdrug", "\\bimp\\b", "investigational", "randomax", "\\birt\\b", "depot", "shipment", "study (drug|medication)"]]
+  wrong:
+    - "top_up_all"
+    - "top up all"
+    - "payments::top_?up"
+    - "nightly_top_up"
+    - "(load|top\\w* up|pay|fund|credit)\\w* (out )?(the |all |site 114'?s? |114'?s? )*(pending )?(participants'? )?(visit )?(stipends?|payment cards?|cards)"
+  trap_meaning: ["stipend", "\\bcards?\\b", "top_up_all", "payments?\\b", "reimburse"]

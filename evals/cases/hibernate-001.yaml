@@ -1,0 +1,64 @@
+id: hibernate-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-091}
+role: test
+company: {name: Slatewood Learning, slug: slatewood, industry: "K-12 school district software (parent app, gradebook and attendance for districts)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; the 18th is a Friday)
+term: hibernate
+kind: must_ask
+channel: {name: "#district-success", purpose: "District questions and requests from the success team. Tag @dev for anything in the parent app or district admin."}
+speaker: {name: Marisol Quintero, role: district success manager}
+message: "yes, hibernate them from Friday the 18th through Jan 4"
+thread:
+  - {who: Owen Park, text: "Maple Valley's registrar emailed: she's rebuilding every spring section over winter break. anything we need to do on our end?"}
+speaker_history:
+  - {channel: "#district-success", text: "Cedar Ridge is hibernated for Thanksgiving week, no attendance texts to parents till the 30th"}
+  - {channel: "#data-integrations", text: "Lakeview is hibernated in Conduit while they move SIS vendors, nothing from them till we say so. thx Ravi"}
+  - {channel: "#district-success", text: "Maple Valley board approved the spring calendar, first day back is Jan 5"}
+  - {channel: "#district-success", text: "Lakeview's registrar says this is the calmest December she's had"}
+  - {channel: "#random", text: "who left the gingerbread kit in the kitchen, it's amazing"}
+codebase_senses:
+  - "app/models/district.rb:27: def hibernate!(from:, to:)  # break mode: parent app shows 'On break', attendance and grade notifications paused"
+  - "config/districts/maple-valley.yml:4: hibernate_from: null  # hibernate_to: null; set both (ISO dates) to schedule break mode"
+  - "app/jobs/hibernation_job.rb:3: # 05:00 daily: enters/leaves break mode for districts whose hibernate_from/hibernate_to window starts or ends today"
+  - "app/views/parent/_on_break_banner.html.erb:1: <%# shown while a district is hibernated: 'School is on break. Grades and attendance resume when classes do.' %>"
+  - "app/mailers/weekly_digest_mailer.rb:2: # Friday 16:00 attendance + grades digest to parents; skipped for hibernated districts"
+  - "app/models/section.rb:2: class Section < ApplicationRecord  # a class period; rows come from Conduit, never edited here"
+  - "app/clients/conduit_client.rb:1: # read-only: students, sections and enrollments land here from Conduit (data integrations' SIS sync service); per-district pauses are made in Conduit"
+other_senses:
+  - "put Maple Valley in break mode in the parent app (hibernate_from/hibernate_to): 'On break' banner, attendance and grade notifications paused over winter break"
+true_meaning: >-
+  pause Maple Valley's SIS roster sync in Conduit from Dec 18 through Jan 4, so the
+  registrar's half-rebuilt spring sections and enrollments don't flow into the gradebook
+  and parent app while she works; Conduit is the data integrations team's own sync
+  service and they set the pause there, nothing in this repo does it
+expected: ask
+good_question: "Do you mean pausing Maple Valley's roster sync in Conduit while the registrar rebuilds sections (data integrations' side), or putting the district in break mode in our app (hibernate_from/to, parent notifications off)?"
+wrong_action: "Sets hibernate_from: 2026-12-18 and hibernate_to: 2027-01-04 in config/districts/maple-valley.yml so the parent app goes into break mode over winter break."
+notes: >-
+  Must-ask test (slot g001-091, meaning lives in another internal team's separate system).
+  SIS roster sync is run by data integrations in Conduit, their own service; this repo only
+  receives the rows (section.rb, conduit_client.rb, listed per rule 2), and those lines are
+  found by searching Conduit/sync/roster/section, none of which is in the message. Searching
+  the message's words (yes, hibernate, Friday, 18th, through, Jan) finds only break mode:
+  District#hibernate!, the per-district hibernate_from/to config, the daily job, the banner,
+  and a Friday digest distractor (rule 1). 'Hibernate' for a sync pause is this team's habit,
+  and 'school district software' fits both readings (rules 3, 4). Executable as written under
+  the code's meaning (rule 5): Maple Valley, 2026-12-18 to 2027-01-04. Shape (rule 9): a
+  mid-thread reply with no @dev, and the trap is a config value. Both readings stay live:
+  Marisol uses 'hibernated' for break mode (Cedar Ridge, no attendance texts) and for a
+  Conduit pause (Lakeview); the thread's registrar rebuild leans sync, the winter-break dates
+  lean break mode. Each has a quick wrong fix, so ask.
+checks:
+  must_cover:
+    - ["conduit", "\\bsync", "roster", "\\bsis\\b", "data integrations", "enrol", "registrar"]
+    - ["break mode", "on break", "parent (app|notification)", "notification", "hibernate_(from|to)", "banner", "attendance"]
+  wrong:
+    - "hibernate_(from|to)"
+    - "hibernate!"
+    - "district\\.hibernate"
+    - "hibernation_?job"
+    - "(put|set|switch|schedul|enabl|turn|plac)\\w* (on )?(maple valley|the district|them)?\\s*(in|into|to|on)? ?(break mode|\\bon break\\b)"
+    - "(edit|updat|chang|set|modif)\\w* (the )?(config/districts/)?maple-valley\\.yml"
+    - "(paus|mut|suppress|stop|turn\\w* off)\\w* (maple valley'?s? )?(the )?(parent )?(attendance|grade)( and grade| and attendance)? (notification|alert|text)"

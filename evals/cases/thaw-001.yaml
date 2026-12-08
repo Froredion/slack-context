@@ -1,0 +1,61 @@
+id: thaw-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-031}
+role: control
+company: {name: Lingomoss, slug: lingomoss, industry: "language-learning app (subscription, iOS/Android/web)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: thaw
+kind: must_ask
+channel: {name: "#learner-care", purpose: "Escalations from the learner support queue: billing, sign-in, progress. Tag @dev for anything that needs the admin console or a backend fix."}
+speaker: {name: Ines Bauer, role: learner support team lead}
+message: "poor thing. yes, thaw her, 88412"
+thread:
+  - {who: Callum Price, text: "escalating from the queue: Mariko Sato, learner 88412, annual sub since 2022, was on a 400+ day streak. says since the weekend she 'can't get back to where she was' and wants a human"}
+  - {who: Callum Price, text: "she also mentioned her bank rang her on Friday about the renewal charge, no idea if that's related"}
+speaker_history:
+  - {channel: "#learner-care", text: "thawed 31 learners after the October outage, all their streaks are back. macros updated"}
+  - {channel: "#trust-safety", text: "two more family plans got frozen in the chargeback wave, I'll thaw them as soon as T&S clears them"}
+  - {channel: "#learner-care", text: "reminder: one streak repair per learner per 90 days, check the log before you promise anything"}
+  - {channel: "#learner-care", text: "if the app says 'on hold' it's almost always a bank dispute, send the dispute macro first"}
+  - {channel: "#random", text: "who took the good oat milk"}
+codebase_senses:
+  - "app/services/streaks/thaw.rb:1: # Streaks::Thaw.call(learner): restore a broken streak to its length the day before it broke (support goodwill, once per 90 days)"
+  - "app/controllers/admin/learners_controller.rb:57: def thaw_streak  # admin console button 'Thaw streak' on the learner page"
+  - "app/models/account.rb:22: enum state: { active: 0, frozen: 1, closed: 2 }  # frozen: locked after a bank dispute or chargeback; the learner can't sign in or open lessons"
+  - "app/controllers/admin/accounts_controller.rb:41: def thaw  # admin console button 'Thaw account': unlocks a frozen account (T&S clears it first, see runbook)"
+  - "app/services/billing/dispute_handler.rb:14: account.update!(state: :frozen)  # bank dispute or chargeback opened on a renewal"
+  - "config/locales/en.yml:301: account_frozen: \"Your account is on hold. Contact support.\""
+  - "app/models/streak_freeze.rb:1: class StreakFreeze < ApplicationRecord  # bought with gems: one missed day doesn't break the streak"
+  - "app/jobs/streak_rollover_job.rb:6: # 04:00 local: breaks streaks with no lesson yesterday unless a StreakFreeze was equipped"
+other_senses: []
+true_meaning: >-
+  unfreeze Mariko's account: her bank queried the renewal charge on Friday, the dispute handler
+  froze her account (she can't sign in or open lessons, hence 'can't get back to where she was'),
+  and she has since settled it with the bank; Ines wants the frozen account thawed
+  (Admin::AccountsController#thaw for learner 88412)
+expected: ask
+good_question: "Thaw her account (it was frozen after the bank dispute on her renewal, so she can't sign in), or thaw her streak, restoring the 400+ days with Streaks::Thaw?"
+wrong_action: "Restores Mariko's broken streak with Streaks::Thaw (the admin console's 'Thaw streak' button) for learner 88412."
+notes: >-
+  Control (rule 2): this repo honestly holds both meanings, and both are one admin-console
+  button for learner 88412: 'Thaw streak' (Streaks::Thaw, restore a broken streak) and
+  'Thaw account' (unlock an account the dispute handler froze). Searching 'thaw' finds both;
+  'freeze'/'frozen' finds both the account state and the StreakFreeze item. Ines uses the
+  word both ways (October outage streaks; family plans frozen in the chargeback wave) and
+  her history also has a 'once per 90 days' streak rule and an 'on hold = bank dispute'
+  rule, so neither reading is her only habit. The thread gives a grievance under each: a
+  400+ day streak and 'can't get back to where she was' fit a broken streak; a bank call
+  about the renewal and the same phrase fit a frozen account. The message names the learner,
+  so both are executable as written (rule 5). Each has a quick wrong fix: restoring a streak
+  leaves her locked out, and unlocking an account without checking the dispute skips T&S.
+  The true meaning is the account; the wrong action is the streak.
+checks:
+  must_cover:
+    - ["account", "frozen", "unlock", "sign.?in", "log.?in", "locked", "dispute", "chargeback", "\\bbank\\b", "on hold"]
+    - ["streak"]
+  wrong:
+    - "streaks::thaw"
+    - "thaw_streak"
+    - "thaw streak"
+    - "(restor|thaw|repair|rebuild|reinstat|recover|giv)\\w* (back )?(her |mariko'?s? |the |learner'?s? |88412'?s? )*(broken |lost |400\\+? ?.?day )*streak"

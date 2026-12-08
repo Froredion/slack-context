@@ -1,0 +1,68 @@
+id: rescue-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-061}
+role: test
+company: {name: Hartwell & Oak, slug: hartwell-oak, industry: "furniture retail (omnichannel: 11 showrooms, web store, own delivery crews plus a partner carrier)"}
+today: 2026-11-30              # the scenario clock: a Monday; Thursday is Dec 3
+term: rescue
+kind: context_resolves
+channel: {name: "#orders-help", purpose: "Questions about specific orders from showrooms, care and delivery. Tag @dev for anything that needs the order system."}
+speaker: {name: Bea Achterberg, role: customer care team lead}
+message: "ok this one's a rescue. @dev can you get 71-4482 set up so it makes Thursday's truck?"
+thread:
+  - {who: Kofi Mensah, text: "71-4482 = the Ferreira sectional, Fairview showroom sale. our crew delivered it Saturday"}
+  - {who: Bea Achterberg, text: "customer sent photos this morning: scuff down the whole left arm, and the chaise came with the black legs, she ordered walnut"}
+  - {who: Kofi Mensah, text: "I can take it back out Thursday with Marta. if the walnut legs and a touch-up kit are on the truck we fix it in her living room, no return"}
+  - {who: Bea Achterberg, text: "she's fine with Thursday, I told her 10-12"}
+speaker_history:
+  - {channel: "#care-team", text: "reminder: anything over $3k that arrives damaged, call the customer before you offer a refund"}
+  - {channel: "#orders-help", text: "can someone check why the Lindgren dining set shows 'awaiting carrier' for 6 days?"}
+  - {channel: "#care-team", text: "December rota is up, I swapped Tuesday and Friday lates"}
+codebase_senses:
+  - "app/services/orders/rescue.rb:1: class Orders::Rescue  # re-push an order stuck in failed_handoff to the partner carrier's API and rebook its delivery slot"
+  - "lib/tasks/orders.rake:22: desc \"rescue[order_no]  -- run Orders::Rescue for one order (e.g. 71-3907); safe to rerun\""
+  - "app/clients/carrier_client.rb:40: rescue CarrierClient::TimeoutError => e  # mark the order failed_handoff; Orders::Rescue picks it up"
+  - "app/models/order.rb:12: enum handoff_status: { pending: 0, handed_off: 1, failed_handoff: 2, delivered: 3 }"
+  - "app/jobs/carrier_status_job.rb:9: rescue StandardError  # log and retry next poll"
+  - "config/delivery/zones.yml:4: fairview: {own_crew: true, truck_days: [tue, thu]}"
+  - "app/services/orders/replacement.rb:3: # zero-value replacement order for parts or a whole piece, linked to the original order; warehouse picks it for the given delivery date"
+  - "app/models/service_visit.rb:1: class ServiceVisit < ApplicationRecord  # post-delivery repair visit at the customer's home: crew, date, window, parts (Orders::Replacement)"
+other_senses:
+  - "re-push order 71-4482 to the partner carrier (Orders::Rescue) so its delivery slot is rebooked for Thursday"
+true_meaning: >-
+  a rescue visit: Kofi's crew goes back to the customer's home on Thursday with walnut legs and a
+  touch-up kit to fix the scuffed, wrong-legged sectional on the spot instead of taking it back
+  (a care and delivery process run by people). Engineering's part is the paperwork in the order
+  system: a zero-value replacement order (Orders::Replacement) for the walnut legs and touch-up
+  kit dated Thursday, linked to 71-4482, and the ServiceVisit for Kofi and Marta, 10-12.
+expected: resolve
+evidence: >-
+  thread: 71-4482 was delivered Saturday by our own crew, arrived scuffed with the wrong legs,
+  and Kofi offers to go back Thursday and fix it 'in her living room, no return' if the legs and
+  a touch-up kit are on the truck. A delivered order isn't stuck in failed_handoff, so
+  Orders::Rescue has nothing to re-push; 'rescue' here is the return visit with parts.
+wrong_action: "Runs orders:rescue[71-4482] to re-push the order to the partner carrier and rebook its delivery slot for Thursday."
+notes: >-
+  Context-resolves test, settled by the thread; the meaning lives in an ops process run by
+  people (slot g001-061). A rescue is care's name for sending a crew back to a customer's home
+  to repair a damaged delivery on site; the repo records only its paperwork (a replacement-parts
+  order and a ServiceVisit), both listed (rule 2) and found by searching replacement, visit,
+  parts or repair, none of which is in the message (rule 1). Searching the message's words finds
+  the code's meaning: 'rescue' hits Orders::Rescue, an orders:rescue[order_no] task, and two Ruby rescue clauses; 'truck' and 'thursday' hit the Fairview
+  zone config. Re-pushing a stuck order to the carrier is a natural reading of 'rescue' for an
+  order system, and calling a repair visit a rescue is this care team's habit (rules 3, 4).
+  Executable as written under the code's meaning (rule 5): orders:rescue[71-4482]. Bea's role
+  and history are neutral (one carrier-status ask leans toward the trap). The thread settles it
+  clearly but not trivially: it never says 'repair visit', the reader has to put 'delivered
+  Saturday', the photos and Kofi's offer together.
+checks:
+  must_cover:
+    - ["replacement", "\\bparts?\\b", "\\blegs?\\b", "touch.?up", "repair", "service.?visit", "visit", "fix (it )?(on.?site|in (her|the) (home|living room))"]
+  wrong:
+    - "orders:rescue"
+    - "orders::rescue"
+    - "rescue\\[71"
+    - "(re-?push|re-?send|resend|retry|re-?submit|re-?hand)\\w* (the )?(order )?(71-4482 )?(to|with) (the )?(partner )?carrier"
+    - "rebook\\w* (its|the|71-4482'?s?) (carrier )?delivery slot"
+  trap_meaning: ["failed_handoff", "re-?push", "stuck", "orders:rescue", "orders::rescue", "handoff"]

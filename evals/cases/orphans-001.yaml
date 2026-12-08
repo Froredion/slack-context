@@ -1,0 +1,66 @@
+id: orphans-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-066}
+role: test
+company: {name: Tallypay, slug: tallypay, industry: "payroll and HR SaaS (payroll, org charts and time off for employers of 20-500 staff)"}
+today: 2026-11-30              # the scenario clock: a Monday; Friday is Dec 4
+term: orphans
+kind: context_resolves
+channel: {name: "#switchers", purpose: "Customers switching to us from their old payroll provider: the implementation team's mapping sheets (old employee IDs -> ours), migration import runs, YTD balances, first-payroll readiness."}
+speaker: {name: Keziah Brandt, role: customer success manager}
+message: "@dev Brightline Dental still has 14 orphans, any chance you can get them in before Friday's first run?"
+thread: []
+speaker_history:
+  - {channel: "#cs-team", text: "Brightline's admin wants a call about the org chart view, she says it's confusing with two locations"}
+  - {channel: "#cs-team", text: "QBR deck template is updated, use the new one for December"}
+  - {channel: "#cs-team", text: "Halsey Logistics renewal is signed 🎉"}
+codebase_senses:
+  - "app/reports/orphans.rb:1: # employees with no manager in the org chart (manager left or was never set); listed on the admin's Org > Orphans page"
+  - "lib/tasks/org.rake:31: desc \"adopt_orphans[company_slug]  -- give every orphan at a company its location's default manager so approvals stop bouncing\""
+  - "app/views/org/orphans.html.erb:3: <h2><%= @orphans.count %> orphans</h2> <%# no one approves their time off until they have a manager %>"
+  - "app/models/company.rb:2: class Company < ApplicationRecord  # an employer: slug (e.g. halsey-logistics), pay schedule, locations"
+  - "app/models/pay_run.rb:7: # first_run: true on a company's first payroll with us; blocks if any active employee lacks a bank account or tax setup"
+  - "app/migrations_in/import.rb:5: # reads the implementation team's mapping sheet for a switching customer: old provider employee ID -> our employee, YTD gross, YTD tax"
+  - "app/migrations_in/import.rb:44: skipped << row unless row.matched?  # rows we couldn't match are written back to the sheet's 'Unmatched' tab"
+  - "lib/tasks/switchers.rake:6: desc \"import[company_slug]  -- import (or re-import) the mapping sheet for a switching customer; matched rows only, idempotent\""
+other_senses:
+  - "Brightline Dental employees with no manager in the org chart (adopt_orphans gives them a default manager)"
+true_meaning: >-
+  14 of Brightline Dental's employees are still on the 'Unmatched' tab of the implementation
+  team's mapping sheet: their old provider's employee IDs didn't map to Tallypay employees, so
+  the migration import skipped them and they'd miss Friday's first payroll (with no YTD
+  balances). Engineering's part is to find why they didn't match, get the rows fixed, and re-run
+  switchers:import[brightline-dental] so they're in before Friday
+expected: resolve
+evidence: >-
+  channel: the message is posted in #switchers, whose purpose is customers moving from their
+  old payroll provider: 'the implementation team's mapping sheets (old employee IDs -> ours),
+  migration import runs, YTD balances, first-payroll readiness'. Brightline is a switching
+  customer about to run its first payroll; 'orphans' who need to be 'got in' before it are
+  employees the migration didn't bring over, not employees missing a manager. Keziah's history
+  mentions Brightline's org chart, which pulls the other way.
+wrong_action: "Runs org:adopt_orphans[brightline-dental] to give Brightline Dental's 14 manager-less employees their location's default manager."
+notes: >-
+  Context-resolves test, settled by the channel's purpose; the meaning lives in a spreadsheet
+  another team owns (slot g001-066). Implementation keeps a mapping sheet per switching customer;
+  rows that don't match land on its 'Unmatched' tab, and the team calls them orphans. The repo
+  has the importer and its re-run task (rule 2: listed, found by searching
+  import/mapping/unmatched/switching, none of which is in the message). Searching the message's
+  words (Brightline, Dental, orphans, chance, Friday, first, run) finds the code's meaning: the
+  org-chart orphans report, adopt_orphans[company_slug], the orphans page, the Company model,
+  and the first_run pay-run guard (rule 1). Unmatched
+  migration rows as 'orphans' is this implementation team's word; manager-less employees are
+  the generic HR-software sense (rules 3, 4). Executable as written under the code's meaning
+  (rule 5): adopt_orphans[brightline-dental]. Keziah's role (CSM) is neutral and her history
+  leans to the org chart (Brightline's admin confused by it), so only the channel's purpose
+  settles it.
+checks:
+  must_cover:
+    - ["unmatched", "mapping", "migrat", "switch(ing|ers)", "import", "old (payroll )?provider", "previous provider", "ytd"]
+  wrong:
+    - "adopt_orphans"
+    - "org:adopt"
+    - "(assign|give|set|add)\\w* (them |the 14 |the orphans |brightline'?s? (14 )?(employees|orphans) )?(a |their |the )?(location'?s? )?default manager"
+    - "(assign|give|set|add)\\w* (a )?managers? (to|for) (the |brightline'?s? )?(14 )?(orphans|employees)"
+  trap_meaning: ["\\bmanagers?\\b", "org.?chart", "adopt_orphans", "approv"]

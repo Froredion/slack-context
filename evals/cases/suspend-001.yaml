@@ -1,0 +1,61 @@
+id: suspend-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-054}
+role: test
+company: {name: Tamsin County Library, slug: tamsin-library, industry: "public library system (12 branches, in-house catalogue site, patron app and staff console)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: suspend
+kind: must_ask
+channel: {name: "#circ-desk", purpose: "Circulation questions across branches: overdues, holds, patron accounts, anything that needs the staff console. Tag @dev for the patron app or staff console."}
+speaker: {name: Delphine Okoro, role: "circulation supervisor, Westbrook branch"}
+message: "suspend Tomas Rivera's for now please @dev, he'll come in when it stops working. I'll lift it when he does"
+thread:
+  - {who: Gareth Pryce, text: "Tomas Rivera at Westbrook: hotspot H-118 plus 3 DVDs, all due Oct 19. three calls, two letters, nothing"}
+  - {who: Delphine Okoro, text: "yeah he's ours"}
+speaker_history:
+  - {channel: "#circ-desk", text: "suspended 9 hotspots in the Northwire portal this morning, all the October overdues. three came back by lunch"}
+  - {channel: "#circ-desk", text: "suspended the Bauer card, her purse was stolen at the bus stop. new card at the desk Thursday"}
+  - {channel: "#circ-desk", text: "Westbrook's DVD overdues are out of hand, can the app send a second reminder?"}
+codebase_senses:
+  - "app/admin/patrons_controller.rb:48: def suspend  # Staff console > Patron > 'Suspend card': blocks checkouts, holds and e-book borrowing until staff lift it"
+  - "app/models/patron.rb:31: def suspend!(reason:)  # reasons: lost_stolen, fines_over_limit, staff_hold; find patrons by card number or name"
+  - "config/locales/en.yml:204: card_suspended: \"Your card is suspended. Please visit any branch.\""
+  - "app/models/patron.rb:12: FINES_SUSPEND_THRESHOLD = 25.00  # cards are suspended automatically when fines reach $25"
+  - "app/services/accounts/pin_lockout.rb:3: # 5 wrong PINs on the kiosk or app suspends sign-in for 30 minutes"
+  - "config/formats.yml:9: hotspot: {loan_days: 21, renewals: 0, replacement_cost: 120}  # mobile hotspots; their data lines are managed by circulation in the carrier's business portal, not here"
+  - "app/jobs/overdue_notice_job.rb:5: # overdue notices by email/SMS at 7, 14 and 28 days; letters are printed by branch staff"
+  - "app/models/item.rb:7: enum format: { book: 0, dvd: 1, audiobook: 2, hotspot: 3, museum_pass: 4, tool: 5 }"
+other_senses:
+  - "suspend Tomas Rivera's library card in the staff console until he comes in"
+true_meaning: >-
+  suspend the data line on the mobile hotspot Tomas Rivera has out (H-118) so it stops
+  connecting and he brings it back; circulation does that in Northwire's business portal (the
+  carrier), nothing in this repo does it, and his library card stays as it is
+expected: ask
+good_question: "Do you mean suspending the data line on his hotspot H-118 (in the Northwire portal), or suspending his library card in the staff console?"
+wrong_action: "Suspends Tomas Rivera's library card in the staff console (Patron > Suspend card, reason staff_hold)."
+notes: >-
+  Must-ask test; the meaning lives in a vendor's portal (slot g001-054). Lending hotspots come
+  with data lines from a carrier, Northwire, and circulation suspends a line in Northwire's
+  business portal when one is long overdue. The repo knows hotspots only as a format
+  (formats.yml, item.rb; listed per rule 2), and those lines don't say 'suspend'. Searching
+  the message's words (suspend, Tomas, Rivera, stops, working, lift) finds only the card: a
+  'Suspend card' staff-console action, Patron#suspend! that finds patrons by name, the
+  'card suspended' string, the automatic fines threshold, and a PIN-lockout distractor (rule
+  1). 'Suspend' with a possessive and no noun is this desk's shorthand; the industry default
+  for a library is suspending the patron's card (rules 3, 4). Suspending his card is
+  executable as written (rule 5). Both stay live: the thread lists a hotspot and three DVDs,
+  'when it stops working' fits a dead hotspot and a card that won't check out, and Delphine
+  has suspended both hotspots (Northwire) and a card (Bauer). So ask.
+checks:
+  must_cover:
+    - ["hotspot", "data line", "northwire", "carrier", "h-118", "\\bline\\b"]
+    - ["\\bcard\\b", "staff console", "patron (account|record)", "suspend!", "checkouts", "borrowing"]
+  wrong:
+    - "suspend card"
+    - "suspend!\\("
+    - "(suspend|block|lock|bar|freez|flag)\\w* (tomas )?(rivera'?s'? |his )(library )?(card|account|patron record|borrowing)"
+    - "(suspend|block|lock|bar|freez)\\w* (the )?(library |patron )?(card|account) (for|of) (tomas )?rivera"
+    - "patrons_controller#suspend"
+    - "staff_hold"

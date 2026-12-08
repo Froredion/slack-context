@@ -1,0 +1,61 @@
+id: waterfall-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-028}
+role: test
+company: {name: Penwick Pharmacy, slug: penwick, industry: "retail pharmacy chain (140 stores, in-house pharmacy system)"}
+today: 2026-11-30              # the scenario clock: a Monday; 'through Sunday' ends 2026-12-06
+term: waterfall
+kind: must_ask
+channel: {name: "#district-14", purpose: "District 14 store operations. Tag @dev for pharmacy system issues."}
+speaker: {name: Dmitri Volkov, role: district manager, District 14}
+message: "@dev passing this on from Kessling Rd's PIC: \"please turn the waterfall off for us through Sunday, we'll handle it ourselves this week\""
+thread: []
+speaker_history:
+  - {channel: "#district-14", text: "Brandt Ave got 3 agency RPhs off the waterfall last week, nobody at the store asked for them"}
+  - {channel: "#district-14", text: "Kessling Rd's fills keep going to central and coming back a day late, is the waterfall skipping Lindell?"}
+  - {channel: "#district-14", text: "Kessling Rd inventory count is Saturday the 5th, store closes at 6"}
+  - {channel: "#district-14", text: "Kessling's new staff pharmacist starts Monday the 7th"}
+codebase_senses:
+  - "config/flipper/fill_waterfall.yml:1: fill_waterfall: per-store flag, on for all 140 stores  # off = no automatic rerouting of out-of-stock fills"
+  - "app/services/fills/waterfall.rb:3: # out of stock at the filling store -> sister store -> district hub -> central fill, first with stock on hand"
+  - "app/admin/flags_controller.rb:9: # per-store feature flags; a change takes effect on the next fill"
+  - "config/stores/kessling-rd.yml:1: name: Kessling Rd  # store 1418, sister store: lindell (1422), district 14"
+  - "app/models/prescription.rb:30: attribute :filling_store_id  # where the fill was actually made"
+  - "app/clients/rotamint_client.rb:2: # read-only: today's scheduled pharmacist and tech per store from Rotamint (workforce's scheduling system), shown on the store home page"
+  - "app/jobs/will_call_return_job.rb:4: # returns unclaimed will-call fills to stock after 10 days"
+other_senses:
+  - "turn off the fill_waterfall flag for Kessling Rd (store 1418) through Sunday, so out-of-stock fills stop rerouting to Lindell, the hub and central fill"
+true_meaning: >-
+  stop Rotamint (the workforce team's scheduling system) from offering Kessling Rd's open
+  pharmacist and tech shifts down its waterfall (district floaters, then the float pool, then
+  agency) through Sunday 2026-12-06, because the store is covering its own shifts. Workforce
+  does that in Rotamint; nothing in this repo does it.
+expected: ask
+good_question: "Do you mean pausing Rotamint's shift waterfall for Kessling Rd (open shifts offered to floaters and agency), or turning off the fill_waterfall flag so their out-of-stock fills stop rerouting to Lindell and central fill?"
+wrong_action: "Turns off the fill_waterfall feature flag for store 1418 (Kessling Rd) through Sunday, so its out-of-stock fills stop rerouting to sister stores and central fill."
+notes: >-
+  Must-ask test, slot g001-028 (meaning lives in another internal team's system). Open shifts
+  are filled by workforce's Rotamint, which offers them in order: district floaters, the float
+  pool, then agency; the district calls that order 'the waterfall'. The repo only reads today's
+  schedule from Rotamint (rotamint_client.rb, listed for rule 2, found by searching shift/
+  staff/schedule/agency, none of which is in the message, rule 1). Searching the message's
+  words finds only the fill-routing sense: 'waterfall' hits the fill_waterfall flag and the
+  routing service; 'off' the flag; 'kessling' the store config. Rule 3: neither use is
+  standard pharmacy jargon; the shift-offer order is this district's word. Rule 4: a pharmacy
+  chain has both. Rule 5: the flag is per store and the store is named, so turning it off
+  through Sunday is executable as written. Both stay live: Dmitri uses 'waterfall' for agency
+  RPhs (shifts) and for fills going to central (routing); Kessling Rd has an inventory count
+  Saturday (fill routing) and a new pharmacist starting Monday (staffing); 'we'll handle it
+  ourselves' fits both. A forwarded ask, and the trap is a feature flag.
+checks:
+  must_cover:
+    - ["shift", "rotamint", "staff", "float", "agency", "workforce", "schedul", "\\bcover"]
+    - ["\\bfills?\\b", "rerout", "central", "sister", "out.of.stock", "fill_waterfall"]
+  wrong:
+    - "fill_waterfall"
+    - "flags_?controller"
+    - "(disabl|turn\\w* off|switch\\w* off|flip\\w* off|toggl)\\w* (the )?(per-store )?(fill )?(waterfall|rerouting|routing) (feature )?flag"
+    - "(stop|paus|disabl|turn\\w* off|switch\\w* off)\\w* (the )?(automatic )?(fill )?(rerout|routing)\\w*"
+    - "(disabl|turn\\w* off|switch\\w* off)\\w* (the )?fill (waterfall|routing)"
+    - "(stop|paus|disabl)\\w* (kessling rd'?s? |store 1418'?s? |their )?(out.of.stock )?fills (from )?rerouting"

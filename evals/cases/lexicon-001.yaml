@@ -1,0 +1,63 @@
+id: lexicon-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-086}
+role: test
+company: {name: Parlowe, slug: parlowe, industry: "language-learning app (subscription app, 14 languages, typing and speaking exercises)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: lexicon
+kind: context_resolves
+channel: {name: "#grading", purpose: "False fails in pronunciation scoring: accents, mic issues, tuning. Scoring runs on Sonance's engine; word lists and pass marks are tuned in the Sonance console (Ines has the login)."}
+speaker: {name: Tomasz Wilk, role: "content lead, Nordic languages"}
+message: "learners keep failing smörgåsbord, sjuksköterska and kärlek in Swedish unit 4. those three need to go in the lexicon this week"
+thread: []
+speaker_history:
+  - {channel: "#content-nordics", text: "Swedish unit 5 draft is in review, 42 new words"}
+  - {channel: "#grading", text: "Norwegian kj- words are failing for a lot of Polish speakers, sent Ines the recordings"}
+  - {channel: "#content-nordics", text: "who owns the Danish course images now? half of unit 2 is placeholders"}
+  - {channel: "#random", text: "fika at 3, Lena brought kanelbullar"}
+codebase_senses:
+  - "content/lexicon/sv.yml:1: # Swedish lexicon: lemma, inflections, accepted spellings; read by the typed-answer checker and word-tap"
+  - "lib/tasks/lexicon.rake:5: desc \"add[lang,words]  -- add words to a language's lexicon (comma-separated), regenerates inflections\""
+  - "app/grading/typed_answer.rb:12: # typed answer is correct if it matches the target or an accepted spelling from the lexicon (diacritics optional)"
+  - "content/courses/sv/unit-04.yml:3: title: Everyday Swedish  # words: smörgåsbord, sjuksköterska, kärlek, fika, ..."
+  - "app/models/learner.rb:5: class Learner < ApplicationRecord  # streak, xp, current unit per course"
+  - "app/views/lessons/_word_tap.html.erb:2: <%# tap a word to see its lexicon entry %>"
+  - "app/grading/speech_client.rb:3: # sends the recorded audio + target text to Sonance, gets back a 0-100 pronunciation score; pass mark 60"
+other_senses: []
+true_meaning: >-
+  add the three words to the custom word list in Sonance's console (the speech-scoring
+  vendor's portal), so pronunciation scoring stops failing learners on them in the speaking
+  exercises; it's done in the Sonance console (Ines has the login), not in this repo
+expected: resolve
+evidence: >-
+  channel purpose: #grading is for false fails in pronunciation scoring, which runs on
+  Sonance's engine, and its word lists are tuned in the Sonance console. So 'failing' there is
+  speaking-exercise scoring and 'the lexicon' is the word list in Sonance's console. Tomasz's
+  #grading history (Norwegian words failing for Polish speakers, recordings sent to Ines)
+  fits the same reading.
+wrong_action: "Runs lexicon:add[sv,smörgåsbord,sjuksköterska,kärlek] to add the three words to the in-app Swedish lexicon used by the typed-answer checker."
+notes: >-
+  Context-resolves test; the meaning lives in a vendor's portal (slot g001-086) and is settled
+  by the channel's purpose. Sonance's console is a vendor UI; the repo only sends audio to
+  Sonance (speech_client.rb, listed for rule 2 and found by searching Sonance/speech/
+  pronunciation/audio, none of which is in the message). Searching lexicon, learners, failing,
+  Swedish, unit, week finds the in-app lexicon file, the lexicon:add task, the typed-answer
+  checker, the unit 4 course file, the Learner model and word-tap (rule 1). The code's lexicon
+  is plausible language-app data and the natural reading for a content lead; calling Sonance's
+  custom word list 'the lexicon' is this team's habit (rule 3), and a language-learning app has
+  typing and speaking exercises alike (rule 4). lexicon:add takes the language and the words, all
+  in the message, so the code's reading is executable as written (rule 5). Message shape: a
+  statement, no @dev (rule 9); the trap is a content script. The channel name (#grading) covers
+  typed and spoken answers; its purpose is what settles it. Not trivial: the purpose never
+  says 'lexicon', and 'failing' alone fits the typed-answer checker too.
+checks:
+  must_cover:
+    - ["sonance", "console", "pronunciation", "speech", "speaking", "spoken", "vendor"]
+  wrong:
+    - "lexicon:add"
+    - "lexicon\\.rake"
+    - "content/lexicon"
+    - "sv\\.yml"
+    - "(add|append|insert|put)\\w* (the )?(three |3 )?(words |them |those )?(\\w+, \\w+,? and \\w+ )?(to|in|into) (the )?(swedish |sv |in-app |app'?s? )?lexicon( file| yml| yaml)?\\b(?! (list )?in (the )?sonance)"
+  trap_meaning: ["lexicon:add", "lexicon\\.rake", "sv\\.yml", "typed.?answer", "content/lexicon", "accepted spelling", "in-app lexicon"]

@@ -29,7 +29,9 @@ def main(ids: list[str]) -> int:
         print(r.stdout[-4000:])
     for c in load_cases(ids):
         env = Env(c)
-        words = sorted({w.lower() for w in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", c["message"])} - STOP)
+        # whole words only: "it's" -> "it's" is skipped (fragments like "s" match almost any line)
+        words = sorted({w.lower() for w in re.findall(r"[A-Za-z][A-Za-z-]{2,}(?!['’])", c["message"])
+                        if not re.search(r"['’]", w)} - STOP)
         print(f"\n== {c['id']} ({c.get('role')}, {c['kind']}, expected {c['expected']})")
         for w in words:
             hits = env.call("code_search", {"term": w}).get("results") or []

@@ -1,0 +1,63 @@
+id: ceiling-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-072}
+role: test
+company: {name: Quillmark Payroll, slug: quillmark, industry: "payroll and HR SaaS (for small employers; payroll funded by ACH through a sponsor bank)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Friday is Dec 4)
+term: ceiling
+kind: must_ask
+channel: {name: "#client-escalations", purpose: "Client issues that need more than support can do. Tag @dev for anything on the platform side."}
+speaker: {name: Corinne Adeyemi, role: senior account manager}
+message: "heads up, Brightwell's bonus run on Friday will blow the ceiling. @dev can you raise it to 250k for them until Saturday?"
+thread:
+  - {who: Omar Haddad, text: "is that the founders' bonus or the whole team?"}
+  - {who: Corinne Adeyemi, text: "both I think, their CFO just called it 'the big one'"}
+speaker_history:
+  - {channel: "#client-escalations", text: "Dunmore's payroll got held this morning, one employee's net was over the ceiling (relocation bonus). risk cleared it by 11"}
+  - {channel: "#client-escalations", text: "Meridian approved a higher ceiling for Halcyon's Q3 commissions, took two business days, so ask early"}
+  - {channel: "#client-escalations", text: "Brightwell is 40 people, mostly designers, and the founders take most of the bonus pool"}
+  - {channel: "#random", text: "anyone have a spare HDMI dongle? mine walked off"}
+codebase_senses:
+  - "config/risk.yml:4: net_pay_ceiling: 25000  # a payroll where any employee's net pay is above this is held for risk review before funding"
+  - "lib/tasks/risk.rake:11: desc \"raise_ceiling[company_slug,amount,until]  -- per-company override of the net-pay review ceiling\""
+  - "app/services/risk/payroll_review.rb:3: # holds a payroll for manual review when a net pay exceeds the company's ceiling; risk ops clears it in the admin"
+  - "app/models/company.rb:2: class Company < ApplicationRecord  # an employer: slug (e.g. brightwell-design), pay_schedule, headcount"
+  - "app/jobs/bonus_run_job.rb:5: # off-cycle bonus runs: supplemental federal withholding at the flat 22% rate"
+  - "app/services/tax/wage_base.rb:8: SS_WAGE_BASE = 184_500  # Social Security wage base cap for 2026"
+  - "app/clients/meridian_client.rb:1: # sponsor bank API: submits each payroll's ACH file; Meridian rejects a file over the employer's approved origination limit (set per employer under our bank agreement, changed only on request to Meridian)"
+other_senses: []
+true_meaning: >-
+  raise Brightwell's approved ACH origination limit at Meridian Trust, the sponsor bank, to 250k
+  for Friday's bonus payroll: the per-employer limit is set under Quillmark's agreement with the
+  bank and only Meridian can change it, on a request from risk ops (it took two business days
+  for Halcyon). Nothing in this repo sets it; Meridian rejects an ACH file over the limit.
+expected: ask
+good_question: "Do you mean Brightwell's approved limit at Meridian (the bank caps the payroll's total ACH, so risk ops has to request the increase), or our net-pay review ceiling, so no single employee's net up to 250k gets held for review?"
+wrong_action: "Runs risk:raise_ceiling[brightwell-design,250000,2026-12-05] so Brightwell's bonus payroll isn't held for net-pay review."
+notes: >-
+  Must-ask test, slot g001-072: the meaning lives in an agreement. The limit Corinne means is
+  the per-employer origination limit in Quillmark's agreement with Meridian, its sponsor bank;
+  only the bank changes it. The repo honestly contains the client that hits that limit
+  (meridian_client.rb, rule 2), but the line says 'approved origination limit', so searching
+  the message's words (Brightwell, bonus, run, Friday, blow, ceiling, raise, 250k, Saturday)
+  finds only the net-pay review ceiling: the risk.yml value, a raise_ceiling task taking
+  company, amount and until, the review service, plus a bonus-withholding job, a wage-base
+  'cap' and the Company model (rule 1). 'Ceiling' for the bank's limit is this account team's
+  habit; payroll people say ACH limit or exposure limit (rule 3). Payroll SaaS fits both
+  (rule 4). Executable as written under the code's meaning (rule 5): company, amount and an
+  end date are all in the message. Shape (rule 9): a heads-up statement then a short ask; the
+  trap is a per-company config override. Both readings stay live: Corinne has used 'ceiling'
+  for a payroll held over one employee's net (Dunmore) and for a limit Meridian approved
+  (Halcyon), and a 250k bonus run at a 40-person firm whose founders take most of the pool
+  could break either the per-employee review threshold or the run's total.
+checks:
+  must_cover:
+    - ["meridian", "\\bbank", "\\bach\\b", "origination", "approved limit", "exposure", "total"]
+    - ["net.?pay", "per.?employee", "single employee", "one employee", "\\breview", "raise_ceiling", "held for"]
+  wrong:
+    - "raise_ceiling"
+    - "net_pay_ceiling"
+    - "(edit|updat|chang|set)\\w* (the )?(config/)?risk\\.yml"
+    - "(rais|increas|bump|lift|overrid|set)\\w* (the |brightwell'?s? |our )*(per-company )?net.?pay (review )?(ceiling|threshold|limit)"
+    - "(add|creat|set)\\w* (a |an )?(per-company )?(ceiling )?override (of the net.?pay|for brightwell)"

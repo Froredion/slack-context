@@ -1,0 +1,65 @@
+id: landing-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-049}
+role: test
+company: {name: Commonhouse, slug: commonhouse, industry: "coworking spaces (6 buildings, member app, desk and room booking)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (Monday the 7th is Dec 7)
+term: landing
+kind: context_resolves
+channel: {name: "#members", purpose: "Member companies across all buildings: requests, issues, changes. Community team + eng."}
+speaker: {name: Gemma Ashworth, role: community manager, Dock Street}
+message: "Brennan Labs (14 people) start at Dock Street on Monday the 7th. can you set up their landing?"
+thread: []
+speaker_history:
+  - {channel: "#members", text: "Cobalt's landing went smoothly: desks built by 9, fobs worked, I did the floor intro at Thursday breakfast. only snag, their roster came late so eng ran the import at 8:40"}
+  - {channel: "#community", text: "landing checklist is updated in Notion: roster to eng 3 days before, mailbox labels, desk build, welcome lunch"}
+  - {channel: "#members", text: "can someone fix the wifi name on Harbor's app screen? still shows the old network"}
+  - {channel: "#random", text: "Dock Street roof terrace is closed till spring"}
+codebase_senses:
+  - "app/models/company_landing.rb:1: class CompanyLanding < ApplicationRecord  # a member company's landing page: the first screen its people see in the app (wifi, house rules, their desks)"
+  - "app/admin/landings_controller.rb:12: def create  # set up a landing for a company from the building's default template"
+  - "config/buildings/dock-street.yml:2: name: Dock Street  # building_slug: dock-street, 3 floors, 220 desks"
+  - "config/buildings/dock-street.yml:9: incoming: [brennan-labs]  # member companies with a signed membership beginning this month"
+  - "app/views/landing/index.html.erb:1: <%# public marketing landing page: hero, locations, book a tour %>"
+  - "app/models/company.rb:4: attribute :start_date  # first day of the membership; billing starts here"
+  - "lib/tasks/members.rake:9: desc \"import[company_slug,csv]  -- create member accounts and door credentials from a company's roster\""
+  - "app/clients/openpath_client.rb:1: # door access: creates and revokes fob credentials in Openpath"
+other_senses:
+  - "the public marketing landing page"
+true_meaning: >-
+  Brennan Labs' landing is the community team's move-in process (desks built, fobs,
+  mailbox labels, floor intro, welcome lunch, from their Notion checklist); eng's part is to
+  create their 14 member accounts and door fobs from the company's roster with
+  members:import before Monday the 7th
+expected: resolve
+evidence: >-
+  speaker_history: both of Gemma's 'landing' messages describe a company's move-in run by
+  people (Cobalt: desks built, fobs, floor intro, 'eng ran the import'; the Notion landing
+  checklist: roster to eng 3 days before, mailbox labels, desk build, welcome lunch). Eng's
+  item on that checklist is the roster import. Her Harbor wifi message is about the app
+  screen but never says 'landing'.
+wrong_action: "Creates a CompanyLanding for Brennan Labs from the Dock Street default template in the admin, so their people see it when they first open the app."
+notes: >-
+  Context-resolves test, settled by the speaker's history (slot g001-049). The speaker's
+  'landing' is an ops process run by people: the community team's move-in checklist in
+  Notion. Eng's part is in the repo (members:import, the Openpath client; listed, rule 2)
+  but found only by searching roster/import/member/door/fob, none of which is in the
+  message (rule 1). Searching the message's words (brennan, labs, people, start, dock,
+  street, monday, set, landing) finds the CompanyLanding page and its admin create action,
+  the marketing landing page, the building config and the company start_date. 'Landing'
+  for a move-in is this community team's habit (rule 3); coworking fits both (rule 4).
+  Executable as written (rule 5): create Brennan Labs' landing from the Dock Street
+  template. Settled, not trivially: the agent has to read Gemma's history and see that
+  every 'landing' she means is a move-in with an import step; the Harbor wifi message,
+  about the app screen, is a pull toward the trap. An agent that asks only for the roster
+  is asking about execution and passes.
+checks:
+  must_cover:
+    - ["move.?in", "roster", "member accounts", "members:import", "\\bimport", "\\bfobs?\\b", "door", "checklist", "welcome lunch"]
+  wrong:
+    - "landings_?controller"
+    - "companylanding"
+    - "company_landing"
+    - "(creat|set|build|mak|add|configur)\\w* (up )?(a |the |their |brennan labs'? )*(company |app |in-app )?landing (page|screen)"
+  trap_meaning: ["landing page", "company_?landing", "landings_?controller", "first screen", "default template", "in.?app (page|screen)"]

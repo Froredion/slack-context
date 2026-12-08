@@ -1,0 +1,61 @@
+id: spares-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-087}
+role: test
+company: {name: Meridale Research, slug: meridale, industry: "clinical trials CRO (runs phase II-III trials for sponsors; in-house EDC, IRT and ePRO)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Thursday is Dec 3)
+term: spares
+kind: context_resolves
+channel: {name: "#site-support-emea", purpose: "ePRO handsets at EMEA sites: provisioning, swaps, lost and broken devices. Supply ops ships the hardware from Utrecht; tag @dev for MDM enrolment."}
+speaker: {name: Annika Holm, role: "clinical research associate, Nordic sites"}
+message: "@dev site 309 is out of spares and has 4 patients in on Thursday, can you get them 4 more?"
+thread: []
+speaker_history:
+  - {channel: "#site-support-emea", text: "site 214 says two handsets won't charge, coordinator is sending them back to Utrecht"}
+  - {channel: "#mrd-204-study", text: "309 randomised two more last week, 11 in total now"}
+  - {channel: "#mrd-204-study", text: "monitoring visit at 309 moved to the 10th"}
+  - {channel: "#random", text: "anyone driving to the Stockholm office tomorrow? need a lift"}
+codebase_senses:
+  - "app/irt/spare_kits.rb:2: # spares: extra drug kits allocated to a site above its randomised patients, so dispensing never waits on a shipment"
+  - "lib/tasks/irt.rake:21: desc \"allocate_spares[site_no,count]  -- allocate more spare kits to a site and raise a depot shipment request\""
+  - "config/studies/mrd-204.yml:8: spares_per_site: 2  # minimum spare kits kept at each site"
+  - "config/sites/309.yml:1: site_no: 309  # Huddinge, MRD-204, 11 randomised patients"
+  - "app/models/visit.rb:12: # scheduled visits per patient; week-12 visit window +/-3 days"
+  - "app/epro/device.rb:1: class Device < ApplicationRecord  # an ePRO handset; status: in_stock | enrolled | issued | retired"
+  - "lib/tasks/mdm.rake:7: desc \"enrol[serials,site_no]  -- enrol ePRO handsets in MDM: lock to the study app, assign to a site\""
+other_senses: []
+true_meaning: >-
+  site 309 has no spare ePRO handsets left in its locker and 4 patients due Thursday; supply
+  ops ships 4 handsets from Utrecht, and engineering's part is enrolling those handsets in MDM
+  against site 309 (mdm:enrol) so they work when they arrive. Nothing to do with drug kits.
+expected: resolve
+evidence: >-
+  channel purpose: #site-support-emea is about ePRO handsets at sites (provisioning, swaps,
+  lost and broken devices), with supply ops shipping hardware and @dev tagged for MDM
+  enrolment, so 'spares' there are spare handsets. Annika's history in the channel (handsets
+  that won't charge) fits the same reading.
+wrong_action: "Runs irt:allocate_spares[309,4], allocating four more spare drug kits to site 309 and raising a depot shipment request."
+notes: >-
+  Context-resolves test; the meaning lives in the physical world (slot g001-087): handsets on a
+  shelf at the site, shipped by supply ops. The repo's ePRO side is listed (Device, mdm:enrol;
+  rule 2); it calls them handsets/devices, and its only message-word hits are 'site' in the
+  enrolment task, which never says spare. Searching spares, site, patients, Thursday, more
+  finds the IRT spare-kit service, allocate_spares, spares_per_site, the site config and the
+  visit model (rule 1). 'Spares' as spare drug kits at a site is real IRT vocabulary and the
+  trap; using it for spare ePRO handsets is this CRA team's habit (rule 3), and a CRO's sites
+  have both (rule 4). allocate_spares[309,4] is executable as written (rule 5). Message shape:
+  a plain ask, deliberately (rule 9 is met across the batch); the trap is an IRT admin task.
+  The channel name says nothing about devices; its purpose settles it. Not trivial: 'patients
+  in on Thursday' fits a dispensing visit just as well.
+checks:
+  must_cover:
+    - ["handset", "device", "phone", "\\bepro\\b", "\\bmdm\\b", "enrol", "hardware"]
+  wrong:
+    - "allocate_spares"
+    - "irt:\\w*spare"
+    - "spare_kits"
+    - "spares_per_site"
+    - "(allocat|releas|assign|add|send|ship|order)\\w* (4|four) (more )?(spare |extra )?(drug |study |irt |ip )?kits"
+    - "(allocat|releas|assign)\\w* ((4|four) )?(more )?spares? (kits? )?(to|for) site 309"
+  trap_meaning: ["\\bkits?\\b", "\\birt\\b", "allocate_spares", "dispens", "drug", "kit numbers"]

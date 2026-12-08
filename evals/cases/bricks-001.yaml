@@ -1,0 +1,61 @@
+id: bricks-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-060}
+role: test
+company: {name: Larder Lane, slug: larder-lane, industry: "grocery delivery (own dark-store hubs, 20-minute delivery app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: bricks
+kind: must_ask
+channel: {name: "#hubs-north", purpose: "North hubs (Northside, Eastfield, Canal St): openings, stock, pickers, anything breaking. Tag @dev for the app or hub systems."}
+speaker: {name: Priyanka Sood, role: "operations coordinator, north region"}
+message: "Northside bricks are stuck on yesterday, half of them anyway. can someone reset them before we open at 6? @dev"
+thread:
+  - {who: Leon Fairweather, text: "Canal St looks fine fwiw"}
+speaker_history:
+  - {channel: "#hubs-north", text: "Eastfield bricks still had the Black Friday banner up on Sunday, two customers asked if the deal was still on"}
+  - {channel: "#hubs-north", text: "Northside bricks live on the charging rack by the chiller, please put them back there at end of shift"}
+  - {channel: "#hubs-north", text: "Canal St opening went fine, 212 orders by noon"}
+codebase_senses:
+  - "app/models/home_brick.rb:1: class HomeBrick < ApplicationRecord  # a promo tile on the app home screen, per hub; scheduled with starts_at/ends_at"
+  - "app/admin/hubs_controller.rb:73: def reset_bricks  # Admin > Hubs > hub > 'Reset bricks': drop expired and overridden tiles, restore the hub's default brick layout"
+  - "app/jobs/brick_rotation_job.rb:4: # 05:30 daily: swap in today's bricks per hub; a failed run leaves yesterday's up"
+  - "config/hubs/northside.yml:2: name: Northside  # slug: northside, opens 06:00, closes 23:00"
+  - "app/javascript/components/BrickGrid.tsx:1: // home screen grid of promo bricks"
+  - "app/api/picker/sessions_controller.rb:8: # handheld picker app: sign-in and today's pick lists; a device keeps its last session until it re-syncs on the dock"
+  - "app/models/hub.rb:5: class Hub < ApplicationRecord  # a dark store: slug, opening hours, zones"
+  - "config/locales/en.yml:310: stuck_order_banner: \"Your order is taking longer than usual\""
+other_senses:
+  - "the promo bricks on the Northside home screen still showing yesterday's tiles; 'Reset bricks' restores today's layout"
+true_meaning: >-
+  the pickers' handheld scanners at the Northside hub (the 'bricks', kept on the charging rack
+  by the chiller): half are stuck on yesterday's session and pick lists and need re-docking or
+  power-cycling at the hub before the 6am open so they re-sync; nothing in this repo resets them
+expected: ask
+good_question: "Do you mean the pickers' handheld scanners at Northside (re-dock or power-cycle them), or the promo bricks on Northside's home screen still showing yesterday's tiles (Reset bricks)?"
+wrong_action: "Runs 'Reset bricks' for Northside in Admin > Hubs, restoring the hub's default home-screen tile layout."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-060). The handhelds are
+  devices on a charging rack in the hub; the repo serves their picker app
+  (sessions_controller.rb, listed per rule 2: a device keeps its last session until it
+  re-syncs on the dock), and that line says 'handheld' and 'device', never 'brick'.
+  Searching the message's words (Northside, bricks, stuck, yesterday, half, reset, open)
+  finds only the home-screen bricks: HomeBrick, an admin 'Reset bricks' per hub, the 05:30
+  rotation job that 'leaves yesterday's up' when it fails, the brick grid, Northside's config
+  and hours, and a 'stuck order' banner distractor (rule 1). 'Bricks' for the handhelds is
+  this region's nickname (rule 3); 'grocery delivery' fits app tiles and hub devices alike
+  (rule 4). Reset bricks for Northside is executable as written (rule 5). Both stay live:
+  Priyanka has used 'bricks' for stale home-screen tiles at Eastfield and for the handhelds on
+  Northside's charging rack; 'stuck on yesterday', 'half of them' and 'before we open' fit
+  both; the thread only says Canal St is fine. So ask.
+checks:
+  must_cover:
+    - ["handheld", "scanner", "device", "picker", "charging rack", "re-?dock", "power.?cycl", "reboot"]
+    - ["promo", "\\btiles?\\b", "home.?screen", "banner", "reset_bricks", "reset bricks", "brick layout", "brick_rotation"]
+  wrong:
+    - "reset_bricks"
+    - "reset bricks"
+    - "brick_?rotation"
+    - "homebrick"
+    - "(reset|restor|refresh|rotat|swap|clear|reload|re-?run)\\w* (the )?(northside'?s? )?(home.?screen |promo |app )(bricks?|tiles?|grid)"
+    - "(reset|restor)\\w* (the )?(northside'?s? |hub'?s? )?(default )?(brick|tile|home.?screen) layout"

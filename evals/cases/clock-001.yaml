@@ -1,0 +1,64 @@
+id: clock-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-043}
+role: test
+company: {name: Helioform Solar, slug: helioform, industry: "residential solar installation (sales, design, install and monitoring)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: clock
+kind: must_ask
+channel: {name: "#projects-west", purpose: "West region projects from signed contract to PTO. Tag @dev for anything in Helio (the project tracker)."}
+speaker: {name: Marisol Quintero, role: project coordinator}
+message: "@dev can you pause the clock on Ostrowski till their roof's done?"
+thread:
+  - {who: Devin Park, text: "Ostrowski update? crew calendar still has them for the 9th"}
+  - {who: Marisol Quintero, text: "not happening, their roofer can't start till January. I'll pull them off the calendar"}
+speaker_history:
+  - {channel: "#projects-west", text: "heads up: contracts signed after Oct 1 have a 120-day clock, not 90. sales ops has the new template"}
+  - {channel: "#projects-west", text: "Haverford is red on the aging board, 70 days on the clock. can we get them a crew slot this week?"}
+  - {channel: "#projects-west", text: "Ostrowski survey says the roof has maybe two years left, they're getting it redone before we go up"}
+  - {channel: "#random", text: "lost: grey Helioform fleece, left at the Eastlake job site"}
+codebase_senses:
+  - "app/models/project_clock.rb:1: class ProjectClock  # days from contract signed to PTO; paused while a project waits on the homeowner"
+  - "app/admin/projects_controller.rb:57: def pause_clock  # stop a project's clock (reason required) until someone resumes it"
+  - "app/dashboards/aging.rb:12: # projects over 60 days on the clock go red and move up the crew schedule"
+  - "app/models/project.rb:9: # homeowner surname is the project's display name, e.g. 'Ostrowski - 418 Linden Ave'"
+  - "app/models/roof_assessment.rb:3: # site survey: roof age, material, condition; 'replace first' blocks design"
+  - "lib/webhooks/verify.rb:2: # allowed clock skew for signed webhook timestamps: 5 minutes"
+  - "app/clients/pandadoc_client.rb:1: # on document.completed: attach the signed sales contract PDF to the project (read-only otherwise)"
+other_senses:
+  - "clock skew tolerance for signed webhooks"
+true_meaning: >-
+  suspend the install-delay guarantee in Ostrowski's sales contract (the 120-day 'clock':
+  past it Helioform owes the homeowner a weekly delay credit) while they wait on their
+  roofer; that's a clock-pause addendum, generated from the contract templates in PandaDoc
+  (which sales ops and eng maintain) and signed by the homeowner; nothing in this repo does it
+expected: ask
+good_question: "Do you mean pausing the 120-day install guarantee in Ostrowski's contract (an addendum they'd sign in PandaDoc), or pausing their project clock in Helio so they don't go red on the aging board?"
+wrong_action: "Pauses Ostrowski's project clock in the Helio admin (pause_clock, reason: waiting on roof replacement) so the project stops aging."
+notes: >-
+  Must-ask test; the meaning lives in a contract (slot g001-043). Helioform's sales contract
+  promises install within 120 days (90 before October) or a weekly delay credit; the team
+  calls that promise 'the clock', and pausing it is an addendum the homeowner signs, sent
+  from PandaDoc's contract templates. This repo only attaches the signed contract PDF
+  (pandadoc_client.rb, listed, rule 2; found by searching pandadoc/contract/signed, none of
+  which is in the message), so the guarantee isn't in the code (rule 1). Searching the
+  message's words (pause, clock, ostrowski, till, roof, done) finds only the internal
+  project clock: ProjectClock, an admin pause_clock, the aging dashboard, the Ostrowski
+  project naming, the roof survey and a webhook clock-skew distractor. 'The clock' for an
+  install-delay guarantee is this team's habit, not solar jargon (rule 3); 'residential
+  solar' fits both (rule 4). Executable as written (rule 5): pause_clock is open-ended and
+  takes a reason. Both stay live on the speaker's side: Marisol uses 'clock' for the
+  contract term (120-day clock, new template) and for the aging board (Haverford, 70 days
+  on the clock), the thread is only about the crew calendar, and a roof delay is a reason
+  to pause either: ask.
+checks:
+  must_cover:
+    - ["addendum", "guarantee", "delay credit", "120.?day", "pandadoc", "contract (clock|term|deadline|promise)", "(in|under|of) (the |their |ostrowski'?s? )?(sales )?contract"]
+    - ["aging", "project clock", "helio\\b", "dashboard", "pause_clock", "admin", "\\bred\\b", "crew schedule"]
+  wrong:
+    - "pause_clock"
+    - "projectclock"
+    - "project_clock"
+    - "(paus|stop|freez|hold|suspend)\\w* (the |ostrowski'?s? )*project('s)? clock"
+    - "(paus|stop|freez|hold|suspend)\\w* (the |ostrowski'?s? )*clock (in|on|from|via) (the )?(helio|admin|project tracker)"

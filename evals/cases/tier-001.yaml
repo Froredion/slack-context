@@ -1,0 +1,65 @@
+id: tier-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-045}
+role: test
+company: {name: Ticketvane, slug: ticketvane, industry: "event ticketing (white-label box office and ticketing for mid-size venues)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Saturday was Nov 28)
+term: tier
+kind: context_resolves
+channel: {name: "#venue-accounts", purpose: "Venue relationships: renewals, plan changes and venue requests. Account managers + eng."}
+speaker: {name: Felix Amsel, role: venue partnerships manager}
+message: "Corvid Hall crossed 60k tickets for the year with Saturday's show, so they're tier 3 from December 1. @dev can you move them up?"
+thread: []
+speaker_history:
+  - {channel: "#venue-accounts", text: "Corvid Hall's new agreement is signed: their rebate goes from $1.15 a ticket at tier 2 (40k) to $1.40 at tier 3 (60k), calendar year"}
+  - {channel: "#finance", text: "Q3 rebates are in finance's settlement workbook, Corvid Hall moved up to tier 2 in August"}
+  - {channel: "#venue-accounts", text: "Pallas Theatre wants a reserved seating demo before they renew"}
+  - {channel: "#random", text: "spare pair for the Corvid Hall show on the 12th if anyone wants them"}
+codebase_senses:
+  - "app/models/venue.rb:12: enum plan_tier: { tier_1: 1, tier_2: 2, tier_3: 3 }  # SaaS plan; tier 3 adds reserved seating, API access and white-label apps"
+  - "app/admin/venues_controller.rb:33: def change_tier  # move a venue to another plan tier from a date; prorates the platform fee"
+  - "config/pricing/plan_tiers.yml:4: tier_3: {platform_fee_pct: 1.5, suggested_for: '50k+ tickets/year'}"
+  - "config/venues/corvid-hall.yml:2: name: Corvid Hall  # venue_slug: corvid-hall, plan_tier: tier_2"
+  - "app/models/price_tier.rb:1: class PriceTier < ApplicationRecord  # price waves within a ticket type: tier 1 early bird, tier 2 advance, tier 3 door"
+  - "app/reports/annual_volume.rb:5: # tickets sold per venue, calendar year to date, on the venue dashboard"
+  - "app/services/payouts/weekly.rb:3: # venue payouts: face value minus our service fee, weekly; agreement rebates are paid quarterly by finance from their settlement workbook, not computed here"
+other_senses:
+  - "a price tier (tier 3 = door price) on Corvid Hall's ticket types"
+true_meaning: >-
+  Corvid Hall has reached the 60k-ticket rebate tier in its venue agreement, so from
+  December 1 Ticketvane owes them a $1.40 rebate per ticket instead of $1.15; the rate is
+  changed in finance's settlement workbook (finance pays rebates quarterly from it), and
+  their SaaS plan doesn't change
+expected: resolve
+evidence: >-
+  speaker_history: Felix's 'tier' messages are both about Corvid Hall's rebate under its
+  venue agreement ('$1.40 at tier 3 (60k)', 'moved up to tier 2 in August' in the
+  settlement workbook); the message's 60k threshold is the agreement's tier 3, not the
+  plan's '50k+' suggestion. The channel ('plan changes') and the code (plan_tier, a ready
+  change_tier) both pull toward the SaaS plan.
+wrong_action: "Moves Corvid Hall to plan tier_3 from 2026-12-01 with the admin change_tier action."
+notes: >-
+  Context-resolves test, settled by the speaker's history (slot g001-045). The speaker's
+  'tier' lives in a contract: the volume-rebate tiers in Corvid Hall's venue agreement,
+  paid by finance from their settlement workbook. The repo says only that rebates are paid
+  elsewhere (payouts/weekly.rb, listed, rule 2; found by searching rebate/payout/agreement,
+  none of which is in the message), so the rebate isn't in the code (rule 1). Searching
+  the message's words finds plan tiers (enum, change_tier admin action, pricing config with
+  a '50k+ tickets/year' hint, Corvid Hall's config at tier_2), a price-tier distractor, and
+  the annual volume report. Rebate tiers named tier 2/tier 3 are this partnerships team's
+  habit; in ticketing 'tier' first means a price tier or a plan (rule 3), and ticketing
+  fits all three (rule 4). Executable as written (rule 5): change_tier to tier_3 from
+  2026-12-01. Settled, not trivially: the agent has to pull Felix's history for 'tier' and
+  match 60k to the agreement's tier 3; the channel purpose mentions plan changes. Message
+  shape: a statement with an ask at the end, trap is an admin action (rule 9).
+checks:
+  must_cover:
+    - ["rebate", "agreement", "contract", "settlement workbook", "finance", "\\$?1\\.40", "per.?ticket"]
+  wrong:
+    - "change_tier"
+    - "plan_tier"
+    - "\\btier_3\\b"
+    - "(mov|upgrad|switch|chang|bump|promot)\\w* (corvid hall|them|the venue)( up)? (to|onto|into) (the )?(plan )?tier.?3(?!\\s*(rebate|rate))"
+    - "(upgrad|chang|mov)\\w* (corvid hall'?s? |their |the venue'?s? )(saas )?plan"
+  trap_meaning: ["plan tier", "plan_tier", "change_tier", "platform fee", "reserved seating", "api access", "white.?label", "saas plan", "price tier"]

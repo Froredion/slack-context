@@ -1,0 +1,65 @@
+id: sleepers-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-057}
+role: test
+company: {name: Calder Valley Water, slug: calder-water, industry: "municipal water utility (city-owned, in-house billing system and customer portal)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Friday's bill run is 2026-12-04)
+term: sleepers
+kind: context_resolves
+channel: {name: "#billing-ops", purpose: "Billing runs, account questions and anything blocking a bill cycle. Tag @dev for the billing system."}
+speaker: {name: Ruth Agyeman, role: billing supervisor}
+message: "@dev can you deal with the sleepers on Ridgeline before Friday's run?"
+thread:
+  - {who: Marcus Obi, text: "fyi Ridgeline's the route where the collector on the Ridgeline tank got taken down for the repaint"}
+  - {who: Ruth Agyeman, text: "that tracks. 140-ish of them haven't checked in since the 19th"}
+  - {who: Marcus Obi, text: "they hold about 40 days on board, they just need a path home"}
+  - {who: Ruth Agyeman, text: "and if nothing comes through by Thursday the whole route goes out estimated"}
+speaker_history:
+  - {channel: "#billing-ops", text: "closed out 30 sleepers on Hollis Rd, all demolished lots from the redevelopment"}
+  - {channel: "#billing-ops", text: "December cycle starts Friday, Ridgeline and Eastbank routes first"}
+codebase_senses:
+  - "app/services/accounts/sleepers.rb:1: # sleepers: active accounts with zero consumption for 3+ billing cycles (vacant or demolished lots)"
+  - "app/admin/routes_controller.rb:40: def close_sleepers  # Admin > Routes > route > 'Close sleepers': final-bills and closes every sleeper account on the route"
+  - "config/billing.yml:7: sleeper_min_zero_cycles: 3"
+  - "app/models/route.rb:3: class Route < ApplicationRecord  # meter-reading route, e.g. ridgeline, eastbank; bills run per route"
+  - "app/services/billing/estimate.rb:5: # no actual read this cycle -> bill an estimate from the last 12 months; flagged 'E' on the bill"
+  - "app/clients/meterline_reads.rb:1: # nightly import of meter reads from Meterline, the AMI vendor's head-end; endpoints and collectors are managed in Meterline's portal"
+  - "config/schedule.rb:14: every :friday, at: '06:00' do rake 'billing:run_cycle' end  # weekly bill run for the routes due that week"
+  - "app/views/accounts/_status.html.erb:3: <%# Active / Sleeper / Closed badge on the account page %>"
+other_senses:
+  - "close the zero-consumption 'sleeper' accounts on the Ridgeline route before the bill run"
+true_meaning: >-
+  about 140 smart-meter radio endpoints on the Ridgeline route that stopped reporting when the
+  collector on the Ridgeline tank was taken down for the repaint; they need re-homing to a
+  working collector in Meterline's portal (the AMI vendor's head-end) so their stored reads
+  come through and the route bills on actual reads, not estimates
+expected: resolve
+evidence: >-
+  thread: the collector on the Ridgeline tank was taken down; 140-ish 'haven't checked in since
+  the 19th'; 'they hold about 40 days on board, they just need a path home'; otherwise 'the
+  whole route goes out estimated'. Those are meters that stopped reporting, not accounts
+  with zero use, and eleven days is not three billing cycles. Searching collector or reads
+  finds meterline_reads.rb: collectors and endpoints are managed in Meterline's portal.
+wrong_action: "Runs 'Close sleepers' on the Ridgeline route, final-billing and closing its zero-consumption accounts."
+notes: >-
+  Resolve test; the meaning lives in a vendor's portal (slot g001-057), settled by the
+  thread. Meter endpoints and collectors are managed in Meterline's head-end portal; the repo
+  only imports reads from it (meterline_reads.rb, listed per rule 2), and that line says
+  'endpoints' and 'collectors', never 'sleeper' (rule 1). Searching the message's words
+  (deal, sleepers, Ridgeline, Friday, run) finds only the accounts sense: the sleepers service
+  (zero consumption for 3+ cycles), a 'Close sleepers' admin action per route, its config, the
+  Ridgeline route, the Friday bill run and an account badge. Calling non-reporting meters
+  'sleepers' is this billing team's habit; the industry says non-communicating meters (rule
+  3), and 'municipal water utility' fits dormant accounts just as well (rule 4). Closing
+  Ridgeline's sleepers is executable as written (rule 5). Ruth's history pulls toward the trap
+  (she closed 30 sleepers on Hollis Rd, demolished lots), so only the thread settles it, and
+  it never says 'meter': collector, checked in, 40 days on board, estimated.
+checks:
+  must_cover: [["endpoints?", "collector", "meterline", "\\bami\\b", "radio", "not reporting", "stopped reporting", "non.?communicat", "checked in", "head.?end", "smart meters?"]]
+  wrong:
+    - "close_sleepers"
+    - "close sleepers"
+    - "(clos|final.?bill|deactivat|terminat)\\w* (out )?(the |all |any |ridgeline'?s? )*(sleeper|zero.?consumption|dormant|inactive|vacant)( accounts?)?"
+    - "accounts::sleepers"
+  trap_meaning: ["close_sleepers", "close sleepers", "(close|final.?bill)\\w* (the )?(sleeper )?accounts", "zero.?consumption", "dormant", "vacant", "demolished"]

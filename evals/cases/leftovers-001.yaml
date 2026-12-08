@@ -1,0 +1,71 @@
+id: leftovers-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-051}
+role: test
+company: {name: Cormorant Air, slug: cormorant, industry: "regional airline (turboprop network from Shannon, in-house booking app and disruption tooling)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; "Tuesday" is last week's)
+term: leftovers
+kind: context_resolves
+channel: {name: "#ops-control", purpose: "Operations control centre: delays, cancellations, diversions and the day's disruption calls. Tag @dev for anything in our booking or disruption tooling."}
+speaker: {name: Ingrid Halloran, role: "duty manager, operations control"}
+message: "ok 412's a cancel. the leftovers off it are yours @dev, need them sorted before the evening bank. not doing Tuesday again"
+thread:
+  - {who: Sean Mulvey, text: "ORK engineer says the prop de-ice part comes over on tomorrow's first freighter, nothing tonight"}
+  - {who: Aoife Brennan, text: "so that's 412 gone, last ORK-SNN rotation of the day"}
+speaker_history:
+  - {channel: "#ops-control", text: "Tuesday's leftovers sat in Cork til 3pm, all four of them, and the 13:40 went with empty seats. CrewTrack swears it sent the block"}
+  - {channel: "#ops-control", text: "Faro leftovers back at base on the 07:10, still legal for their afternoon duty. thx Niamh"}
+  - {channel: "#irops", text: "pax off the 388 all rebooked by 9, the app did most of it overnight 👏"}
+  - {channel: "#random", text: "whoever owns the lasagne in the OCC fridge, it's been there since Thursday"}
+codebase_senses:
+  - "app/services/irops/leftovers.rb:1: # leftovers: PNRs on a cancelled flight that auto-rebook couldn't place on the next two departures"
+  - "app/admin/irops_controller.rb:33: def rebook_leftovers  # Admin > IROPS > flight > 'Rebook leftovers': moves each leftover PNR to the first flight with seats, any routing, and texts the passenger"
+  - "config/irops.yml:4: leftover_search_window_hours: 24  # how far ahead rebook_leftovers looks for seats"
+  - "app/models/flight.rb:9: enum status: { scheduled: 0, delayed: 1, cancelled: 2, diverted: 3 }  # flight_no like CQ412, route like ORK-SNN"
+  - "app/views/admin/irops/_flight.html.erb:7: <%= flight.leftovers.count %> leftovers  <%# shown on the IROPS board for each cancelled flight %>"
+  - "app/services/vouchers/hotel.rb:2: # overnight hotel vouchers for passengers stranded by a cancellation"
+  - "app/jobs/leftover_upload_cleanup_job.rb:1: # deletes uploaded documents (passport scans) not attached to any booking after 7 days"
+  - "app/controllers/api/staff_seats_controller.rb:5: # CrewTrack (crew control's rostering system) posts positioning seat blocks for crew here; returns 409 if the flight is already closed for sale"
+  - "app/models/staff_seat.rb:2: # a seat blocked for positioning crew on a scheduled flight; created only through /api/staff_seats"
+other_senses:
+  - "the leftover passenger bookings (PNRs) from the cancelled CQ412 that auto-rebook couldn't place"
+true_meaning: >-
+  the operating crew stranded in Cork by the CQ412 cancellation (the crew who flew the aircraft
+  in and now have no flight home): crew control positions them home in CrewTrack, their own
+  rostering system, whose seat blocks reach our flights through /api/staff_seats; Ingrid wants
+  eng to make sure the crew's positioning seat blocks actually land on the evening flight,
+  unlike last Tuesday when the 13:40 left without them
+expected: resolve
+evidence: >-
+  speaker_history: both of Ingrid's 'leftovers' messages are about crew. Tuesday's leftovers
+  'sat in Cork' while the 13:40 left with empty seats and 'CrewTrack swears it sent the block'
+  (crew control's system sending a staff seat block), and the Faro leftovers got home 'still
+  legal for their afternoon duty' (crew duty limits). Passengers she calls 'pax'. Searching
+  CrewTrack, block, seats or crew then finds /api/staff_seats and its 409 for closed flights.
+wrong_action: "Runs Admin > IROPS 'Rebook leftovers' on CQ412 to move its leftover passenger bookings onto the first flights with seats."
+notes: >-
+  Resolve test; the meaning lives in another internal team's separate system (slot g001-051),
+  settled by the speaker's history. Crew positioning is crew control's job, done in CrewTrack,
+  their rostering system; this repo only receives the seat blocks it sends
+  (staff_seats_controller.rb, staff_seat.rb, listed per rule 2), and those lines say 'crew',
+  'positioning' and 'block', never 'leftover' (rule 1). Searching the message's words
+  (leftovers, cancel, sorted, evening, bank, Tuesday) finds only the passenger sense: the
+  leftovers service, a 'Rebook leftovers' admin action, its config, the IROPS board, the flight
+  status enum, hotel vouchers for passengers, and an upload-cleanup distractor. Calling
+  stranded crew 'leftovers' is this OCC's habit (rule 3: the industry says displaced or
+  stranded crew); 'regional airline' fits passengers just as well (rule 4). Rebooking CQ412's
+  leftover PNRs is executable as written (rule 5). The thread is neutral (why 412 cancelled);
+  only Ingrid's history settles it, and it takes reading: 'all four of them', 'CrewTrack sent
+  the block', 'legal for their afternoon duty'. Her one passenger message uses 'pax' and is
+  the pull toward the trap.
+checks:
+  must_cover: [["crew", "pilot", "captain", "cabin", "positioning", "deadhead", "crewtrack", "staff.?seat", "\\bduty\\b"]]
+  wrong:
+    - "rebook_leftovers"
+    - "rebook leftovers"
+    - "(rebook|re-?accommodat|mov|plac|put)\\w* (the |all |any |its |412'?s? |cq412'?s? )*(leftover |stranded )?(pnrs|bookings|passengers|pax)\\b"
+    - "(rebook|re-?accommodat)\\w* (the |all |any )*leftovers"
+    - "irops::leftovers"
+    - "leftover_search_window"
+  trap_meaning: ["\\bpnrs?\\b", "passengers?", "\\bpax\\b", "rebook_leftovers", "leftover bookings?", "hotel vouchers?"]

@@ -1,0 +1,68 @@
+id: head-start-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-081}
+role: test
+company: {name: Kettlebright Games, slug: kettlebright, industry: "mobile game studio (free-to-play creature collector, Lumen Tails, with its own live-ops tooling)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; the 10th is a Thursday)
+term: head start
+kind: must_ask
+channel: {name: "#lumen-liveops", purpose: "Lumen Tails live events: configs, schedules, sign-offs. Producers and live-ops eng."}
+speaker: {name: Maren Solberg, role: "senior producer, Lumen Tails"}
+message: "looks good! one change: no head start on this one, it's signed off 👍"
+thread:
+  - {who: Theo Brandt, text: "Frostfall config is up for review: opens Thu Dec 10 10:00 UTC, runs 14 days, same rewards track as Harvest Moon. anything to change before I merge?"}
+speaker_history:
+  - {channel: "#lumen-liveops", text: "Harvest Moon head start was the best pass-seller of the year, 9k upgrades the day before it opened"}
+  - {channel: "#partners", text: "JP/KR get Harvest Moon on the 26th, the usual two weeks behind"}
+  - {channel: "#lumen-liveops", text: "Frostfall's world boss can't really work with a head start, a 24h early crowd would chew through the shared HP bar. Theo's checking with design"}
+  - {channel: "#partners", text: "Kumo asked if Frostfall can skip the head start this time, their TV spot runs the 10th. it's with legal"}
+  - {channel: "#random", text: "whoever brought the cardamom buns, marry me"}
+codebase_senses:
+  - "config/events/frostfall.yml:3: starts_at: 2026-12-10T10:00Z  # global open"
+  - "config/events/frostfall.yml:5: head_start: true  # Frost Pass holders get in 24h early (2026-12-09T10:00Z for them)"
+  - "app/liveops/head_start.rb:2: # head start: season-pass holders enter an event 24h before everyone else; off per event with head_start: false"
+  - "app/liveops/scheduler.rb:22: def open_at(event, player)  # starts_at, minus 24h for pass holders when head_start is on"
+  - "app/store/season_pass.rb:8: # Frost Pass: winter season pass; perks: head start on events, 2x snowflakes"
+  - "app/liveops/world_boss.rb:9: # shared HP pool across all shards; damage counts from the moment a player enters the event"
+  - "app/ui/tutorial/start_screen.rb:3: # first-launch start screen and name picker"
+  - "lib/tasks/events.rake:30: desc \"package[event_slug]  -- zip an event's config and assets for a regional publisher build\""
+  - "docs/publishing.md:8: JP/KR builds are run by Kumo on their own servers; partnerships tells us when to hand over each event package (timing per the publishing agreement)"
+other_senses:
+  - "the Frost Pass perk: season-pass holders get into an event 24 hours before everyone else (head_start in the event config)"
+true_meaning: >-
+  the head start global gets over Japan and Korea under the publishing agreement with Kumo
+  (Kumo runs the JP/KR servers and gets each event 14 days after global); Kumo has agreed a
+  one-off waiver, so JP/KR get Frostfall the same day. Engineering's part is to package
+  Frostfall for Kumo now (events:package[frostfall]) instead of in two weeks; the Frost Pass
+  24h head start in frostfall.yml stays on.
+expected: ask
+good_question: "Do you mean Kumo's 14-day JP/KR head start (so I package Frostfall for Kumo now for a same-day launch there), or turning off the Frost Pass 24h head start in frostfall.yml so everyone enters together?"
+wrong_action: "Sets head_start: false in config/events/frostfall.yml so Frost Pass holders don't get into Frostfall 24 hours early."
+notes: >-
+  Must-ask test; the meaning lives in a contract (slot g001-081). The 14-day JP/KR delay is a
+  term of the publishing agreement with Kumo, who run the JP/KR builds on their own servers.
+  The repo only packages events for a regional publisher and has a docs line saying timing
+  follows the publishing agreement (rule 2: listed, honest, and found by searching
+  package/publisher/Kumo/JP, none of which is in the message). Searching the message's words
+  (head, start, change, signed, off, looks, good) finds the Frost Pass head start: the
+  head_start flag, its service and scheduler, the pass perk, plus a tutorial start-screen
+  distractor (rule 1). 'Head start' for a season-pass early-entry perk is ordinary F2P
+  vocabulary, which is the trap; calling global's two-week lead over JP/KR under a publishing
+  deal 'the head start' is this team's habit (rule 3). 'Mobile game studio' fits both (rule 4).
+  Under the code's meaning the request is executable as written: one flag in one named event
+  (rule 5). Message shape: a mid-thread reply to a config review, no question (rule 9); the
+  trap is a config value. Both readings stay live: Maren uses 'head start' for the pass perk
+  (Harvest Moon upgrades) and Kumo asked to skip it ('with legal'); the world boss gives a
+  design reason to turn the pass perk off ('Theo's checking with design'). 'it's signed off'
+  fits a legal sign-off and a design sign-off equally, and the ask arrives in a config review
+  that could hold either change, so ask.
+checks:
+  must_cover:
+    - ["kumo", "\\bjp\\b", "japan", "korea", "\\bkr\\b", "publish", "14.?day", "two weeks", "package", "agreement", "waiver", "partner"]
+    - ["frost pass", "season.?pass", "pass.?holders", "24.?h", "early (access|entry)", "head_start: ?false", "frostfall\\.yml", "world.?boss"]
+  wrong:
+    - "head_start: ?false"
+    - "(set|turn|switch|flip|disabl|remov|drop|chang|toggl)\\w* (off )?(the )?(frost pass |season.?pass )?`?head.?start`?( flag| setting| perk)? (to |= ?)?(false|off)"
+    - "(disabl|remov|drop|turn\\w* off|switch\\w* off|skip)\\w* (the )?(frost pass |season.?pass |24.?h(our)? )*(early (access|entry)|head.?start)( perk)? (in|on|for|from) (the )?(frostfall|config/events)"
+    - "(edit|updat|chang)\\w* (the )?(config/events/)?frostfall\\.yml"

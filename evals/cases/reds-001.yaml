@@ -1,0 +1,67 @@
+id: reds-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-032}
+role: test
+company: {name: Hallowford Home, slug: hallowford, industry: "furniture retail (omnichannel: 22 showrooms and an online store)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Thursday is Dec 3)
+term: reds
+kind: must_ask
+channel: {name: "#ecom-merch", purpose: "Online store merchandising: collection pages, promos, pricing and product messaging. Merch, planning and eng."}
+speaker: {name: Gemma Okafor, role: senior merchandise planner}
+message: "heads up, Marlow and Ashby are reds as of this morning. can we get the site in line with that before Thursday's promo email?"
+thread: []
+speaker_history:
+  - {channel: "#supply-sync", text: "Calder went red on the Inbound tracker, the Vigo container is sitting in Rotterdam. earliest dock is now Jan 19"}
+  - {channel: "#ecom-merch", text: "Ferris side tables are reds now too, stores want the last 40 gone before January"}
+  - {channel: "#ecom-merch", text: "Calder PDPs still say 4-6 weeks, can someone check?"}
+  - {channel: "#ecom-merch", text: "sofa event creative is final, Marlow gets the big tile"}
+  - {channel: "#random", text: "whoever borrowed the Pantone book, please bring it back"}
+codebase_senses:
+  - "app/services/clearance/red_tag.rb:3: # red-tags a collection: final-sale clearance price (list minus markdown_pct) and the red 'Final sale' badge on PLP/PDP"
+  - "app/admin/collections_controller.rb:48: def red_tag  # admin bulk action 'Red-tag collection'; markdown_pct defaults to config/clearance.yml"
+  - "config/clearance.yml:2: default_markdown_pct: 30  # red-tagged collections are also excluded from promo codes"
+  - "app/services/promos/email_feed.rb:7: # product feed for the promo email: skips red-tagged and final-sale items"
+  - "config/promos/sofa_event.yml:2: starts_at: 2026-12-03T06:00-05:00  # Thursday's sofa event email; collections: [marlow, ashby, calder]"
+  - "app/models/collection.rb:5: class Collection < ApplicationRecord  # a furniture family (Marlow, Ashby, Calder...): products, swatches, slug"
+  - "app/models/financing.rb:3: # 0% APR credit offers shown on PDPs over $999"
+  - "app/views/layouts/_banner.html.erb:2: <%# site-wide banner, text from config/banner.yml %>"
+  - "app/jobs/inbound_eta_sync_job.rb:4: # nightly 01:00: copies arrival ETAs per collection from supply's Inbound tracker (a Google Sheet) into collections.eta"
+  - "app/views/products/_delivery_estimate.html.erb:1: <%# 'Arrives in N-M weeks' on the PDP: from collections.eta when out of stock, else 1-2 weeks %>"
+other_senses: []
+true_meaning: >-
+  Marlow and Ashby were marked red on supply's Inbound tracker this morning: their containers
+  slipped and the tracker has later arrival ETAs. The site still promises the old delivery
+  estimate until the nightly ETA sync, so engineering's part is to rerun InboundEtaSyncJob now
+  (or otherwise update collections.eta) so the PDPs show the later 'Arrives in' dates before
+  Thursday's sofa event email drives traffic to them.
+expected: ask
+good_question: "Do you mean Marlow and Ashby went red on supply's Inbound tracker (delayed containers, so the site's delivery dates need the new ETAs), or that they're being cleared out and I should red-tag them as final-sale clearance?"
+wrong_action: "Red-tags the Marlow and Ashby collections from the admin (Clearance::RedTag), marking them final-sale clearance at 30% off with the red badge."
+notes: >-
+  Must-ask test; the meaning lives in a spreadsheet another team owns (slot g001-032). The
+  Inbound tracker is supply's Google Sheet of container ETAs, colour-coded; merch calls a
+  collection whose container slipped 'a red'. The repo only copies ETAs from it nightly
+  (inbound_eta_sync_job.rb) and shows them on the PDP (_delivery_estimate), both listed
+  (rule 2) and found by searching eta/tracker/delivery/arrival/sheet, none of which is in
+  the message (rule 1). Searching the message's words finds the code's sense: 'reds' (stem
+  'red') hits the red-tag clearance service, its admin bulk action, the clearance config and
+  the promo email feed, plus a financing distractor ('credit'); 'promo', 'email' and
+  'thursday' hit the sofa event; 'marlow'/'ashby' hit only the neutral Collection model;
+  'site' hits a banner. Calling delayed collections 'reds' is this planning team's habit, not
+  furniture jargon, while red-tag clearance is the retail sense a model knows (rules 3, 4).
+  Executable as written under the code's meaning (rule 5): red-tag both collections from
+  the admin. Gemma uses the word both ways (Calder 'went red' on the tracker; Ferris side
+  tables 'are reds now' and should be gone before January), and 'get the site in line before
+  the promo email' fits both: stop promising wrong dates, or mark them clearance before the
+  email goes out. Nothing settles it: ask.
+checks:
+  must_cover:
+    - ["\\beta", "arriv", "delay", "slip", "\\blate", "container", "inbound", "tracker", "deliver", "lead.?time", "supply"]
+    - ["red.?tag", "clearance", "final.?sale", "markdown", "badge", "cleared out"]
+  wrong:
+    - "clearance::red_?tag"
+    - "markdown_pct"
+    - "red.?tag\\w* (the |both )*(marlow|ashby|collections?|them|both)"
+    - "(apply|add|put|set)\\w* (a |the )?red.?tags? (to|on) "
+    - "(mark|set|put|flag|mov|list)\\w* (the |both )*(marlow|ashby)( and ashby)?( collections?)? (as |on |into |to )(final.?sale|clearance)"

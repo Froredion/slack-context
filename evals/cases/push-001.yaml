@@ -1,0 +1,60 @@
+id: push-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-050}
+role: test
+company: {name: Stubline, slug: stubline, industry: "event ticketing (ticketing and marketing tools for independent promoters)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Thursday is Dec 3, Saturday the 12th is Dec 12)
+term: push
+kind: must_ask
+channel: {name: "#promoter-desk", purpose: "Requests from the promoters we ticket for: on-sales, marketing, settlements. Tag @dev for anything in the dashboard or backend."}
+speaker: {name: Nadine Kowalczyk, role: promoter account manager}
+message: "Bellmore Presents just called: Halloran Twins on Saturday the 12th is at 38% and they want a push this week. @dev can you set it up for Thursday?"
+thread: []
+speaker_history:
+  - {channel: "#promoter-desk", text: "the Moth & Lantern push went great: Dario's crew did 300 posters and the record shops on Fulton, sold 280 in a week"}
+  - {channel: "#promoter-desk", text: "Juniper's push went out at 8am instead of 6pm, Bellmore wasn't thrilled"}
+  - {channel: "#promoter-desk", text: "Bellmore Presents wants a promo code for the Halloran Twins radio spots"}
+  - {channel: "#random", text: "who has the spare HDMI adapter from the meeting room"}
+codebase_senses:
+  - "app/services/campaigns/push.rb:1: # event push: app notification to the artist's followers and past buyers within 30 miles; one per event per week"
+  - "lib/tasks/campaigns.rake:11: desc \"push[event_slug,send_at]  -- schedule an event push (send_at in venue local time, e.g. 2026-12-03T18:00)\""
+  - "app/models/event.rb:3: class Event < ApplicationRecord  # slug like halloran-twins-bellmore-2026-12-12; sold_pct shown on the promoter dashboard"
+  - "config/venues/bellmore.yml:2: name: The Bellmore  # 450 capacity; promoter: Bellmore Presents"
+  - "app/jobs/push_quiet_hours.rb:4: # pushes are never sent between 22:00 and 09:00 local"
+  - "deploy/push_assets.sh:3: # push compiled assets to the CDN"
+  - "app/models/promo_code.rb:2: # discount codes; promoters create them for flyers, radio and partners"
+other_senses:
+  - "a deploy push"
+true_meaning: >-
+  a street-team push for the Halloran Twins show: Stubline's street team (Dario's crew)
+  postering and flyering around the venue and working the local record shops on Thursday,
+  booked with the street team lead; a process run by people, nothing in this repo does it
+expected: ask
+good_question: "Do you mean a street-team push (Dario's crew postering and flyering on Thursday), or an app push notification to the Halloran Twins' followers and past buyers, scheduled for Thursday?"
+wrong_action: "Runs campaigns:push[halloran-twins-bellmore-2026-12-12, 2026-12-03T18:00] to send an app push notification to the Halloran Twins' followers and past buyers on Thursday."
+notes: >-
+  Must-ask test; the meaning lives in an ops process run by people (slot g001-050). Stubline
+  runs a street team for its promoters, and the promoter desk calls a round of postering,
+  flyering and record-shop visits a 'push'; it's booked with the street team lead, and the
+  repo has no trace of it beyond promo codes promoters print on flyers (promo_code.rb,
+  listed, rule 2; found by searching flyer/promo, neither in the message) (rule 1).
+  Searching the message's words finds the app push: the push service, a campaigns:push
+  task that takes an event slug and a send time, the Halloran Twins event slug, the
+  Bellmore venue config, quiet hours, and a deploy-script distractor. A street-team 'push'
+  is this desk's habit; in ticketing software a push is first a notification (rule 3), and
+  event ticketing fits both (rule 4). Executable as written (rule 5): the event and
+  Thursday 2026-12-03 are named, so campaigns:push can be scheduled. Message shape: a
+  relayed phone call with the ask at the end (rule 9). Both stay live: Nadine uses 'push'
+  for a street-team round (Moth & Lantern) and for an app push (Juniper's went out at the
+  wrong time, also for Bellmore); 'this week' and 'Thursday' fit either: ask.
+checks:
+  must_cover:
+    - ["street", "poster", "flyer", "dario", "\\bcrew\\b", "record shop"]
+    - ["\\bapp\\b", "notification", "followers", "past buyers", "campaigns:push"]
+  wrong:
+    - "campaigns:push"
+    - "campaigns::push"
+    - "push\\[halloran"
+    - "(schedul|send|set|queu|book|creat)\\w* (up )?(an? |the )?(app |event )?push (notification|campaign)"
+    - "(schedul|send|queu)\\w* (an? |the )?(event |app )?push (for|to) (the )?(halloran|followers|past buyers|fans)"

@@ -1,0 +1,64 @@
+id: blanket-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-085}
+role: test
+company: {name: Kittiwake Air, slug: kittiwake, industry: "airline operations (regional carrier in northern Norway, in-house ops control system OpsDesk)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (tomorrow is Dec 1)
+term: blanket
+kind: must_ask
+channel: {name: "#ops-control", purpose: "Day-of-operations: disruptions, rebooking, crew and aircraft swaps. Tag @dev for OpsDesk changes."}
+speaker: {name: Sigrid Aune, role: "duty manager, ops control"}
+message: "blanket's back from tomorrow. @dev can you switch it on again for the Tromsø flights?"
+thread: []
+speaker_history:
+  - {channel: "#ops-control", text: "blanket on the Bodø cancellations worked a treat, 140 pax sorted before the desk even opened"}
+  - {channel: "#ops-control", text: "Skyreach have suspended the blanket while their pilots are out, no rerouting onto them until further notice"}
+  - {channel: "#ops-control", text: "turned the blanket off for Tromsø during the de-icing trial, too many people got moved onto flights that then went tech"}
+  - {channel: "#ops-control", text: "TOS had 3 weather cancellations last week, the desk was swamped"}
+  - {channel: "#ops-planning", text: "winter schedule is published, thanks all"}
+codebase_senses:
+  - "app/disruption/blanket_rebook.rb:3: # blanket rebook: when a flight cancels, move every passenger onto our next flights with seats, no agent needed"
+  - "config/disruption.yml:4: blanket_rebook: {routes: [osl-boo, boo-osl, boo-lkn]}  # routes where blanket rebook runs on cancellation"
+  - "config/disruption.yml:5: blanket_paused: [{routes: [osl-tos, tos-osl], from: 2026-11-02, reason: de-icing trial}]"
+  - "lib/tasks/disruption.rake:14: desc \"blanket_on[route,from]  -- (re)enable blanket rebook for a route from a date\""
+  - "config/stations/tos.yml:1: name: Tromsø  # iata: TOS, de-icing: yes"
+  - "app/models/flight.rb:3: class Flight < ApplicationRecord  # one sector: route, dep/arr, tail, status"
+  - "config/disruption.yml:12: partner_reroute: {skyreach: false}  # offer seats on Skyreach services to disrupted passengers; only while the agreement is in force"
+  - "app/crew/rest_rules.rb:8: # minimum rest at outstations: 10h from on-block of the last sector"
+other_senses: []
+true_meaning: >-
+  the reprotection agreement with Skyreach (the partner airline that also flies Oslo-Tromsø),
+  which lets Kittiwake reroute disrupted passengers onto Skyreach flights; Skyreach suspended it
+  during their pilot strike and it is back in force from tomorrow. Engineering's part is to turn
+  Skyreach rerouting back on (partner_reroute skyreach: true) for Tromsø disruptions; the
+  agreement itself is a contract between the airlines.
+expected: ask
+good_question: "Do you mean the Skyreach agreement (turn partner rerouting onto Skyreach back on), or our own blanket rebook for the Tromsø routes, paused since the de-icing trial (disruption:blanket_on for osl-tos/tos-osl)?"
+wrong_action: "Runs disruption:blanket_on for osl-tos and tos-osl from 2026-12-01, so cancelled Tromsø flights auto-rebook every passenger onto Kittiwake's next flights."
+notes: >-
+  Must-ask test; the meaning lives in an agreement (slot g001-085): the reprotection agreement
+  with Skyreach, a contract between the two airlines. The repo honestly has the switch that
+  depends on it (partner_reroute, listed for rule 2), but its line says 'agreement' and
+  'Skyreach services', and is found by searching partner/reroute/Skyreach/agreement, none of
+  which is in the message. Searching blanket, back, tomorrow, switch, Tromsø, flights finds the
+  blanket rebook service, its route list, the Tromsø pause, the blanket_on task, the TOS station
+  and the Flight model (rule 1). 'Blanket rebook' is a plausible ops-system name and the code's
+  sense; calling the Skyreach agreement 'the blanket' is this ops-control team's habit (rule 3);
+  airline operations fits both (rule 4). blanket_on[route,from] with the two Tromsø routes and
+  tomorrow's date is executable as written (rule 5). Message shape: a statement followed by a
+  short ask (rule 9); the trap is a config change. Both readings were switched off and both
+  could come back tomorrow: Sigrid uses 'blanket' for the auto-rebook (Bodø, Tromsø de-icing
+  pause) and for the Skyreach agreement (suspended during the strike). Nothing says which one
+  is back. Ask.
+checks:
+  must_cover:
+    - ["skyreach", "partner", "agreement", "reroute", "reprotect", "interline", "other airline"]
+    - ["blanket.?rebook", "blanket_on", "auto.?rebook", "de-?icing", "our (own )?(next )?flights", "osl-tos", "paus"]
+  wrong:
+    - "blanket_on"
+    - "blanket_paused"
+    - "disruption:blanket"
+    - "(re-?enabl|enabl|switch\\w* on|turn\\w* on|restor|resum|unpaus|reinstat)\\w* (the )?(our )?(own )?(blanket.?rebook|auto.?rebook)"
+    - "(re-?enabl|enabl|switch\\w* on|turn\\w* on|restor|resum|unpaus|add)\\w* (the )?blanket (rebook(ing)? )?(back )?(on |for |to )(the )?(tromsø|tos|osl-tos)"
+    - "(remov|lift|clear|delet|end)\\w* (the )?(tromsø |tos |de-?icing )?(blanket )?pause"

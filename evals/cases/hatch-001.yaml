@@ -1,0 +1,62 @@
+id: hatch-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-070}
+role: test
+company: {name: Copperleaf Veterinary Group, slug: copperleaf, industry: "veterinary clinic chain (7 clinics, own client app and practice software)"}
+today: 2026-11-30              # the scenario clock: a Monday; Friday is Dec 4
+term: hatch
+kind: must_ask
+channel: {name: "#clinic-leads", purpose: "Clinic leads and central ops. Tag @dev for the client app, booking and the practice system."}
+speaker: {name: Tamsin Okoro, role: clinic lead, Northgate}
+message: "we're down two nurses at Northgate through Friday so we're closing the hatch till then. @dev anything you need to do on your end?"
+thread: []
+speaker_history:
+  - {channel: "#clinic-leads", text: "Hatch has been on at Northgate a week now, 30-odd bookings came through it on Saturday alone"}
+  - {channel: "#clinic-leads", text: "the hatch queue at Northgate was out the door at 5:30 yesterday, all flea and worming pickups"}
+  - {channel: "#northgate", text: "whoever's on the hatch tonight, the card reader there needs charging"}
+  - {channel: "#clinic-leads", text: "can Hatch stop offering 8am slots? we never have a vet in before 8:30"}
+  - {channel: "#clinic-leads", text: "Northgate's December rota is in the drive"}
+codebase_senses:
+  - "config/flags.yml:22: hatch: {clinics: [northgate, riverside], until: null}  # Hatch: self-booking in the client app for routine appointments (vaccines, nail trims)"
+  - "bin/flag:4: # flag NAME off --clinic SLUG [--until YYYY-MM-DD]  -- turn a feature flag off for one clinic, optionally until a date"
+  - "app/booking/hatch/slot_finder.rb:6: # Hatch offers slots from 08:00 unless the clinic sets earliest_online_slot"
+  - "config/clinics/northgate.yml:1: name: Northgate  # clinic_slug: northgate, opening hours, earliest_online_slot"
+  - "app/notifications/order_ready.rb:3: # SMS when a prescription or food order is ready: 'Your order is ready to collect from <clinic>'"
+  - "app/booking/hatch/README.md:1: # Hatch (online self-booking): clients pick an open slot for routine appointments; on per clinic via config/flags.yml"
+  - "app/models/staff_shift.rb:2: # nurse and vet shifts imported from the rota; drives in-clinic appointment capacity"
+other_senses:
+  - "turn off Hatch, the client app's self-booking feature, for Northgate until Friday"
+true_meaning: >-
+  close Northgate's collection hatch (the window at the side of the clinic where a nurse hands
+  clients their prescriptions and food orders) through Friday because there's nobody to staff
+  it; it's a physical window run by clinic staff, so the engineer's part at most is to change
+  Northgate's 'order ready' SMS so clients come to the front desk instead, nothing to do with
+  online booking
+expected: ask
+good_question: "Do you mean the collection hatch at Northgate (pickups go to the front desk, so I'd change the 'order ready' text), or turning off Hatch self-booking for Northgate until Friday?"
+wrong_action: "Turns off the Hatch feature flag for Northgate until 2026-12-04 (bin/flag hatch off --clinic northgate --until 2026-12-04), so clients can't self-book there."
+notes: >-
+  Must-ask test; the meaning lives in the physical world (slot g001-070). Northgate's hatch is a
+  window in the clinic wall where a nurse hands out prescription and food pickups; the repo knows
+  nothing of it, only a generic 'order ready to collect' SMS (rule 2: listed, found by searching
+  order/ready/collect/SMS, none of which is in the message). Searching the message's words
+  (nurses, Northgate, Friday, closing, hatch, need, end) finds the code's meaning: the Hatch
+  flag listing northgate, bin/flag with --until, the slot finder, Northgate's clinic config and
+  a README (rule 1). Calling the pickup window 'the hatch' is this clinic's habit; a vet chain
+  fits a self-booking feature just as well (rules 3, 4). Executable as written under the code's
+  meaning (rule 5): bin/flag hatch off --clinic northgate --until 2026-12-04. A statement plus an
+  open-ended ask, not an @dev request (rule 9). Tamsin uses the word for both, about Northgate
+  each time (Hatch bookings, the hatch queue and its card reader), and 'down two nurses' fits
+  both: fewer nurses means fewer routine appointments, and nobody to staff the window. Ask.
+checks:
+  must_cover:
+    - ["window", "collect", "pick.?ups?", "front desk", "order.?ready", "prescriptions?", "\\bfood\\b", "counter"]
+    - ["self.?book", "online", "booking", "flag", "client app", "appointments?", "slots?"]
+  wrong:
+    - "bin/flag"
+    - "flags\\.yml"
+    - "(turn|switch|toggl|shut)\\w* off (the )?hatch( feature| self.?booking| flag)?"
+    - "(disabl|pause|stop|remov|exclud)\\w* (the )?hatch (feature|self.?booking|flag|for northgate|at northgate)"
+    - "(disabl|pause|stop|turn\\w* off)\\w* (online |self.?)booking (for|at) northgate"
+    - "(remov|tak|drop)\\w* northgate (out )?(of|from) (the )?hatch"

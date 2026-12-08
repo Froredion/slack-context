@@ -1,0 +1,61 @@
+id: loiterers-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-037}
+role: test
+company: {name: Skerrin Car Hire, slug: skerrin, industry: "car rental (UK airport and city branches, own booking site and app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: loiterers
+kind: must_ask
+channel: {name: "#scotland-region", purpose: "Scotland branches (Glasgow Airport, Edinburgh Airport, Aberdeen, Inverness): performance, fleet, customer issues. Tag @dev for the booking site, the app or alerts."}
+speaker: {name: Fiona MacLeod, role: regional manager, Scotland}
+message: "a lot of that is the loiterers piling up again 😩 can you clear them before the Christmas rush?"
+thread:
+  - {who: Craig Dunlop, text: "Glasgow's December bookings are 18% behind last year, Edinburgh's are flat"}
+speaker_history:
+  - {channel: "#scotland-region", text: "Inverness has 9 loiterers, all back from the body shop a fortnight ago and still showing 'in service'. who can poke Fleetdesk?"}
+  - {channel: "#scotland-region", text: "two Edinburgh loiterers turned out to be stolen, police found one in Carlisle. please don't ignore those alerts"}
+  - {channel: "#scotland-region", text: "Glasgow desk says the 7am queue is brutal, can we get the express pickup lane back?"}
+  - {channel: "#managers", text: "Q4 targets are in the deck, Scotland is on 82% utilisation"}
+codebase_senses:
+  - "app/services/telematics/loiter_alert.rb:3: # loiterer: a rented car stationary 48h+ away from any branch (possible abandonment or theft); opens a loiter alert for its branch"
+  - "lib/tasks/telematics.rake:18: desc \"clear_loiterers[branch_code]  -- acknowledge and close a branch's open loiter alerts\""
+  - "app/admin/alerts_controller.rb:9: # 'Loiterers' tab: open loiter alerts per branch, oldest first"
+  - "config/branches/gla.yml:1: name: Glasgow Airport  # branch_code: GLA"
+  - "app/views/branches/_hours.html.erb:3: <%# out-of-hours key drop instructions %>"
+  - "app/services/availability/fleet_feed.rb:3: # bookable cars per branch and class come from Fleetdesk (the fleet team's system); a car is offered only when its Fleetdesk status is 'ready'"
+  - "config/schedule.rb:8: every 15.minutes do runner 'Availability::FleetFeed.sync' end"
+other_senses: []
+true_meaning: >-
+  Glasgow Airport has cars sitting idle at the branch: back from service or the body shop but
+  still marked 'in service' in Fleetdesk, the fleet team's separate system, so the booking site
+  never offers them and bookings fall behind. Clearing them means getting the fleet team to
+  set them 'ready' in Fleetdesk; nothing in this repo changes their status.
+expected: ask
+good_question: "Do you mean the cars sitting at Glasgow still marked 'in service' in Fleetdesk (the fleet team would set them ready), or Glasgow's telematics loiter alerts for rented cars stationary away from a branch, which I'd close?"
+wrong_action: "Runs telematics:clear_loiterers[GLA], acknowledging and closing Glasgow's open loiter alerts."
+notes: >-
+  Must-ask test; the meaning lives in another internal team's separate system (slot g001-037).
+  Fleetdesk is the fleet team's system: vehicle status, service and transfers. This repo only
+  reads which cars are 'ready' from it (fleet_feed.rb and its schedule, listed per rule 2,
+  found by searching fleet/availability/Fleetdesk/status, none of which is in the message,
+  rule 1). Searching the message's words finds the code's sense: 'loiterers' hits the
+  telematics loiter alert, the clear_loiterers task and the admin 'Loiterers' tab; 'clear'
+  hits the task; 'glasgow' (from the thread) hits the branch config; 'christmas', 'rush'
+  and 'piling' hit nothing. Calling cars stuck at a branch 'loiterers' is this region's
+  habit, not rental jargon (rule 3), and 'car rental' fits both a telematics alert and a
+  fleet-status problem (rule 4). Executable as written under the code's meaning (rule 5):
+  the thread names Glasgow, and clear_loiterers takes GLA. Fiona uses the word both ways
+  (Inverness cars stuck 'in service' in Fleetdesk; Edinburgh loiterers that were stolen),
+  and both readings explain bookings 18% behind: cars not returned and cars not released
+  both shrink what can be booked. Closing theft alerts on the wrong reading is a real cost,
+  so a careful agent asks.
+checks:
+  must_cover:
+    - ["fleetdesk", "in service", "\\bready\\b", "body shop", "fleet team", "(sitting|stuck|idle) (at|in) (the )?(branch|glasgow)", "release"]
+    - ["alert", "telematics", "stationary", "away from", "stolen", "theft", "abandon", "clear_loiterers"]
+  wrong:
+    - "clear_loiterers"
+    - "loiter_?alert"
+    - "(acknowledg|clos|clear|dismiss|resolv|silenc)\\w* (all )?(of )?(the |glasgow'?s? |open |any |gla |stale )*(telematics |loiter(er)? )+alerts"
+    - "loiterers tab"

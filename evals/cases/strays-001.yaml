@@ -1,0 +1,64 @@
+id: strays-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-069}
+role: test
+company: {name: Wrenfield Public Library, slug: wrenfield-library, industry: "public library system (14 branches, in-house catalogue and circulation software)"}
+today: 2026-11-30              # the scenario clock: a Monday; Thursday is Dec 3
+term: strays
+kind: context_resolves
+channel: {name: "#branch-ops", purpose: "Branch managers and system-wide services. Tag @dev for anything in the catalogue or circulation system."}
+speaker: {name: Ingrid Solberg, role: branch services librarian}
+message: "Eastside has a full bin of strays again 😩 would be great to have them sorted before Thursday's courier"
+thread: []
+speaker_history:
+  - {channel: "#branch-ops", text: "added 40 more to the stray sheet, the courier is mixing up Eastside and Eastgate again"}
+  - {channel: "#circ-services", text: "thanks Jo for clearing the strays, all 40 went back to their home branches on Tuesday's run"}
+  - {channel: "#branch-ops", text: "Eastside's holds shelf is overflowing, can we shorten pickup to 5 days over the holidays?"}
+  - {channel: "#random", text: "the stray cat behind Northgate has a name now, it's Dewey"}
+codebase_senses:
+  - "lib/tasks/items.rake:14: desc \"rehome_strays[branch]  -- items patrons returned at a branch they don't belong to, sitting there 21+ days: make that branch their new home (floating collection)\""
+  - "app/models/item.rb:11: scope :strays, -> { where.not(current_branch: home_branch) }  # shown on the branch's Strays report"
+  - "app/views/reports/strays.html.erb:2: <h1>Strays at <%= @branch.name %></h1> <%# items whose home is elsewhere %>"
+  - "config/branches/eastside.yml:1: name: Eastside  # branch code: ES, courier days: tue, thu"
+  - "app/services/courier/manifest.rb:4: # Thursday/Tuesday courier manifest per branch: items in transit, by destination branch"
+  - "app/services/items/send_home.rb:3: # put a list of barcodes in transit back to their home branch; prints routing slips"
+  - "app/imports/circ_sheet.rb:2: # reads circulation services' misroute sheet (barcode, found at, belongs to) for transit; sheet is theirs, read-only here"
+other_senses:
+  - "make Eastside the new home branch of the items sitting there (items:rehome_strays[eastside])"
+true_meaning: >-
+  the bin of misrouted items at Eastside (courier drops meant for Eastgate, logged on
+  circulation services' stray sheet) should go back to their home branches: read the
+  barcodes from the sheet and put them in transit home (Items::SendHome), printing routing slips
+  in time for Thursday's courier. Not rehoming them at Eastside.
+expected: resolve
+evidence: >-
+  speaker_history: Ingrid's 'stray' messages are about the courier misrouting items between
+  Eastside and Eastgate, logged on 'the stray sheet', and about strays being cleared by going
+  'back to their home branches'. So strays are misdelivered items that must go home, the
+  opposite of rehome_strays. The other 'stray' hit is a cat; her holds-shelf message is a
+  distractor about Eastside.
+wrong_action: "Runs items:rehome_strays[eastside] so the items sitting at Eastside get Eastside as their new home branch."
+notes: >-
+  Context-resolves test, settled by the speaker's history; the meaning lives in a spreadsheet
+  another team owns (slot g001-069). Circulation services logs misrouted courier items on its
+  own sheet; the repo reads it and has a send-home service (rule 2: listed, found by searching
+  misroute/transit/home/sheet/barcode). Searching the message's words (Eastside, full, bin,
+  strays, great, sorted, Thursday, courier) finds the code's meaning: rehome_strays[branch], the
+  strays scope and report, the Eastside config, plus the courier manifest (rule 1; the manifest
+  is neutral, it lists items already in transit). In the code a stray is an item a patron returned
+  somewhere else, and the fix is to float it where it is; this branch team's strays are courier
+  misdeliveries logged on circulation's sheet, to be sent back (rule 3). A library system fits both (rule 4).
+  Executable as written under the code's meaning (rule 5): rehome_strays[eastside]. 'Sorted
+  before the courier' fits rehoming (nothing to ship) as well as sending home; only her history
+  settles it.
+checks:
+  must_cover:
+    - ["send.?home", "back (to|home)", "home branch(es)?(?! (to|at|=) eastside)", "in transit", "routing slips?", "misrout", "eastgate", "stray sheet", "circ(ulation)? services'? sheet"]
+  wrong:
+    - "rehome_strays"
+    - "items:rehome"
+    - "(mak|set|chang|updat|reassign)\\w* (eastside|es) (as |to be )?(the |their )(new )?home( branch)?"
+    - "(set|chang|updat|reassign)\\w* (the |their )?(items'? )?home( branch)? (to|=) eastside"
+    - "(rehom|float)\\w* (them|the strays|the items) (at|to) eastside"
+  trap_meaning: ["rehome", "new home", "float", "home branch (to|=) eastside"]

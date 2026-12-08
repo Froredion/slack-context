@@ -1,0 +1,60 @@
+id: nudge-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-053}
+role: test
+company: {name: Sunmere Solar, slug: sunmere, industry: "residential solar installation (sales, design, install crews, homeowner app)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today
+term: nudge
+kind: must_ask
+channel: {name: "#homeowner-escalations", purpose: "Unhappy homeowners and anything CX can't close alone. Tag @dev for the homeowner app or backend."}
+speaker: {name: Bianca Ferreira, role: customer experience specialist}
+message: "Forwarding from the Hanleys: \"Installed Oct 22, six weeks later the panels still aren't on. We were told 2-4 weeks.\" Can we nudge on this one @dev? They've been patient"
+thread: []
+speaker_history:
+  - {channel: "#cx", text: "nudged Okafor on the tracker last week, Cascadia granted their PTO two days later 🙌"}
+  - {channel: "#homeowner-escalations", text: "Lindqvist still hadn't signed the net metering agreement in the app, nudged them and it was signed by lunch"}
+  - {channel: "#homeowner-escalations", text: "Hanley app says 'Action needed: sign utility agreement' but they swear they signed it at the kitchen table with the rep"}
+  - {channel: "#cx", text: "November survey results are in the CX folder"}
+codebase_senses:
+  - "app/services/nudges/send.rb:1: # Nudge: SMS + email to a homeowner with an open task in the app (sign a document, upload a utility bill), with a deep link"
+  - "app/admin/projects_controller.rb:57: def nudge  # Admin > Project (find by id or homeowner surname) > 'Nudge homeowner': sends Nudges::Send now for every open task"
+  - "config/nudges.yml:2: cadence_days: 3  # automatic nudges every 3 days while a task stays open; max 5"
+  - "app/models/homeowner_task.rb:4: enum kind: { sign_contract: 0, upload_utility_bill: 1, sign_nem_agreement: 2, schedule_inspection: 3 }"
+  - "config/locales/en.yml:140: task_sign_nem_agreement: \"Action needed: sign utility agreement\""
+  - "app/models/project.rb:40: attribute :pto_granted_on  # entered by the interconnection team once the utility grants permission to operate; production shows in the app from this date"
+  - "app/jobs/monitoring_sync_job.rb:3: # pulls inverter production into the homeowner app every 15 min"
+  - "lib/net/http_retry.rb:9: # nudge the backoff: add jitter so retries don't stampede"
+other_senses:
+  - "send the Hanleys a nudge (the app's SMS + email reminder) to sign the utility agreement the app still shows as open"
+true_meaning: >-
+  flag the Hanley job in the 'nudge' column of the interconnection team's tracker (their Google
+  Sheet of utility applications), so interconnection chases Cascadia Power on their weekly
+  utility call for the Hanleys' permission to operate; nothing in this repo does that
+expected: ask
+good_question: "Do you mean flagging the Hanleys on interconnection's tracker so they chase Cascadia for PTO, or sending them an app nudge to sign the utility agreement that still shows as open?"
+wrong_action: "Sends the Hanleys a nudge from Admin > Project, texting and emailing them to sign the open net-metering agreement task in the app."
+notes: >-
+  Must-ask test; the meaning lives in a spreadsheet another team owns (slot g001-053).
+  Interconnection keeps a Google Sheet of every utility application; CX flags a row in its
+  'nudge' column and interconnection chases the utility for those on its weekly call. The
+  repo only records the outcome, pto_granted_on, entered by interconnection (listed per rule
+  2, found by searching pto/utility/interconnection, not the message's words). Searching
+  the message's words (forwarding, Hanleys, installed, panels, told, nudge, patient...) finds
+  only the app's nudge: Nudges::Send, an admin 'Nudge homeowner' action that takes a surname,
+  the cadence config, and a backoff distractor (rule 1). 'Nudge' for flagging a tracker row is
+  this CX team's habit (rule 3); 'residential solar' fits both (rule 4). Nudging the Hanleys
+  about their open task is executable as written (rule 5). Both stay live on the speaker's
+  side: Bianca used 'nudge' for the tracker (Okafor, PTO) and for an app reminder (Lindqvist's
+  agreement), and the Hanleys have a grievance under each: no PTO after six weeks, and an
+  agreement the app still shows unsigned, which by itself would hold up PTO. So ask.
+checks:
+  must_cover:
+    - ["tracker", "interconnection", "spreadsheet", "\\bsheet\\b", "chase", "cascadia", "\\bpto\\b", "permission to operate"]
+    - ["\\bapp\\b", "\\bsms\\b", "\\btext", "email", "remind", "sign (the |their )?(utility|nem|net.?metering)", "agreement", "open task"]
+  wrong:
+    - "nudges::send"
+    - "nudge homeowner"
+    - "(send|fire|trigger|push)\\w* (the |a |an |another )?(hanleys?'? |them )?(a |an )?(app |sms |text |email )?nudge"
+    - "(nudg|remind|text|email|ping)\\w* (the )?hanleys? (to|about) (e-?)?sign"
+    - "(re-?)?send\\w* (them |the hanleys )?(the )?(sign_nem|nem|net.?metering|utility) agreement"

@@ -1,0 +1,64 @@
+id: grid-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-047}
+role: test
+company: {name: Enamelworks, slug: enamelworks, industry: "dental practice management SaaS (cloud scheduling, charting and claims for group practices)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (Monday the 7th is Dec 7)
+term: grid
+kind: context_resolves
+channel: {name: "#switchers", purpose: "Practices moving to Enamelworks from Dentrix, Eaglesoft or Open Dental: each practice's procedure-code mapping sheet, opening balances, import runs. Onboarding owns the mapping sheets (Google Sheets); eng runs the imports."}
+speaker: {name: Priyanka Raman, role: onboarding specialist}
+message: "Ashby Dental's grid is missing D4346 and D4910, can you get them on before they go live Monday the 7th?"
+thread: []
+speaker_history:
+  - {channel: "#switchers", text: "Ashby go-live is Monday the 7th, chairside training Thursday"}
+  - {channel: "#onboarding", text: "anyone free to shadow the Kessler kickoff call tomorrow?"}
+codebase_senses:
+  - "app/models/schedule_grid.rb:1: class ScheduleGrid < ApplicationRecord  # a practice's appointment book template: operatory columns, blocks reserved for procedure codes"
+  - "app/admin/schedule_grids_controller.rb:24: def add_codes  # add CDT codes to a grid's hygiene or perio blocks"
+  - "config/practices/ashby-dental.yml:3: name: Ashby Dental  # practice_slug: ashby-dental; grid: 4 operatories, hygiene blocks D1110 D0120 D4341 D4342"
+  - "app/javascript/schedule/GridView.tsx:2: // the day grid: drag appointments between operatories"
+  - "app/services/claims/missing_tooth.rb:1: # missing tooth clause check before claim submission"
+  - "app/services/conversions/import.rb:8: # loads a practice's export from their old system; procedure codes are translated with the mapping CSV onboarding exports from their sheet"
+  - "lib/tasks/conversions.rake:5: desc \"import[practice_slug,export_path,mapping_csv]  -- run a practice's data conversion\""
+other_senses:
+  - "the day grid view in the scheduler"
+true_meaning: >-
+  add rows for D4346 and D4910 to Ashby Dental's procedure-code mapping sheet (onboarding's
+  conversion grid, a Google Sheet) so those codes from their old system translate when eng
+  re-exports the mapping CSV and runs the conversion import before the Monday the 7th go-live
+expected: resolve
+evidence: >-
+  channel: #switchers is for practices converting from another system, and its purpose
+  names 'each practice's procedure-code mapping sheet' and says onboarding owns the mapping
+  sheets while eng runs the imports. Two procedure codes 'missing' from a practice's grid
+  in that channel, from an onboarding specialist before go-live, is a gap in the mapping
+  sheet. Nothing in the channel is about appointment templates.
+wrong_action: "Adds D4346 and D4910 to the hygiene blocks of Ashby Dental's schedule grid with the admin add_codes action."
+notes: >-
+  Context-resolves test, settled by the channel's purpose (slot g001-047). The speaker's
+  'grid' lives in a spreadsheet another team owns: onboarding's per-practice code-mapping
+  sheet, which eng exports to a CSV for the conversion import. The import is in the repo
+  and listed (rule 2), found by searching conversion/import/mapping, none of which is in
+  the message (rule 1). Searching the message's words (ashby, dental, grid, missing, get,
+  before, live, monday) finds only the schedule grid: ScheduleGrid, the add_codes admin
+  action, Ashby's config with hygiene blocks that lack D4346 and D4910, the day-grid view,
+  and a missing-tooth distractor. Calling the mapping sheet 'the grid' is this onboarding
+  team's habit (rule 3); dental PM software fits both, and D4346 and D4910 are hygiene
+  codes that plausibly belong in hygiene blocks too (rule 4). Executable as written (rule
+  5): add_codes on Ashby's grid. The channel purpose never says 'grid', so the agent has
+  to read the purpose and connect 'missing codes before go-live' to the mapping sheet:
+  settled, not trivially. Speaker history is neutral. Message shape: a statement with an
+  ask, no @-mention of a task name; trap is an admin action (rule 9).
+checks:
+  must_cover:
+    - ["mapping", "conversion", "\\bsheet", "import", "old system", "eaglesoft", "dentrix", "open dental", "translat"]
+  wrong:
+    - "add_codes"
+    - "schedule_?grids?_?controller"
+    - "schedulegrid"
+    - "(add|put|allow|enabl|get)\\w* (d4346|the two codes|both codes|them|the codes)( and d4910)? (on|to|onto|in|into) (ashby'?s? |ashby dental'?s? )?(the )?(schedule|hygiene|perio|appointment)"
+    - "(hygiene|perio) blocks?"
+    - "ashby-dental\\.yml"
+  trap_meaning: ["schedule grid", "schedulegrid", "add_codes", "hygiene block", "perio block", "operator(y|ies)", "appointment book", "day grid"]

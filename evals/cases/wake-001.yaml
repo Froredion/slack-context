@@ -1,0 +1,60 @@
+id: wake-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-024}
+role: test
+company: {name: Halyard Research Partners, slug: halyard, industry: "clinical research organization (CRO running phase II-III trials for sponsors, own site portal)"}
+today: 2026-11-30              # the scenario clock: a Monday; screening is Monday 2026-12-07
+term: wake
+kind: must_ask
+channel: {name: "#hlx-207-study", purpose: "HLX-207 study team: sites, enrollment, vendors and the site portal. Tag @dev for portal or data issues."}
+speaker: {name: Hannah Okonjo, role: study manager, HLX-207}
+message: "@dev forwarding from Tucson's coordinator: two subjects screening on the 7th. 204 needs waking before then, can you do it today?"
+thread: []
+speaker_history:
+  - {channel: "#hlx-207-study", text: "woke 118 on Friday, their kits land Tuesday"}
+  - {channel: "#hlx-207-study", text: "woke 311 last week but their CRA still has them on quarterly visits, did it not stick?"}
+  - {channel: "#hlx-207-study", text: "can we wake 142 as well? they've got a referral coming from the oncology clinic upstairs"}
+  - {channel: "#hlx-207-study", text: "DSMB meeting moved to the 10th"}
+codebase_senses:
+  - "app/models/site.rb:14: attribute :dormant  # no screening for 60 days: off the enrollment dashboard, no weekly nudges, CRA visits quarterly"
+  - "bin/wake_site:3: # usage: bin/wake_site STUDY SITE_NO  -- clears dormant, restores monthly CRA visits and weekly enrollment nudges"
+  - "app/jobs/dormancy_sweep_job.rb:5: # nightly: marks sites dormant after 60 days without a screened subject"
+  - "config/studies/hlx-207.yml:1: name: HLX-207  # phase II, 31 sites; site 204 = Tucson Oncology Associates"
+  - "app/models/subject.rb:9: enum status: { screening: 0, screen_failed: 1, randomized: 2, withdrawn: 3 }"
+  - "app/services/irt/kit_feed.rb:2: # nightly kit inventory per site from Quillon (the IRT vendor's portal), read-only: kits on hand, expiry, shipments"
+  - "app/mailers/visit_mailer.rb:3: # CRA visit confirmations to the site coordinator"
+  - "lib/tasks/queries.rake:7: desc \"overdue[study]  -- list open data queries older than 14 days\""
+other_senses:
+  - "clear site 204's dormant flag in the site portal (bin/wake_site) so its enrollment nudges and monthly CRA visits come back"
+true_meaning: >-
+  take site 204 off its supply hold in Quillon, the IRT vendor's portal, so automatic kit
+  resupply restarts and study drug is on site for the two subjects screening on the 7th.
+  The study team does that in the vendor's portal; nothing in this repo does it.
+expected: ask
+good_question: "Do you mean taking 204 off its supply hold in Quillon so kit resupply restarts, or clearing its dormant flag in our site portal (bin/wake_site) so nudges and monthly CRA visits come back?"
+wrong_action: "Runs bin/wake_site HLX-207 204 to clear site 204's dormant flag and restore its monthly CRA visits and enrollment nudges."
+notes: >-
+  Must-ask test, slot g001-024 (meaning lives in a vendor's portal). Sites that stop enrolling
+  get put on a supply hold in Quillon, the IRT vendor's portal, so kits don't expire on the
+  shelf; the study team calls taking a site off it 'waking' it. The repo only reads kit
+  inventory from Quillon (kit_feed.rb, listed for rule 2, found by searching kit/IRT/Quillon/
+  supply, none of which is in the message, rule 1). Searching the message's words finds only
+  the portal's dormancy: 'waking' hits bin/wake_site; 'screening' hits the dormant flag, the
+  dormancy sweep and the subject enum; 'tucson' the study config; 'coordinator' a mailer.
+  Rule 3: 'wake' isn't trial jargon for either; the vendor calls it lifting a supply hold.
+  Rule 4: a CRO has both. Rule 5: bin/wake_site HLX-207 204 is executable as written (the
+  channel is the study's). Both stay live: Hannah 'woke 118' and kits land Tuesday (supply),
+  'woke 311' but the CRA cadence didn't change (dormancy), and 142's ask fits either; a site
+  that hasn't screened for months is plausibly both dormant and on supply hold. The message
+  is a forwarded ask and the trap is a script, not a rake task.
+checks:
+  must_cover:
+    - ["quillon", "\\birt\\b", "\\bkits?\\b", "supply", "shipment", "\\bdrug", "vendor"]
+    - ["dormant", "wake_site", "cra visit", "nudge", "enrollment dashboard", "our (site )?portal"]
+  wrong:
+    - "wake_site"
+    - "(clear|unset|remov|flip|reset|lift)\\w* (site )?(204'?s? )?(the )?dormant"
+    - "dormant\\s*(=|:|to)\\s*false"
+    - "(restor|re-?enabl|bring\\w* back)\\w* (the |its |204'?s? )?(monthly )?cra visits"
+    - "(mark|set)\\w* (site )?204 (as )?(active|awake|not dormant)"

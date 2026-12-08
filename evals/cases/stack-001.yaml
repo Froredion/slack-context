@@ -1,0 +1,64 @@
+id: stack-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-094}
+role: test
+company: {name: Copperline Insurance, slug: copperline, industry: "auto insurance (personal auto claims, in-house claims system called Clove)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Friday is Dec 4)
+term: stack
+kind: must_ask
+channel: {name: "#claims-east", purpose: "East region auto claims: assignments, escalations, payments. Tag @dev for anything in Clove."}
+speaker: {name: Renata Duarte, role: claims team lead, east region}
+message: "nice. put it on the stack then, before Friday if you can"
+thread:
+  - {who: Kofi Mensah, text: "Okafor, CLM-48213: Granite State accepted liability on their driver this morning, 100%"}
+  - {who: Kofi Mensah, text: "we've paid 6,840 so far and the rental's still running, I think we're done on our side"}
+speaker_history:
+  - {channel: "#claims-east", text: "stack's at 40 this morning, I'll get through the payment ones first"}
+  - {channel: "#recovery", text: "added Halvorsen and Pruitt to the stack, Granite State again on both"}
+  - {channel: "#claims-east", text: "Morales is back on the stack, the shop sent a supplement"}
+  - {channel: "#claims-east", text: "reminder: rentals over 30 days need my sign-off"}
+  - {channel: "#claims-east", text: "who's covering Kofi's diary while he's out the week of the 14th?"}
+codebase_senses:
+  - "app/models/review_stack.rb:1: class ReviewStack  # a team lead's stack: claims waiting for sign-off before a payment over authority, or before closing"
+  - "app/admin/claims_controller.rb:52: def push_to_stack  # puts a claim (by claim number) on its team lead's review stack"
+  - "app/views/leads/stack.html.erb:1: <h1>Your stack</h1> <%# oldest first, payment approvals pinned to the top %>"
+  - "app/jobs/stack_reminder_job.rb:4: # Friday 15:00: nudges team leads about items on their stack for over 3 days"
+  - "lib/net/http_stack.rb:2: # middleware stack for outbound HTTP calls"
+  - "app/models/claim.rb:88: attribute :liability_decision  # ours / adverse / shared, recorded by the adjuster"
+  - "app/services/payments/ledger.rb:7: # paid-to-date per claim: indemnity, rental, towing"
+  - "bin/recovery_export:3: # CSV for the recovery unit's tracker: claim no, adverse carrier, paid-to-date"
+other_senses:
+  - "push CLM-48213 onto Renata's review stack in Clove for team-lead sign-off before closing"
+true_meaning: >-
+  add the Okafor claim (CLM-48213) to the recovery unit's tracker spreadsheet, which they
+  call 'the stack', so recovery goes after Granite State for the 6,840 paid so far plus the
+  rental; the sheet is owned by the recovery team, and engineering's part at most is the
+  recovery export (paid-to-date) for that claim
+expected: ask
+good_question: "Do you mean adding Okafor to the recovery team's stack (their tracker sheet, to go after Granite State for what we've paid), or pushing it onto your review stack in Clove for sign-off?"
+wrong_action: "Pushes CLM-48213 onto Renata's review stack in Clove (push_to_stack) for team-lead sign-off before closing."
+notes: >-
+  Must-ask test (slot g001-094, meaning lives in a spreadsheet another team owns). The
+  recovery unit tracks claims to pursue against other carriers in its own sheet; this repo
+  only feeds it (bin/recovery_export, paid-to-date in the ledger, the liability field; listed,
+  rule 2), and those lines are found by searching recovery/paid/carrier/liability, which the
+  message never says. Searching the message's words (nice, put, stack, then, Friday) finds
+  the team-lead review stack, its push_to_stack admin action and view, a Friday reminder job,
+  and an HTTP middleware distractor (rule 1). 'The stack' for the recovery tracker is this
+  team's habit, not subrogation jargon, and auto claims fits both readings (rules 3, 4).
+  Executable as written under the code's meaning (rule 5): the claim number is in the thread.
+  Shape (rule 9): a mid-thread reply, no @dev; the trap is an admin action. Both readings stay
+  live: Kofi's 'I think we're done on our side' suggests closing (which needs Renata's
+  sign-off) and liability accepted suggests recovery; Renata uses 'stack' for her review
+  queue (40 this morning, Morales back on it) and for recovery's tracker (Halvorsen and
+  Pruitt, Granite State again). Ask.
+checks:
+  must_cover:
+    - ["recover", "subro", "tracker", "sheet", "granite state", "go after", "reimburs", "adverse carrier"]
+    - ["review", "sign.?off", "push_to_stack", "approv", "clove", "clos"]
+  wrong:
+    - "push_to_stack"
+    - "review ?stack"
+    - "(put|push|add|mov|send|plac|queu)\\w* .{0,50}(for|her|renata'?s|team.?lead'?s?) (sign.?off|approval)"
+    - "stack_reminder"

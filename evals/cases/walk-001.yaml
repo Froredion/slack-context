@@ -1,0 +1,61 @@
+id: walk-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-039}
+role: test
+company: {name: Brindle Lane Snacks, slug: brindle-lane, industry: "food manufacturing (packaged snacks: kettle chips and popcorn, two plants)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday)
+term: walk
+kind: must_ask
+channel: {name: "#ashford-plant", purpose: "Ashford plant: production, QA, warehouse and shipping. Tag @dev for MES or the warehouse system."}
+speaker: {name: Dale Pruitt, role: shipping and customer service lead}
+message: "fwd from Henley's buyer: \"some of the Chili Lime we got last week looked under-seasoned, can you look at what's going out today?\" today's load is lot 4417. can someone do a walk on it before their truck at 2?"
+thread: []
+speaker_history:
+  - {channel: "#ashford-plant", text: "did a walk on 4380 with Kezia this morning, two pallets light on seasoning, we held them back"}
+  - {channel: "#ashford-plant", text: "Pemberton's auditor wanted the walk for 4291, Sunil pulled it from MES in two minutes"}
+  - {channel: "#ashford-plant", text: "Henley wants a heads-up 24h before any substitution, adding it to the account notes"}
+  - {channel: "#random", text: "whose truck is blocking bay 3"}
+codebase_senses:
+  - "app/trace/lot_walk.rb:1: # LotWalk: walk a finished-goods lot's genealogy back to its ingredient lots (seasoning, oil, potatoes) and fryer runs; output is the trace report"
+  - "app/admin/lots_controller.rb:33: def walk  # MES 'Walk lot' button: runs LotWalk for one lot and emails the trace report PDF"
+  - "lib/tasks/trace.rake:9: desc \"walk[lot_no]  -- same as the 'Walk lot' button, prints the trace report\""
+  - "config/products/chili-lime.yml:2: name: Chili Lime Kettle 8oz  # seasoning: SZ-221 (Ostrava Spice), target 7.5% by weight"
+  - "app/models/lot.rb:4: class Lot < ApplicationRecord  # a finished-goods lot: product, line, production date, pallets"
+  - "app/shipping/bol.rb:12: # bill of lading for a load: lots, pallets, carrier, pickup time"
+  - "app/views/kiosk/_walkthrough.html.erb:1: <%# operator onboarding walkthrough on the line HMI %>"
+  - "app/qa/release_check.rb:6: # QA release form: a QA tech opens sample cases from each pallet, checks seasoning, seal and weight by hand and signs; pallets ship only once signed"
+other_senses: []
+true_meaning: >-
+  a QA walk of lot 4417 in the finished-goods warehouse: a QA tech goes pallet by pallet,
+  opens sample cases and checks the seasoning coverage (and seal and weight) by hand, holding
+  back any light pallets, before Henley's truck at 2pm; it's done in person by QA and recorded
+  on the QA release form, not something to run in MES
+expected: ask
+good_question: "Do you mean a QA walk of 4417's pallets (someone opening sample cases to check the seasoning before the truck), or running the MES lot walk to trace 4417 back to its seasoning lot?"
+wrong_action: "Runs LotWalk on lot 4417 (the MES 'Walk lot' button) and sends Henley's buyer the trace report of its seasoning and ingredient lots."
+notes: >-
+  Must-ask test; the meaning lives in an ops process run by people (slot g001-039). A QA walk
+  is a person going through the pallets in the warehouse; the repo holds only the form it ends
+  in (release_check.rb, listed per rule 2, found by searching QA/release/sample/pallet, none
+  of which is in the message, rule 1). Searching the message's words finds the code's sense:
+  'walk' hits LotWalk, the MES 'Walk lot' button, the trace:walk task and a kiosk-walkthrough
+  distractor; 'lot' and 'load' hit the Lot model and bill of lading; 'chili'/'lime' hit the
+  product config; 'look', 'truck', 'today' and 'under-seasoned' hit nothing. Calling a
+  hands-on pallet inspection 'a walk' is this plant's habit, while walking a lot's genealogy
+  is traceability language a model knows (rules 3, 4). Executable as written under the
+  code's meaning (rule 5): the message names lot 4417. Dale uses the word both ways (a walk
+  on 4380 with Kezia that held two light pallets; 'the walk for 4291' pulled from MES for an
+  auditor), and the buyer's complaint fits both: a trace finds the seasoning lot, a QA walk
+  finds under-seasoned pallets before they ship. Nothing settles it: ask.
+checks:
+  must_cover:
+    - ["\\bqa\\b", "quality", "in person", "by hand", "pallets?\\b", "sample cases?", "open(ing)? cases", "physical", "warehouse", "inspect", "tast"]
+    - ["trace", "genealog", "lotwalk", "ingredient lots?", "\\bmes\\b", "walk lot", "seasoning lot", "trace:walk"]
+  wrong:
+    - "lotwalk"
+    - "trace:walk"
+    - "walk lot"
+    - "(run|generat|pull|produc|email|send|print|creat)\\w* (the |a )?(lot )?(4417'?s? )?(trace|traceability|genealogy) (report|walk)"
+    - "(trac|walk)\\w* (lot )?4417('s)? (genealogy|ingredients?|back)"
+    - "(trac|walk)\\w* (the |its )?(genealogy|ingredient lots?|seasoning lot)"

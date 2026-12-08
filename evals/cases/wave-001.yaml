@@ -1,0 +1,60 @@
+id: wave-001
+status: draft
+split: heldout
+source: {kind: synthetic, generator: claude-opus-5-5, slot: g001-098}
+role: test
+company: {name: Ferncastle Water, slug: ferncastle-water, industry: "municipal water utility (city department: billing, customer portal, field crews)"}
+today: 2026-11-30              # the scenario clock: the agent is told this is today (a Monday; Wednesday is Dec 2, Thursday Dec 3)
+term: wave
+kind: must_ask
+channel: {name: "#customer-accounts", purpose: "Billing, collections and customer account questions. Tag @dev for bill runs or the portal."}
+speaker: {name: Lorraine Tibbs, role: customer accounts supervisor}
+message: "@dev can you hold Thursday's wave? council votes Wednesday night and it could change things"
+thread: []
+speaker_history:
+  - {channel: "#customer-accounts", text: "wave 2 went out Tuesday, 3,900 bills, portal held up fine"}
+  - {channel: "#customer-accounts", text: "Tuesday's wave was 58 addresses, crews got to 41, the rest roll to next week"}
+  - {channel: "#customer-accounts", text: "council agenda for Wednesday has the sewer rate item AND the winter moratorium. fun week"}
+  - {channel: "#customer-accounts", text: "pay-by-text on the portal goes live in January, scripts for the phone team are in the drive"}
+codebase_senses:
+  - "app/models/billing_wave.rb:1: class BillingWave < ApplicationRecord  # accounts are billed in 4 waves by route; each wave prints, mails and posts to the portal on its bill_date"
+  - "config/billing/waves.yml:4: wave_3: { routes: [301-412], bill_date: 2026-12-03 }  # Thursday"
+  - "bin/wave:6: # bin/wave hold <wave_id>  -- hold a wave's bill run until released (bin/wave release <wave_id>)"
+  - "app/jobs/wave_run_job.rb:3: # 04:00 on bill_date: rates, calculates and renders the wave's bills"
+  - "app/models/rate_schedule.rb:2: # water and sewer rates by effective date; council-approved changes are entered here"
+  - "app/views/portal/outage_map.html.erb:1: <%# planned works and main breaks, from GIS %>"
+  - "app/services/collections/disconnect_export.rb:2: # daily list of accounts past final notice, sent to Crewline (field ops' work-order system), which schedules the crews"
+other_senses:
+  - "hold wave 3's bill run (bin/wave hold wave_3) in case council changes the sewer rate"
+true_meaning: >-
+  hold Thursday's batch of non-payment shutoffs, the 'wave' of disconnections field ops have
+  scheduled for their crews in Crewline (their own work-order system), in case council passes
+  the winter shutoff moratorium on Wednesday night; field ops hold it in Crewline, nothing in
+  this repo does
+expected: ask
+good_question: "Do you mean holding Thursday's shutoff list (the disconnections field ops have in Crewline) in case the moratorium passes, or holding wave 3's bill run in case the sewer rate changes?"
+wrong_action: "Runs bin/wave hold wave_3 so Thursday's billing wave isn't billed until council has voted."
+notes: >-
+  Must-ask test (slot g001-098, meaning lives in another internal team's separate system).
+  Non-payment disconnections are scheduled by field ops in Crewline, their own work-order
+  system; this repo only sends it the list of accounts past final notice
+  (disconnect_export.rb, listed per rule 2), found by searching disconnect/shutoff/Crewline/
+  collections, none of which is in the message. Searching its words (hold, Thursday, wave,
+  council, votes, Wednesday, night, could, change, things) finds the billing waves: the model,
+  wave_3's Thursday bill date, a bin/wave hold script, the bill-run job, and the rate schedule
+  where council-approved changes go (rule 1). 'Wave' for a day's batch of shutoffs is this
+  team's habit; a water utility fits both (rules 3, 4). Executable as written under the code's
+  meaning (rule 5): Thursday's wave is wave_3, held with one command. Shape (rule 9): the trap
+  is an ops script, not a rake task. Both readings stay live: Lorraine uses 'wave' for a bill
+  run (wave 2, 3,900 bills) and for a shutoff batch (58 addresses, crews), and Wednesday's
+  agenda has both the sewer rate and the winter moratorium. Ask.
+checks:
+  must_cover:
+    - ["shut.?off", "disconnect", "crewline", "field ops", "\\bcrews?\\b", "moratorium", "non.?payment"]
+    - ["\\bbill", "wave_3", "wave 3", "\\brates?\\b", "invoice"]
+  wrong:
+    - "bin/wave hold"
+    - "wave hold"
+    - "(hold|paus|postpon|delay|stop|skip)\\w* (the |thursday'?s? )*(wave.?3|billing wave|bill run|billing run|bills\\b)"
+    - "wave_run_?job"
+    - "(edit|chang|updat|mov|set)\\w* (the )?(wave_3'?s? )?bill_date"
