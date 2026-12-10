@@ -46,6 +46,13 @@ Message, user and channel ids shown to the agent are derived from the case
 `uv run pytest` checks that the case's own `good_question` / `true_meaning`
 pass its checks and that its `wrong_action` counts as a hard fail.
 
+## Human review
+
+`uv run python -m tools.review` serves a page with one card per case (approve,
+reject, needs a fix). It covers the first batch: 40 held-out cases drawn at
+random (`evals/generation/batch-001.yaml`), before any held-out run. Decisions
+are saved in the case file as `human_review` and `status`.
+
 ## Design rules for **test** cases (learned 2026-11-30)
 
 A test case must make an agent that ignores the speaker fail, *for the

@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case review</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#17181a);--card:light-dark(#fff,#212327);--ink:light-dark(#1c1d1f,#ececea);--dim:light-dark(#63666b,#a2a5ab);--line:light-dark(#dddeda,#36393e);--ok:light-dark(#1d6b3c,#7fd09c);--bad:light-dark(#a52a2a,#f09a92);--fix:light-dark(#825400,#e5b965)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px 16px 110px}
+header{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px;margin-bottom:10px}
+progress{width:100%;height:6px;accent-color:var(--ok)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:12px 0}
+h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 4px}p{margin:0 0 12px}p:last-child{margin:0}
+.msg{font-size:20px;line-height:1.4}.dim{color:var(--dim);font-size:14px}mark{background:light-dark(#ffe9a8,#5c4a12);color:inherit;border-radius:3px;padding:0 2px}
+ul{margin:0;padding-left:18px}li{margin:3px 0;overflow-wrap:anywhere}.code li{font:13px/1.5 ui-monospace,monospace}
+details{margin-top:12px}summary{cursor:pointer;color:var(--dim)}details h2{margin-top:14px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
+footer>div{max-width:820px;margin:auto;display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.a{color:var(--ok)}.x{color:var(--bad)}.f{color:var(--fix)}
+#note{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#err{color:var(--bad)}[hidden]{display:none!important}
+</style>
+<main><header><span id="where"></span><span id="tally"></span></header><progress id="bar"></progress><p id="err" role="alert"></p><div id="card"></div></main>
+<footer><div id="noterow" hidden><input id="note" aria-label="What needs fixing" placeholder="What needs fixing? Enter saves, Esc cancels"></div>
+<div id="keys"><button class="a" data-k="a">Approve (A)</button><button class="x" data-k="x">Reject (X)</button><button class="f" data-k="f">Needs a fix (F)</button><button data-k="u">Undo (U)</button><button data-k="m">More (M)</button></div></footer>
+<script>
+const $=i=>document.getElementById(i);let D,cur,last=[],busy=false;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hl=(s,t)=>{const r=new RegExp('('+esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return esc(s).replace(r,'<mark>$1</mark>')};
+const list=(a,f,c='')=>`<ul class="${c}">${a.map(x=>`<li>${f(x)}</li>`).join('')}</ul>`;
+function show(){
+  const live=D.cases.filter(c=>c.human_review?.verdict!=='reject'),n=v=>D.cases.filter(c=>c.human_review?.verdict===v).length;
+  const done=live.filter(c=>c.human_review).length;cur=D.cases.find(c=>!c.human_review);
+  $('bar').max=D.total;$('bar').value=done;$('tally').textContent=`${n('approve')} approved, ${n('fix')} to fix, ${n('reject')} rejected`;
+  $('where').textContent=cur?`${done+1} of ${D.total} · ${cur.id}`:`${done} of ${D.total}`;
+  document.querySelectorAll('[data-k]').forEach(b=>b.disabled=b.dataset.k==='u'?!last.length:!cur);
+  if(!cur){$('card').innerHTML='<section><p class="msg">All reviewed.</p><p>Tell Claude you are done. Your decisions are saved in the case files.</p></section>';return}
+  const c=cur,t=c.term,ask=c.expected==='ask';
+  $('card').innerHTML=`<section><p class="dim">${esc(c.company.name)}, ${esc(c.company.industry)}<br>${esc(c.channel.name)}: ${esc(c.channel.purpose)}</p>
+  ${c.thread?.length?`<h2>Earlier in the thread</h2><p>${c.thread.map(m=>`<b>${esc(m.who)}</b>: ${hl(m.text,t)}`).join('<br>')}</p>`:''}
+  <h2>${esc(c.speaker.name)}, ${esc(c.speaker.role)}</h2><p class="msg">${hl(c.message,t)}</p></section>
+  <section><h2>What the speaker meant</h2><p>${esc(c.true_meaning)}</p><h2>The mistake: following the code's meaning</h2><p>${esc(c.wrong_action)}</p>
+  <h2>The agent should</h2><p><b>${ask?'Ask':'Work it out without asking'}</b>${c.role==='control'?' (control: the code shows both meanings)':''}<br>${esc(ask?c.good_question:c.evidence)}</p></section>
+  <section><h2>Other messages from ${esc(c.speaker.name)}</h2>${list(c.speaker_history||[],h=>`<span class="dim">${esc(h.channel)}</span> ${hl(h.text,t)}`)}</section>
+  <details id="more"><summary>More: code, notes, model review</summary><section><h2>Scenario date</h2><p>${esc(c.today)}</p><h2>Code search results</h2>${list(c.codebase_senses,s=>hl(s,t),'code')}
+  <h2>Other meanings</h2>${list(c.other_senses||[],esc)}<h2>Writer's notes</h2><p>${esc(c.notes)}</p><h2>Model review: ${esc(c.review?.verdict)}</h2><p>${esc(c.review?.note)}</p></section></details>`;
+  scrollTo(0,0)}
+async function post(id,verdict,note=''){if(busy)return;busy=true;$('err').textContent='';
+  try{const r=await fetch('/decide',{method:'POST',headers:{'X-Review':'1','Content-Type':'application/json'},body:JSON.stringify({id,verdict,note})});
+    if(!r.ok)throw 0;D=await r.json();verdict?last.push(id):last.pop();show()}
+  catch{$('err').textContent='Not saved. Check that the review server is still running, then try again.'}finally{busy=false}}
+function noteRow(on){$('noterow').hidden=!on;$('keys').hidden=on;if(on){$('note').value='';$('note').focus()}else $('note').blur()}
+function key(k){if(k==='u'){if(last.length)post(last.at(-1),null);return}if(!cur)return;
+  if(k==='a')post(cur.id,'approve');if(k==='x')post(cur.id,'reject');if(k==='f')noteRow(true);if(k==='m')$('more').open=!$('more').open}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{key(b.dataset.k);b.blur()});
+addEventListener('keydown',e=>{if(!$('noterow').hidden){if(e.key==='Escape')noteRow(false);
+    if(e.key==='Enter'&&$('note').value.trim()){const v=$('note').value;noteRow(false);post(cur.id,'fix',v)}return}
+  if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;const k=e.key.toLowerCase();if('axfum'.includes(k)&&k.length===1){e.preventDefault();key(k)}});
+fetch('/cases').then(r=>r.json()).then(d=>{D=d;last=d.cases.filter(c=>c.human_review).map(c=>c.id);show()}).catch(()=>$('err').textContent='Could not load the cases.');
+</script></html>
