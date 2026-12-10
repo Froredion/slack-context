@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#client-services", purpose: "Promoter and venue requests. Tag @dev for anything that needs backend access."}
 speaker: {name: Callum Reyes, role: client services manager (promoters)}
 message: "@dev can we push the Juniper Vale release at Marlow Hall to Friday 10am? promoter's ask"
-thread:
+thread: []
+replies:
   - {who: Nadia Brooks, text: "the Dec 12 show? the one that's 80% sold"}
   - {who: Callum Reyes, text: "yep that one"}
 speaker_history:

@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#plant-help", purpose: "Anything on the plant floor that isn't working: systems, screens, scanners, label printers. Tag @dev for the plant systems."}
 speaker: {name: Gus Pereira, role: "shift lead, packing (nights)"}
 message: "mule's stuck again and pallets are backing up at the end of line 3. @dev can you give it a kick?"
-thread:
+thread: []
+replies:
   - {who: Rena Abbott, text: "how many?"}
   - {who: Gus Pereira, text: "11 and counting"}
 speaker_history:

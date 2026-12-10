@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#customer-service", purpose: "Front counter and phone team. Tag @dev for anything in the billing system or the portal."}
 speaker: {name: Lorraine Fitzgerald, role: customer service representative}
 message: "@dev can you unlock 4410 Larch Way? lady's been on the phone with us for most of an hour and she's paid in full now"
-thread:
+thread: []
+replies:
   - {who: Aaron Delgado, text: "Larch Way, the Pruitt account? they were on the November shutoff list"}
   - {who: Lorraine Fitzgerald, text: "that's her. she says she's been locked out of the portal for weeks, couldn't pay online, so she ended up paying over the phone"}
 speaker_history:

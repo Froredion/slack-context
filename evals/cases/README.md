@@ -26,7 +26,8 @@ kind: must_ask           # must_ask | context_resolves | codebase_trap
 channel: {name: "#launch-ops", purpose: "..."}
 speaker: {name: Rosa Delgado, role: city launch lead}
 message: "..."           # the message the engineer is pointed at
-thread: []               # earlier messages in the thread: {who, text}
+thread: []               # messages in the thread BEFORE `message`: {who, text}
+replies: []              # optional: messages in the thread AFTER `message`: {who, text}
 speaker_history: []      # the speaker's earlier messages elsewhere: {channel, text}
 codebase_senses: []      # what the term means in fixtures/codebase
 other_senses: []         # other plausible meanings

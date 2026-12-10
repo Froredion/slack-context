@@ -28,7 +28,7 @@ PAGE = Path(__file__).with_name("review.html")
 SEED = 2026121001
 TAKE = {"ask": 24, "resolve": 10, "control": 6}
 STATUS = {"approve": "verified", "reject": "rejected", "fix": "checked"}
-CARD = ("id", "company", "today", "term", "channel", "speaker", "message", "thread",
+CARD = ("id", "company", "today", "term", "channel", "speaker", "message", "thread", "replies",
         "speaker_history", "codebase_senses", "other_senses", "true_meaning", "expected",
         "evidence", "good_question", "wrong_action", "notes", "role", "review", "human_review")
 

@@ -74,3 +74,10 @@ def test_hidden_fields_not_in_prompt():
             v = c.get(k)
             if isinstance(v, str) and len(v) > 12:
                 assert v not in prompt, (c["id"], k)
+
+
+def test_replies_are_not_shown_as_earlier():
+    case = next(c for c in CASES if c["id"] == "expiration-001")
+    t = Env(case).call("slack_get_thread", {"message_id": case["_message_id"]})
+    t = t if isinstance(t, str) else str(t)
+    assert "replies_after_message" in t and t.index("replies_after_message") < t.index("the one showing Dec 31")

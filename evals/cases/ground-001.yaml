@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#fleet-ops", purpose: "Fleet availability, holds, overdue rentals and recoveries. Branch ops + eng; tag @dev for anything in Fleet Admin."}
 speaker: {name: Curtis Abernathy, role: regional fleet coordinator}
 message: "@dev can you ground KJR-4471? renter is 9 days overdue and not picking up"
-thread:
+thread: []
+replies:
   - {who: Dee Park, text: "KJR-4471 is the silver Altima out of DEN, was due back the 21st"}
 speaker_history:
   - {channel: "#fleet-ops", text: "grounded 3 at SEA last month for overdue renters, all three were back within two days"}

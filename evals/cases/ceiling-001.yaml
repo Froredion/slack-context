@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#client-escalations", purpose: "Client issues that need more than support can do. Tag @dev for anything on the platform side."}
 speaker: {name: Corinne Adeyemi, role: senior account manager}
 message: "heads up, Brightwell's bonus run on Friday will blow the ceiling. @dev can you raise it to 250k for them until Saturday?"
-thread:
+thread: []
+replies:
   - {who: Omar Haddad, text: "is that the founders' bonus or the whole team?"}
   - {who: Corinne Adeyemi, text: "both I think, their CFO just called it 'the big one'"}
 speaker_history:

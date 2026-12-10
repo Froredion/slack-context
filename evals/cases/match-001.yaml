@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#partner-success", purpose: "Charity partner requests and escalations. Tag @dev for page or backend changes."}
 speaker: {name: Marisol Duarte, role: partner success manager}
 message: "Riverbend's ED wants the match off the year-end page before Giving Tuesday, says it's confusing people. @dev ok to just do it?"
-thread:
+thread: []
+replies:
   - {who: Omar Haddad, text: "off for good or just for tomorrow?"}
   - {who: Marisol Duarte, text: "rest of year-end"}
 speaker_history:

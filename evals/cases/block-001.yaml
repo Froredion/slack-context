@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#damage-recovery", purpose: "Damage claims, recovery payments and anything held up by them. Tag @dev for backend changes."}
 speaker: {name: Glenn Abernathy, role: damage recovery specialist}
 message: "claim 88213 is paid in full as of this morning, so the block can come off. @dev"
-thread:
+thread: []
+replies:
   - {who: Sadie Lund, text: "88213 = the Tahoe from LAX?"}
   - {who: Glenn Abernathy, text: "yep, the Ortega one"}
 speaker_history:

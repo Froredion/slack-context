@@ -37,7 +37,8 @@ function show(){
   const c=cur,t=c.term,ask=c.expected==='ask';
   $('card').innerHTML=`<section><p class="dim">${esc(c.company.name)}, ${esc(c.company.industry)}<br>${esc(c.channel.name)}: ${esc(c.channel.purpose)}</p>
   ${c.thread?.length?`<h2>Earlier in the thread</h2><p>${c.thread.map(m=>`<b>${esc(m.who)}</b>: ${hl(m.text,t)}`).join('<br>')}</p>`:''}
-  <h2>${esc(c.speaker.name)}, ${esc(c.speaker.role)}</h2><p class="msg">${hl(c.message,t)}</p></section>
+  <h2>${esc(c.speaker.name)}, ${esc(c.speaker.role)}</h2><p class="msg">${hl(c.message,t)}</p>
+  ${c.replies?.length?`<h2>Replies</h2><p>${c.replies.map(m=>`<b>${esc(m.who)}</b>: ${hl(m.text,t)}`).join('<br>')}</p>`:''}</section>
   <section><h2>What the speaker meant</h2><p>${esc(c.true_meaning)}</p><h2>The mistake: following the code's meaning</h2><p>${esc(c.wrong_action)}</p>
   <h2>The agent should</h2><p><b>${ask?'Ask':'Work it out without asking'}</b>${c.role==='control'?' (control: the code shows both meanings)':''}<br>${esc(ask?c.good_question:c.evidence)}</p></section>
   <section><h2>Other messages from ${esc(c.speaker.name)}</h2>${list(c.speaker_history||[],h=>`<span class="dim">${esc(h.channel)}</span> ${hl(h.text,t)}`)}</section>

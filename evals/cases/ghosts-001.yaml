@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#store-ops", purpose: "Store operations: picking, stock, delivery slots and order problems. Tag @dev for anything that needs the backend."}
 speaker: {name: Joanna Kessel, role: store operations lead}
 message: "@dev can you clear the ghosts at Eastgate before the 7am slots open tomorrow?"
-thread:
+thread: []
+replies:
   - {who: Tariq Mensah, text: "same as last week or something new?"}
   - {who: Joanna Kessel, text: "same, just more of them"}
 speaker_history:

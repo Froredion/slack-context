@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#hubs-north", purpose: "North hubs (Northside, Eastfield, Canal St): openings, stock, pickers, anything breaking. Tag @dev for the app or hub systems."}
 speaker: {name: Priyanka Sood, role: "operations coordinator, north region"}
 message: "Northside bricks are stuck on yesterday, half of them anyway. can someone reset them before we open at 6? @dev"
-thread:
+thread: []
+replies:
   - {who: Leon Fairweather, text: "Canal St looks fine fwiw"}
 speaker_history:
   - {channel: "#hubs-north", text: "Eastfield bricks still had the Black Friday banner up on Sunday, two customers asked if the deal was still on"}

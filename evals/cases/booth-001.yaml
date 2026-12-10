@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#claims-desk", purpose: "Open auto claims: adjusters, desk appraisers and claims support. Tag @dev for the claims console or the claimant app."}
 speaker: {name: Petra Lindahl, role: senior adjuster}
 message: "can we get the Delgado car back through the booth? shop says the hood damage is worse than it looked"
-thread:
+thread: []
+replies:
   - {who: Sam Oduya, text: "Delgado = CLM-7714, the 2019 Civic at Kingsley Collision"}
 speaker_history:
   - {channel: "#claims-desk", text: "Pruitt's booth link expired again, he's 82 and doesn't text much, can someone resend?"}

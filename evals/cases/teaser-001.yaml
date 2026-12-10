@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#marketing-requests", purpose: "Listing marketing: brochures, email blasts, the public listings site. Tag @dev for platform changes."}
 speaker: {name: Imogen Hale, role: marketing coordinator}
 message: "@dev can you pull the teaser on 18 Wharf Lane before Thursday's blast?"
-thread:
+thread: []
+replies:
   - {who: Ravi Menon, text: "the industrial one Callum's selling?"}
   - {who: Imogen Hale, text: "that's it"}
 speaker_history:

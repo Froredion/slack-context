@@ -61,7 +61,7 @@ def make_server(env: Env):
     obj = lambda props, req: {"type": "object", "properties": props, "required": req}
     s = {"type": "string"}
     tools = [
-        wrap("slack_get_thread", "Earlier messages in the thread of a Slack message.",
+        wrap("slack_get_thread", "The other messages in the thread of a Slack message.",
              obj({"message_id": s}, ["message_id"])),
         wrap("slack_channel_info", "A channel's name and purpose.", obj({"channel": s}, ["channel"])),
         wrap("slack_user_info", "A Slack user's name and role, by user id.", obj({"user": s}, ["user"])),

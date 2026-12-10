@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#deals-help", purpose: "Questions about listings, tenant-rep clients and deal records. Tag @dev for data changes."}
 speaker: {name: Elena Varga, role: broker associate}
 message: "@dev can you push the 300 Calder St expiration to March 31? still negotiating"
-thread:
+thread: []
+replies:
   - {who: Mateo Ruiz, text: "the one showing Dec 31 now?"}
   - {who: Elena Varga, text: "yep"}
 speaker_history:

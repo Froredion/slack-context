@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#leasing", purpose: "Leasing team: showings, applications, move-ins and move-outs. Tag @dev for anything that needs the app."}
 speaker: {name: Bianca Ferreira, role: leasing and resident services coordinator}
 message: "@dev can you rotate the pins at Birch Hollow? something went wrong over the weekend, rather be safe"
-thread:
+thread: []
+replies:
   - {who: Theo Mancini, text: "is this the Birch Hollow thing from Saturday?"}
   - {who: Bianca Ferreira, text: "yeah. no idea who had them, so all of them"}
 speaker_history:

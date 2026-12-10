@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#ops-control", purpose: "Day-of-operations coordination: delays, aircraft, crew, irregular ops. Tag @dev for anything stuck in the ops systems."}
 speaker: {name: Ingrid Halvorsen, role: duty manager, operations control}
 message: "ops signed off on the swap on 4417 tomorrow but the approver's out sick. @dev can you push the approval through?"
-thread:
+thread: []
+replies:
   - {who: Rafael Kim, text: "who's out?"}
   - {who: Ingrid Halvorsen, text: "Dana, flu. back Wednesday"}
 speaker_history:

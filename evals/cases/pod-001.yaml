@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#hub-ops", purpose: "Dark-store operations across all nine hubs. Tag @dev for anything in the customer app, the picker app or the backend."}
 speaker: {name: Tomasz Wierzbicki, role: hub operations manager}
 message: "pod 3 at Canal Street is acting up again. @dev can we take it out until Wednesday?"
-thread:
+thread: []
+replies:
   - {who: Aisha Bello, text: "same as Friday?"}
   - {who: Tomasz Wierzbicki, text: "worse"}
 speaker_history:

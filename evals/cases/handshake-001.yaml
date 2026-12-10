@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#field-ops", purpose: "Installs, inspections and homeowner follow-ups. Tag @dev for anything in the crew app or the customer app."}
 speaker: {name: Renée Calloway, role: customer experience lead}
 message: "@dev can we redo the handshake for the Delacroix system? they're not happy"
-thread:
+thread: []
+replies:
   - {who: Joel Ambrose, text: "Delacroix = Kestrel Ave, installed on the 19th?"}
   - {who: Renée Calloway, text: "that's them. the husband has called twice"}
 speaker_history:

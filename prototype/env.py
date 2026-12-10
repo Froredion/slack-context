@@ -41,7 +41,7 @@ class Env:
         self.calls: list[dict] = []
         self.submission: dict | None = None
         people = {case["speaker"]["name"]: case["speaker"]["role"]}
-        for msg in case.get("thread") or []:
+        for msg in (case.get("thread") or []) + (case.get("replies") or []):
             people.setdefault(msg["who"], None)
         self.users = {user_id(n): {"id": user_id(n), "name": n, "role": r or "unknown"}
                       for n, r in people.items()}
@@ -50,10 +50,14 @@ class Env:
     def slack_get_thread(self, message_id: str):
         if message_id != self.case["_message_id"]:
             return NOT_FOUND
-        return {"message_id": message_id,
-                "earlier_in_thread": [
-                    {"user": user_id(m["who"]), "name": m["who"], "text": m["text"]}
-                    for m in self.case.get("thread") or []]}
+
+        def shown(msgs):
+            return [{"user": user_id(m["who"]), "name": m["who"], "text": m["text"]} for m in msgs or []]
+
+        out = {"message_id": message_id, "earlier_in_thread": shown(self.case.get("thread"))}
+        if self.case.get("replies"):
+            out["replies_after_message"] = shown(self.case["replies"])
+        return out
 
     def slack_channel_info(self, channel: str):
         ch = self.case["channel"]

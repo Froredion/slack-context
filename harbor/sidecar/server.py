@@ -29,7 +29,7 @@ def _call(tool: str, args: dict) -> str:
 
 @mcp.tool()
 def slack_get_thread(message_id: str) -> str:
-    """Earlier messages in the thread of a Slack message."""
+    """The other messages in the thread of a Slack message."""
     return _call("slack_get_thread", {"message_id": message_id})
 
 

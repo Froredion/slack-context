@@ -10,7 +10,8 @@ kind: must_ask
 channel: {name: "#dunmore", purpose: "Dunmore elevator: members, contracts, settlements, receiving. Tag @dev for the contracts or settlement system."}
 speaker: {name: Lyle Brandvold, role: grain originator, Dunmore}
 message: "Hal Vogel called, he wants his deferred moved to January. @dev can you sort it before the year closes?"
-thread:
+thread: []
+replies:
   - {who: Kurt Engstrom, text: "the beans or the corn?"}
   - {who: Lyle Brandvold, text: "he just said 'my deferred', I'll ask when he calls back but he's out hauling till dark"}
 speaker_history:
