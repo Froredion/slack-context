@@ -1,6 +1,7 @@
 """Human review of the first batch: 40 held-out cases, one card at a time.
 
   uv run python -m tools.review            # serve the page on http://127.0.0.1:8765
+  uv run python -m tools.review --tailnet  # serve it on this Mac's Tailscale address only
   uv run python -m tools.review --draw     # (once) draw the random order into batch-001.yaml
   uv run python -m tools.review --ids      # approved case ids, for harbor_rounds --cases
 
@@ -16,6 +17,7 @@ import datetime as dt
 import json
 import random
 import re
+import subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -27,6 +29,7 @@ BATCH = CASES_DIR.parent / "generation" / "batch-001.yaml"
 PAGE = Path(__file__).with_name("review.html")
 SEED = 2026121001
 TAKE = {"ask": 24, "resolve": 10, "control": 6}
+HOSTS: set[str] = set()
 STATUS = {"approve": "verified", "reject": "rejected", "fix": "checked"}
 CARD = ("id", "company", "today", "term", "channel", "speaker", "message", "thread", "replies",
         "speaker_history", "codebase_senses", "other_senses", "true_meaning", "expected",
@@ -98,7 +101,13 @@ class Handler(BaseHTTPRequestHandler):
         cards = [{k: c.get(k) for k in CARD} for c in batch()]
         self._send(json.dumps({"total": sum(TAKE.values()), "cases": cards}).encode(), "application/json")
 
+    def _host_ok(self) -> bool:
+        # Answer only to our own address, so a web page can't reach us via DNS rebinding.
+        return (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").rstrip(".") in HOSTS
+
     def do_GET(self):
+        if not self._host_ok():
+            return self._send(b"refused", "text/plain", 403)
         if self.path == "/":
             self._send(PAGE.read_bytes(), "text/html")
         elif self.path == "/cases":
@@ -108,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # The custom header stops other websites from posting here.
-        if self.path != "/decide" or self.headers.get("X-Review") != "1":
+        if not self._host_ok() or self.path != "/decide" or self.headers.get("X-Review") != "1":
             return self._send(b"refused", "text/plain", 403)
         d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         ids = {c["id"] for c in batch()}
@@ -123,14 +132,25 @@ def main() -> None:
     ap.add_argument("--draw", action="store_true")
     ap.add_argument("--ids", action="store_true")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--tailnet", action="store_true", help="bind to this Mac's Tailscale IP")
     a = ap.parse_args()
     if a.draw:
         draw()
     elif a.ids:
         print(" ".join(c["id"] for c in batch() if c["status"] == "verified"))
     else:
-        print(f"http://127.0.0.1:{a.port}", flush=True)
-        HTTPServer(("127.0.0.1", a.port), Handler).serve_forever()
+        host = "127.0.0.1"
+        HOSTS.update({"127.0.0.1", "localhost"})
+        if a.tailnet:
+            host = subprocess.run(["tailscale", "ip", "-4"], capture_output=True, text=True,
+                                  check=True).stdout.split()[0]
+            st = json.loads(subprocess.run(["tailscale", "status", "--json"], capture_output=True,
+                                           text=True, check=True).stdout)["Self"]
+            name = st["DNSName"].rstrip(".")
+            HOSTS.update({host, name, name.split(".")[0]})
+            print(f"http://{name}:{a.port}", flush=True)
+        print(f"http://{host}:{a.port}", flush=True)
+        HTTPServer((host, a.port), Handler).serve_forever()
 
 
 if __name__ == "__main__":
