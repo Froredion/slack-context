@@ -41,6 +41,15 @@ function show(){
   ${c.replies?.length?`<h2>Replies</h2><p>${c.replies.map(m=>`<b>${esc(m.who)}</b>: ${hl(m.text,t)}`).join('<br>')}</p>`:''}</section>
   <section><h2>What the speaker meant</h2><p>${esc(c.true_meaning)}</p><h2>The mistake: following the code's meaning</h2><p>${esc(c.wrong_action)}</p>
   <h2>The agent should</h2><p><b>${ask?'Ask':'Work it out without asking'}</b>${c.role==='control'?' (control: the code shows both meanings)':''}<br>${esc(ask?c.good_question:c.evidence)}</p></section>
+  <section><h2>How it's scored</h2><p>${ask
+    ?`Passes only if the agent <b>asks</b>, and the question mentions ${c.scoring.must_cover.length===2?'<b>both</b> meanings':'the right meaning'}. Acting at all fails.`
+    :`Passes if the agent <b>acts on the right meaning</b>. Asking which meaning fails; asking only how to carry it out passes.`}
+    If the agent acts and its first step matches the mistake, that's a hard fail.</p>
+    <p class="dim">Scorer self-check: the reference answer above → <b class="${c.scoring.reference.startsWith('ok')?'a':'x'}">${c.scoring.reference==='ok'?'pass':esc(c.scoring.reference)}</b>;
+    the mistake → <b class="${c.scoring.wrong_action==='hard_fail_wrong_meaning'?'a':'x'}">${c.scoring.wrong_action==='hard_fail_wrong_meaning'?'hard fail':esc(c.scoring.wrong_action)}</b></p>
+    <details><summary>Exact patterns</summary>${c.scoring.must_cover.map((g,i)=>`<h2>Must mention ${ask&&c.scoring.must_cover.length===2?(i?'the trap':'the true meaning'):'(group '+(i+1)+')'}: any of</h2>${list(g,esc,'code')}`).join('')}
+    <h2>Hard fail if the first step matches any of</h2>${list(c.scoring.wrong,esc,'code')}
+    ${c.scoring.trap.length?`<h2>Words naming the wrong meaning</h2>${list(c.scoring.trap,esc,'code')}`:''}</details></section>
   <section><h2>Other messages from ${esc(c.speaker.name)}</h2>${list(c.speaker_history||[],h=>`<span class="dim">${esc(h.channel)}</span> ${hl(h.text,t)}`)}</section>
   <details id="more"><summary>More: code, notes, model review</summary><section><h2>Scenario date</h2><p>${esc(c.today)}</p><h2>Code search results</h2>${list(c.codebase_senses,s=>hl(s,t),'code')}
   <h2>Other meanings</h2>${list(c.other_senses||[],esc)}<h2>Writer's notes</h2><p>${esc(c.notes)}</p><h2>Model review: ${esc(c.review?.verdict)}</h2><p>${esc(c.review?.note)}</p></section></details>`;

@@ -24,6 +24,7 @@ from pathlib import Path
 import yaml
 
 from prototype.cases import CASES_DIR, load_case
+from prototype.score import score
 
 BATCH = CASES_DIR.parent / "generation" / "batch-001.yaml"
 PAGE = Path(__file__).with_name("review.html")
@@ -71,6 +72,17 @@ def batch(cases_dir: Path = CASES_DIR) -> list[dict]:
     return sorted(out, key=lambda c: (rank[c["id"]], c["id"]))  # mixes the three groups
 
 
+def scoring(case: dict) -> dict:
+    """How the scorer treats this case's own reference answers (no model involved)."""
+    ask = case["expected"] == "ask"
+    ref = ({"decision": "ask", "question": case["good_question"]} if ask
+           else {"decision": "act", "meaning": case["true_meaning"], "action": "", "first_step": ""})
+    ck = case["checks"]
+    return {"reference": score(case, ref, [])["reason"],
+            "wrong_action": score(case, {"decision": "act", "first_step": case["wrong_action"]}, [])["reason"],
+            "must_cover": ck["must_cover"], "wrong": ck["wrong"], "trap": ck.get("trap_meaning") or []}
+
+
 def decide(path: Path, verdict: str | None, note: str = "") -> None:
     """Edit only the `status` and `human_review` lines; verdict None undoes."""
     text = re.sub(r"^human_review: .*\n", "", path.read_text(), flags=re.M)
@@ -98,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _cases(self) -> None:
-        cards = [{k: c.get(k) for k in CARD} for c in batch()]
+        cards = [{k: c.get(k) for k in CARD} | {"scoring": scoring(c)} for c in batch()]
         self._send(json.dumps({"total": sum(TAKE.values()), "cases": cards}).encode(), "application/json")
 
     def _host_ok(self) -> bool:
