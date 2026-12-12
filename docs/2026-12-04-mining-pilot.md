@@ -22,9 +22,9 @@ strongest example was checked by hand.
   *product*"; an AI agent scopes it to the repo's Play Store listing copy (the repo's
   sense of product); 45 min later: "No. I meant on Shopify. We will need a product to
   link to". Our exact setting: chat request, agent acts on the codebase meaning.
-- [an agent-config repo]: "no browser / no chrome ever" read as any browser
+- A public agent-config repo: "no browser / no chrome ever" read as any browser
   (agents built a hook); owner meant only the Claude-in-Chrome plugin.
-- [a personal planning thread]: "AUS" = Austria, not Australia; the agent asked first
+- A personal planning thread: "AUS" = Austria, not Australia; the agent asked first
   (a positive example).
 
 **Yield:** about 5% strong, 14% counting weaker cases, from generic phrases.

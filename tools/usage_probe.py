@@ -1,7 +1,7 @@
 """Print the account's rate-limit windows (five_hour / seven_day utilization).
 
 Sends one tiny Haiku message with the same credentials Harbor uses
-(run it as `inf uv run python tools/usage_probe.py`) and prints the
+(run it as `uv run python tools/usage_probe.py`, with CLAUDE_CODE_OAUTH_TOKEN set) and prints the
 rate_limit_event the CLI emits. Prints JSON: {"windows": {...}, "status": ...}.
 """
 import asyncio

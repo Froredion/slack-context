@@ -1,7 +1,7 @@
 """Human review of the first batch: 40 held-out cases, one card at a time.
 
   uv run python -m tools.review            # serve the page on http://127.0.0.1:8765
-  uv run python -m tools.review --tailnet  # serve it on this Mac's Tailscale address only
+  uv run python -m tools.review --tailnet  # serve it on this machine's Tailscale address only
   uv run python -m tools.review --draw     # (once) draw the random order into batch-001.yaml
   uv run python -m tools.review --ids      # approved case ids, for harbor_rounds --cases
 
@@ -144,7 +144,7 @@ def main() -> None:
     ap.add_argument("--draw", action="store_true")
     ap.add_argument("--ids", action="store_true")
     ap.add_argument("--port", type=int, default=8765)
-    ap.add_argument("--tailnet", action="store_true", help="bind to this Mac's Tailscale IP")
+    ap.add_argument("--tailnet", action="store_true", help="bind to this machine's Tailscale IP")
     a = ap.parse_args()
     if a.draw:
         draw()

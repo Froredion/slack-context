@@ -7,8 +7,8 @@ rate_limit_events). It stops when any of these is true:
     or a status other than "allowed"
   - seven_day utilization >= SEVEN_DAY_MAX
   - any trial hit a usage limit
-Run under `inf` so CLAUDE_CODE_OAUTH_TOKEN is set:
-  inf uv run python tools/harbor_rounds.py --rounds 5
+Needs CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) in the environment:
+  uv run python tools/harbor_rounds.py --rounds 5
 """
 from __future__ import annotations
 

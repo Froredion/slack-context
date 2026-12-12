@@ -1,7 +1,27 @@
 # slack-context
 
-AI research: make an agent read Slack the way a careful teammate does —
-**confirm what the other person means before acting on it.**
+A small research benchmark: do coding agents check what a Slack **speaker**
+meant by a word before acting on what the word means in the **code**?
+
+Write-up: [paper/paper.md](paper/paper.md) (a working draft).
+
+## Results so far
+
+40 held-out cases, Claude Code (claude-sonnet-5-5), one run per case and version
+([details](docs/2026-12-11-batch-001-round1.md), paper §6.3):
+
+| | must ask (24) | context resolves (10) | control (6) | total |
+|---|---|---|---|---|
+| baseline | 1 | 1 | 6 | 8/40 |
+| with a "check the speaker first" skill | 6 | 2 | 6 | 14/40 |
+
+When the code itself shows two meanings, the agent asks (controls). When the other
+meaning is only on the speaker's side, it usually acts on the code's meaning. Where
+the speaker's context settles the meaning, it often asks anyway.
+
+**Limits:** the cases are model-written and model-reviewed (no human has verified the
+held-out set), and each case ran once. Treat these as first numbers. Paper §8 lists
+what a fuller study would add.
 
 ## The problem
 
@@ -25,9 +45,9 @@ Two gaps cause this:
 2. **No disambiguation habit** — the agent doesn't check whether a term is
    ambiguous, and doesn't ask the way a person would.
 
-See [PROPOSAL.md](PROPOSAL.md) for the plan.
+The original plan is in [docs/2026-11-27-proposal.md](docs/2026-11-27-proposal.md).
 
-## Prototype: deterministic eval
+## How it works: a deterministic eval
 
 Everything except the model is deterministic:
 
@@ -77,8 +97,10 @@ uv tool install harbor
 uv run python harbor/build_tasks.py                      # -> harbor/datasets/ (gitignored)
 harbor run -p harbor/datasets/baseline --agent oracle -e docker -n 6 -o jobs   # must be 1.0
 harbor run -p harbor/datasets/baseline --agent nop    -e docker -n 6 -o jobs   # must be 0.0
-inf uv run python tools/harbor_rounds.py --rounds 3                  # Claude Code, usage-guarded
-inf uv run python tools/harbor_rounds.py --rounds 3 --settings sdk   # same, with the bare-SDK settings
+export CLAUDE_CODE_OAUTH_TOKEN=...                                      # from `claude setup-token`
+uv run python tools/harbor_rounds.py --rounds 3                         # Claude Code, usage-guarded
+uv run python tools/harbor_rounds.py --rounds 3 --settings sdk          # same, with the bare-SDK settings
+uv run python tools/harbor_rounds.py --cases $(uv run python -m tools.review --ids) --rounds 1
 ```
 
 Real agents run as `tools/agents.py` (not Harbor's stock `claude-code`), for two
@@ -97,11 +119,21 @@ reasons:
 
 ## Layout
 
-- `evals/cases/`: the cases, each with its own `checks:` (status `draft`
-  until a human verifies it)
+- `evals/cases/`: the cases, each with its own `checks:`. 20 development cases
+  and 99 held-out cases (`split: heldout`). Status: `draft`, `checked` (mechanical
+  checks + an independent model reviewer), `verified` (by a human) or `rejected`.
+  The rules for writing a case are in `evals/cases/README.md`.
+- `evals/generation/`: the seeded grid the held-out cases were written from, the
+  model review's findings, and `batch-001.yaml` (the random 40-case batch)
+- `evals/seeds/`: real misunderstandings mined from public threads (a pilot)
+- `tools/`: Harbor runner with a usage guard, reports, the case checker, and the
+  human review page (`uv run python -m tools.review`: one card per case,
+  approve / reject / needs a fix)
 - `prototype/`: the environment, runner, scorer and `disambiguate.md` (the
   with-skill instructions)
 - `tests/`: no-model tests. Each case's reference answer must pass its checks,
   and its `wrong_action` must count as a hard fail.
 - `harbor/`: the task generator, sidecar MCP server, oracle and verifier
+- `docs/`: dated lab notes from each step
+- `paper/`: the write-up
 - `runs/`, `jobs/`: recordings (gitignored)
