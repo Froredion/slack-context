@@ -137,3 +137,7 @@ reasons:
 - `docs/`: dated lab notes from each step
 - `paper/`: the write-up
 - `runs/`, `jobs/`: recordings (gitignored)
+
+## License
+
+Code: [MIT](LICENSE). Cases, paper and notes: [CC BY 4.0](LICENSE-DATA.md).

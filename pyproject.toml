@@ -2,6 +2,7 @@
 name = "slack-context"
 version = "0.1.0"
 description = "Deterministic eval: does an agent check what a Slack speaker meant before acting?"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["claude-agent-sdk>=0.2.180", "pyyaml>=6"]
 
